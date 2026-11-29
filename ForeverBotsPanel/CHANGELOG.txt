@@ -1,0 +1,51 @@
+ForeverBots Panel — Changelog
+=============================
+
+v2.2.0
+------
+DEUTSCH
+
+Neue Befehle
+  * Farmen (Tab BOT): Bots sammeln beim Folgen Kräuter & Erz mit ihren eigenen Berufen und kürschnern,
+    was ihr gelootet habt. Für den anvisierten Bot oder die ganze Gruppe (Farmen an/aus, Alle an/aus).
+  * Tank führt (Tab BEFEHLE): Der Tank-Bot führt durch den Dungeon, pullt Pack für Pack und wartet auf Mana.
+    Dazu Pause, Los! und Ich führe.
+  * Ziel ignorieren / Liste leeren (Tab BEFEHLE): Bots lassen den anvisierten Mob in Ruhe, z. B. zum Zähmen.
+  * CC an/aus und Fear an/aus (Tab TANKS). Fear ist auf dem Server standardmäßig aus.
+  * Max DPS / Sparmodus / Normal (Tab BOT) für den anvisierten Bot.
+  * Fear an/aus und Los! gehen als normale Zeile in den Gruppenchat: Der Server versteht sie nur so.
+
+Übersetzungen
+  * Alle 9 Sprachen (DE, ES, FR, IT, PT, RU, KO, ZH-CN, ZH-TW) überarbeitet und auf echte Gaming-Begriffe
+    umgestellt: Pull, Kick, CC, AoE, Loot, Stats, Gear, Raid-Marker, Readycheck usw.
+  * Steife Wörterbuch-Übersetzungen ersetzt (DE z. B. „Töten“ → „Kill“, „Unterbr.“ → „Kick“,
+    „Schlachtzugssymbol“ → „Raid-Marker“).
+  * Wipe-Text korrigiert: Bots lassen ihren Geist jetzt frei, statt ihn zu „verlassen“.
+  * Alle neuen Buttons in allen 9 Sprachen.
+
+Sonstiges
+  * Versionsanzeige korrigiert (stand intern noch auf 3.0.0). Die Version steht jetzt in der AddOn-Liste,
+    in der Login-Meldung und im Tooltip des Panel-Titels.
+  * Die Befehle der bestehenden Buttons sind unverändert.
+
+ENGLISH
+
+New orders
+  * Gather (BOT tab): bots pick herbs & ore with their own professions while they follow you and skin what you
+    have looted. For the targeted bot or the whole group (Gather On/Off, All On/Off).
+  * Tank Leads (ORDERS tab): your tank bot leads the dungeon pack by pack and waits for mana.
+    With Pause, Go and Lead Off.
+  * Ignore Target / Clear Ignore (ORDERS tab): bots leave your selected mob alone, e.g. for taming.
+  * CC On/Off and Fear On/Off (TANKS tab). Fear is off on the server by default.
+  * Max DPS / Save Mana / Normal (BOT tab) for the targeted bot.
+  * Fear On/Off and Go go out as a normal party chat line: the server only understands them that way.
+
+Translations
+  * All 9 translations reworked to use the words players actually use (pull, kick, CC, AoE, loot, raid marker ...).
+  * Fixed the release-spirit text after a wipe.
+  * All new buttons translated.
+
+Other
+  * Version display fixed (was still 3.0.0 internally). It now shows in the AddOn list, the login message and
+    the panel title tooltip.
+  * The words the existing buttons send are unchanged.
