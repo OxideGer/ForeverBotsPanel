@@ -1,4 +1,4 @@
--- ForeverBots Panel — movable bot orders panel, v2.2.0 (formerly FBPanelEN).
+-- ForeverBots Panel — movable bot orders panel, v2.8.0 (formerly FBPanelEN).
 -- Companion addon for ForeverBots on WoW Forever servers (PlayerbotV2).
 -- Credits: Tempritscher
 --
@@ -31,16 +31,23 @@
 -- Commands: /fbp — show/hide; /fbp lock | unlock; /fbp collapse; /fbp reset;
 --           /fbp scale 0.6-1.5; /fbp echo on|off; /fbp lang <code>; /fbp help
 
-local ADDON_NAME = ...
+local ADDON_NAME, ns = ...
+ns = ns or {}
 
 local PREFIX  = "FBOTS"          -- same prefix as ForeverBots (ForeverBots.lua:300)
-local VERSION = "2.2.0"
+local VERSION = "2.8.0"
+ns.VERSION = VERSION
 local CREDITS = "Tempritscher"
 
 local DB
 local DEFAULTS = {
     locked = false, scale = 0.9, echo = false, shown = true, collapsed = false,
     stance = 1, page = 1, distance = 8, markRole = 1, pos = nil, lang = nil,
+    addRole = 3, addGear = 1, finderRole = 1, placeShape = 2, placeGap = 2, placeWho = 1,
+    mode = "full", miniPos = nil, minimapHide = false, minimapAngle = 215, miniScale = 1.0, onTop = false,
+    markBar = 2, markPos = nil,     -- raid marker bar: 1 off, 2 with the mini bar, 3 always
+    miniFav = nil,              -- the mini bar's buttons (ids, see Pin); nil = the default set
+    miniVertical = false, markDock = true, miniKeys = true,   -- mini bar: upright, marker bar docked, key names on icons
     -- formation / spacing start empty: the panel can't know the server-side state
 }
 
@@ -129,6 +136,44 @@ local function O(word, label, tip, span, whisper, chat)
     return { word = word, label = label, tip = tip, span = span, whisper = whisper, chat = chat }
 end
 
+-- F(label, tip, fn [, span [, wordFn [, needsGroup]]]): a button with its own action (TEAM tab, Positions).
+--   wordFn  returns what is sent, for the tooltip; needsGroup = the button is dimmed without a group
+local function F(label, tip, fn, span, wordFn, needsGroup)
+    return { label = label, tip = tip, fn = fn, span = span, wordFn = wordFn, needsGroup = needsGroup }
+end
+
+-- the nine class buttons of the TEAM tab: ".bot add <class> [role]" with the role picked above
+local function TeamClassItems()
+    local items = {}
+    for _, c in ipairs(ns.Team and ns.Team.CLASSES or {}) do
+        items[#items + 1] = F(c.label, "A new bot of this class joins you at your level, with the role and gear picked above. A role the class can't play: its own default.",
+            function() ns.Team.AddBot(c.key) end, 1, function() return ns.Team.AddLineText(c.key) end)
+    end
+    return items
+end
+
+-- crowd control kinds (the server's CcDeny words), in the order of the TANKS tab; Fear starts forbidden as on the server
+local CC_KINDS = {
+    { word = "fear",    label = "Fear",    tip = "Fear, Howl of Terror, Death Coil, Psychic Scream, Intimidating Shout, Scare Beast, Turn Undead. Off by default: a feared mob can run into the next pack." },
+    { word = "sheep",   label = "Sheep",   tip = "Polymorph (sheep, pig, turtle)." },
+    { word = "sap",     label = "Sap",     tip = "Sap (rogues, out of combat)." },
+    { word = "trap",    label = "Trap",    tip = "Freezing Trap." },
+    { word = "banish",  label = "Banish",  tip = "Banish (demons and elementals)." },
+    { word = "shackle", label = "Shackle", tip = "Shackle Undead." },
+    { word = "sleep",   label = "Sleep",   tip = "Hibernate (beasts, dragonkin) and Wyvern Sting." },
+    { word = "charm",   label = "Charm",   tip = "Seduction, Enslave Demon, Mind Control." },
+}
+local ccAllowed = { fear = false, sheep = true, sap = true, trap = true, banish = true, shackle = true, sleep = true, charm = true }
+local ccButtons = {}
+
+local PIN_REGISTRY = {}          -- pin id -> { label, tip, run, needsGroup, needsBot, word, color } of every order button
+local FINDER_TIPS = {
+    queue  = "Your bots fill the missing tank, healer and damage places at your level (with the gear picked on the TEAM tab) and the group is put inside the dungeon. Only the group leader can queue.",
+    cancel = "Stops a queue that is still forming. The bots that joined stay in your group.",
+    leave  = "Back to where you queued (else the dungeon's way out); your bots follow. Not in combat or while dead.",
+    fill   = "Fills the missing tank, healer and damage places of your group here and now (1 tank, 1 healer, 3 damage), without going anywhere.",
+}
+
 -- three-way stance switch
 local STANCES = {
     { word = "defensive",  label = "Defensive",  color = BLUE, tip = "Defensive (normal): bots don't start fights — they fight what you pull and whatever attacks the group." },
@@ -148,7 +193,7 @@ local ICON_LABELS = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square",
 local PAGES = {
     { label = "ORDERS", sections = {
         { name = "COMBAT", color = RED, items = {
-            O("pull",      "Pull",      "Tanks open the fight on your target; the rest join in once it starts."),
+            O("pull",      "Pull",      "Tanks open the fight on your target; with nothing targeted they pull the skull (else the cross). The rest join in once it starts."),
             O("pull back", "Pull Back", "Tanks open the fight on your target and pull it back to the rally point; the rest join in."),
             O("attack",    "Attack",    "Bots attack your current target."),
             O("disengage", "Stop",      "Stop attacking and return to normal mode."),
@@ -182,9 +227,9 @@ local PAGES = {
     { label = "UTILITY", sections = {
         { name = "LOOT & VENDOR", color = GREEN, items = {
             O("repair",    "Repair",    "Bots repair their armor & weapons at a vendor. If the vendor is far away the bot walks over — say it again."),
-            O("sell grey", "Sell Grey", "Bots sell grey items to the vendor you've selected or one nearby. If it's far away the bot walks over — say it again."),
+            O("sell junk", "Sell Junk", "Bots sell vendor trash (grey items, unusable gear and other eligible junk) to your selected or the nearest friendly vendor. If it is farther away, they walk there and sell on arrival."),
             O("loot",      "Loot",      "Bots loot (need before greed)."),
-            O("loot all",  "Loot All",  "Bot rolls for itself and takes everything, resets when you relog."),
+            O("loot all",  "Loot All",  "Bot rolls for itself and takes everything, greys included. Kept across relog and Call."),
         } },
         { name = "QUESTS", color = VIOLET, items = {
             O("quests",     "Quests",     "Quest command: the bots report on their quests (answers arrive as whispers)."),
@@ -192,6 +237,8 @@ local PAGES = {
             O("accept all", "Accept All", "Bots accept all quests on offer."),
             O("turn in",    "Turn In",    "The bot hands in its finished quests at the quest giver in reach."),
             O("share",      "Share Quest", "Share quests within the group.", 4),
+            F("Abandon All", "Every bot of yours in the group abandons ALL quests in its log (asks first), so it no longer rolls on your quest items. Your own quests stay.", function() ns.Team.AbandonAll() end, 4, function() return "all: abandonall" end, true),
+            F("Group Quests", "Opens the bot window on Group Quests: every quest of you and your bots side by side, how far each bot is, who is done; share, accept, turn in, use the quest item.", function() if ns.Manager and ns.Manager.OpenSection then ns.Manager.OpenSection("gquests") end end, 4),
         } },
         { name = "BOT INFO", color = TEAL, items = {
             O("who",    "Who",    "The bots introduce themselves (answers arrive as whispers)."),
@@ -199,13 +246,28 @@ local PAGES = {
             O("gear",   "Gear",   "The bots whisper what they wear."),
             O("summon", "Summon", "Bring the bot to you."),
         } },
+        { name = "DUNGEON OBJECTS", color = TEAL, items = {
+            O("use altar",   "Altar",   "Your bots near an altar use it (Blackrock Altar, Altar of Archaedas ...). For an altar that needs several people, just click it yourself: the bots fill the missing places."),
+            O("use brazier", "Brazier", "Your bots near a brazier use it."),
+            O("use lever",   "Lever",   "Your bots near a lever pull it."),
+            O("use orb",     "Orb",     "Your bots near an orb use it."),
+        } },
+        { name = "DUNGEON FINDER: YOUR ROLE", color = AMBER, kind = "segments", key = "finderRole", localOnly = true, tipPrefix = "Your role: ", options = {
+            { label = "Auto",   tip = "Your role is left to the server: the bots fill what your group is missing around you." },
+            { label = "Tank",   tip = "You tank: the bots bring a healer and damage." },
+            { label = "Healer", tip = "You heal: the bots bring a tank and damage." },
+            { label = "DPS",    tip = "You deal damage: the bots bring a tank, a healer and the rest." },
+        } },
+        { name = "DUNGEON FINDER", color = AMBER, kind = "finder" },
     } },
 
     { label = "GROUP", sections = {
-        { name = "FORMATION", color = TEAL, kind = "segments", key = "formation", tipPrefix = "Formation: ", options = {
+        { name = "FORMATION", color = TEAL, kind = "segments", key = "formation", perRow = 3, tipPrefix = "Formation: ", options = {
             { word = "formation circle", label = "Circle", tip = "Bots stand around you in a circle." },
             { word = "formation arrow",  label = "Arrow",  tip = "Bots form an arrow." },
             { word = "formation line",   label = "Line",   tip = "Bots line up." },
+            { word = "formation wedge",  label = "Wedge",  tip = "Bots form a wedge behind you, tanks at the front." },
+            { word = "formation column", label = "Column", tip = "Bots follow you in single file." },
             { word = "formation none",   label = "None",   tip = "No formation." },
         } },
         { name = "SPACING", color = TEAL, kind = "segments", key = "spacing", tipPrefix = "Spacing: ", options = {
@@ -214,6 +276,36 @@ local PAGES = {
             { word = "spacing spread", label = "Spread", tip = "Bots spread out." },
         } },
         { name = "FOLLOW DISTANCE", color = TEAL, kind = "slider" },
+        { name = "POSITIONS: SHAPE", color = VIOLET, kind = "segments", key = "placeShape", localOnly = true, perRow = 4, tipPrefix = "Shape: ", options = {
+            { label = "Clump",     tip = "A tight clump round the spot." },
+            { label = "Circle",    tip = "One ring round the spot." },
+            { label = "Arc",       tip = "Half a ring on the front side: round a boss you target, or ahead of you." },
+            { label = "Far Apart", tip = "A wide grid, about 10 yards between bots on a normal gap: for fights where bots must spread out." },
+            { label = "Line",      tip = "Side by side across the way you face (a second row past 10 bots)." },
+            { label = "Column",    tip = "Single file the way you face (two or three abreast for many bots)." },
+            { label = "Spear",     tip = "A point, a head of three, then a shaft (wider for many bots). Tanks at the point." },
+            { label = "Arrow",     tip = "A V pointing the way you face. Tanks at the tip." },
+        } },
+        { name = "POSITIONS: GAP", color = VIOLET, kind = "segments", key = "placeGap", localOnly = true, tipPrefix = "Gap: ", options = {
+            { label = "Tight",  tip = "About 2.5 yards between bots." },
+            { label = "Normal", tip = "About 4 yards between bots." },
+            { label = "Wide",   tip = "About 8 yards between bots." },
+        } },
+        { name = "POSITIONS: WHO", color = VIOLET, kind = "segments", key = "placeWho", localOnly = true, tipPrefix = "Who: ", options = {
+            { label = "All",     tip = "Every bot of yours in the group." },
+            { label = "Tanks",   tip = "Only your tank bots." },
+            { label = "Healers", tip = "Only your healer bots." },
+            { label = "Melee",   tip = "Only your melee damage dealers." },
+            { label = "Ranged",  tip = "Only your ranged damage dealers." },
+        } },
+        { name = "POSITIONS", color = VIOLET, items = {
+            F("Place Here", "The bots stand in the shape just in front of you, pointing the way you face (Circle and Arc go round you), and stay there. After a fight they walk back to their spot.",
+              function() ns.Team.Place("here") end, 2, function() return ns.Team.PlaceLine("here") end, true),
+            F("At Target", "The same at your target (a mob or an NPC, not one of your group), facing you. No bot stands inside it; Arc and Circle keep out of a boss's reach.",
+              function() ns.Team.Place("target") end, 1, function() return ns.Team.PlaceLine("target") end, true),
+            F("Follow", "The bots leave their spots and follow you again.",
+              function() ns.Team.Place("follow") end, 1, function() return ns.Team.PlaceLine("follow") end, true),
+        } },
     } },
 
     { label = "TANKS", sections = {
@@ -227,10 +319,21 @@ local PAGES = {
         { name = "ASSIGN: ROLE", color = RED, kind = "segments", key = "markRole", localOnly = true, tipPrefix = "Role: ", options = MARK_ROLES },
         { name = "ASSIGN: ICON (TARGET)", color = RED, kind = "icons" },
         { name = "CROWD CONTROL", color = VIOLET, items = {
-            O("cc on",    "CC On",    "All your bots may use crowd control again, Fear included."),
-            O("cc off",   "CC Off",   "None of your bots uses crowd control (sheep, sap, trap, fear ...). Stuns and interrupts stay."),
-            O("yes fear", "Fear On",  "Your bots may use Fear again. It is off by default: a feared mob can run into the next pack.", nil, nil, true),
-            O("no fear",  "Fear Off", "Your bots use no Fear spells.", nil, nil, true),
+            F("CC On",  "All your bots may use crowd control again, Fear included.",
+              function() ns.SetAllCc(true) end, 2, function() return "cc on" end, true),
+            F("CC Off", "None of your bots uses crowd control (sheep, sap, trap, fear ...). Stuns and interrupts stay.",
+              function() ns.SetAllCc(false) end, 2, function() return "cc off" end, true),
+        } },
+        { name = "CC TYPES", color = VIOLET, kind = "cctoggle" },
+        { name = "BOSS TACTICS (YOUR TARGET)", color = AMBER, items = {
+            O("tactics: adds first", "Adds First", "Target the boss: during his fight the damage dealers kill his adds first and leave him to the tanks while an add is up. Kept per boss, also after a restart.", nil, nil, true),
+            O("tactics: boss first", "Boss First", "Target the boss: the damage dealers stay on him; the tanks keep his adds. Kept per boss.", nil, nil, true),
+            O("tactics: any order", "Any Order", "Target the boss: back to the raid rules' own kill order for this fight.", nil, nil, true),
+            O("tactics: tank here", "Tank Here", "Target the boss and stand where he should be tanked: the tank holding him drags him to this spot every time. Say it inside the raid.", nil, nil, true),
+            O("tactics: no aoe", "No AoE", "Target the boss: no spell that hits more than one enemy during his fight (for adds that must not be hit).", nil, nil, true),
+            O("tactics: aoe ok", "AoE OK", "Target the boss: area spells are allowed again in his fight.", nil, nil, true),
+            O("tactics: clear", "Clear Plan", "Target the boss: forget the whole plan for him.", nil, nil, true),
+            O("tactics", "Show Plans", "Lists every boss you have a plan for, with the plan.", nil, nil, true),
         } },
     } },
 
@@ -253,6 +356,23 @@ local PAGES = {
             O("save mana", "Save Mana", "Your targeted bot saves mana; healers use efficient heals.", nil, true),
             O("normal",    "Normal",    "Back to normal (ends Max DPS and Save Mana).", nil, true),
         } },
+        { name = "CRAFT & SHOP", color = AMBER, items = {
+            O("craft water x20", "Water x20", "Your targeted mage conjures 20 water with its best rank (a trade window opens: conjured items can't be mailed).", nil, true),
+            O("craft food x20",  "Food x20",  "Your targeted mage conjures 20 food with its best rank.", nil, true),
+            O("craft list",      "Recipes",   "Your targeted bot whispers what it can craft. Then whisper it: craft <item> [x5]; the result comes by mail.", nil, true),
+            O("train",           "Train",     "Your targeted bot learns its new spells at the trainer you have selected.", nil, true),
+            O("buyfood",         "Buy Food",  "Your targeted bot buys food and drink at the vendor you have selected.", nil, true),
+            O("buypot",          "Buy Pots",  "Your targeted bot buys potions at the vendor you have selected.", nil, true),
+            O("buybandage",      "Bandages",  "Your targeted bot buys bandages at the vendor you have selected.", 2, true),
+        } },
+        { name = "SUPPORT", color = TEAL, items = {
+            O("focus heal me",  "Heal Me",    "Your targeted healer heals only you (and itself) until Heal All.", 2, true),
+            O("focus heal off", "Heal All",   "Your targeted healer heals the whole group again.", 2, true),
+            O("pet off",        "Pet Away",   "Your targeted hunter or warlock dismisses its pet and keeps it away.", nil, true),
+            O("pet on",         "Pet Back",   "Your targeted hunter or warlock calls its pet again.", nil, true),
+            O("stealth off",    "No Stealth", "Your targeted rogue does not open from stealth (and does not sap).", nil, true),
+            O("stealth on",     "Stealth",    "Your targeted rogue opens from stealth again.", nil, true),
+        } },
         { name = "GATHER", color = GREEN, items = {
             O("gather on",      "Gather On",  "Your targeted bot picks herbs and ore near it while it follows you (with its own Herbalism / Mining) and skins what the group kills once you have looted it.", nil, true),
             O("gather off",     "Gather Off", "Your targeted bot leaves herbs, ore and skins to you again (the default).", nil, true),
@@ -267,21 +387,93 @@ local PAGES = {
         } },
     } },
 
-    -- last tab: language list + Discord. Its tab shows the code of the current language instead of a name.
-    { label = "LANG", isLang = true, sections = {
-        { name = "LANGUAGE", color = THEME.gold, kind = "languages" },
-        { name = "COMMUNITY", color = DISCORD, kind = "discord" },
+    -- your bots as a team: add, call, save, the bot window (ForeverBotsPanel_Team.lua / _Manager.lua)
+    { label = "TEAM", sections = {
+        { name = "NEW BOT: ROLE", color = BLUE, kind = "segments", key = "addRole", localOnly = true, tipPrefix = "Role: ", options = {
+            { label = "Tank",   tip = "The next bot you add tanks (when its class can)." },
+            { label = "Healer", tip = "The next bot you add heals (when its class can)." },
+            { label = "DPS",    tip = "The next bot you add deals damage." },
+        } },
+        { name = "NEW BOT: GEAR", color = BLUE, kind = "segments", key = "addGear", localOnly = true, tipPrefix = "Gear: ", options = {
+            { label = "Match", tip = "Match my gear: the new bots wear about what you wear." },
+            { label = "Best",  tip = "The best gear for their level." },
+            { label = "BiS",   tip = "Best in slot, from level 60. Below that they wear gear for their level." },
+            { label = "T1",    tip = "Tier 1 raid gear, from level 60. Below that they wear gear for their level." },
+            { label = "T2",    tip = "Tier 2 raid gear, from level 60. Below that they wear gear for their level." },
+            { label = "T3",    tip = "Tier 3 raid gear, from level 60. Below that they wear gear for their level." },
+        } },
+        { name = "NEW BOT: CLASS", color = BLUE, items = TeamClassItems() },
+        { name = "PARTY", color = GREEN, items = {
+            F("Quick Party", "Fills your group with bots at your level: to five in the open world and 5-player dungeons, to the size of a bigger instance or raid. Uses the gear picked above.",
+              function() ns.Team.QuickParty() end, 2),
+            F("Raid Ready", "Alone: calls your saved bots. Already in a group: uses that group and never changes it. Makes the group a raid if it needs one, sets the formation and spacing, and starts a ready check once the bots have buffed. Target your main tank first to set the Main Tank flag too. Not in combat.",
+              function() ns.Team.RaidReady() end, 2),
+        } },
+        { name = "SAVED BOTS", color = TEAL, items = {
+            F("Call Saved", "Calls your saved bots (logs them in) and every bot in your group.", function() ns.Team.ServerCommand(".bot summon saved") end, 1, function() return ".bot summon saved" end),
+            F("Save Group", "Puts every bot with you on your saved list.", function() ns.Team.ServerCommand(".bot save all") end, 1, function() return ".bot save all" end),
+            F("Unsave All", "Empties your saved list.", function() ns.Team.ServerCommand(".bot unsave all") end, 1, function() return ".bot unsave all" end),
+            F("List", "Lists your bots in chat (saved ones are marked).", function() ns.Team.ServerCommand(".bot list") end, 1, function() return ".bot list" end),
+            F("Dismiss All", "Takes every bot out of your group and logs it out. Gear is kept.", function() ns.Team.ServerCommand(".bot dismiss all") end, 1, function() return ".bot dismiss all" end),
+            F("Regear All", "Re-rolls the gear of your bots so they do not all wear the same pieces. Better pieces they already wear stay.", function() ns.Team.ServerCommand(".bot regear all") end, 1, function() return ".bot regear all" end),
+            O("equip upgrades", "Equip Upgrades", "Every bot in your group wears the better pieces from its own bags (loot, gifts by trade) and whispers what it changed. One click for the whole group, also for 40 bots.", 2),
+            F("Delete Target", "Deletes the targeted bot's character for good (asks first).", function() ns.Team.DeleteTarget() end, 2, function() return ".bot delete <target>" end),
+        } },
+        { name = "MORE", color = THEME.gold, items = {
+            F("Bot Window", "Opens the bot window: every bot you own with its details, what it wears and carries in its bags, its quests and its spec (/fbp bots).",
+              function() ns.Manager.Toggle() end, 2),
+            F("Portal Help", "Your bots near a warlock's summoning portal click it (a summon needs two helpers).",
+              function() ns.Say("use summoning") end, 2, function() return "use summoning" end, true),
+        } },
     } },
+
+}
+
+-- The settings window (gear icon in the header, right-click on the minimap button, /fbp settings): what has no room on the panel.
+-- Built from the same sections as a tab. The switches only change a setting (localOnly); onChange applies it (ns.* are set further down).
+local SETTINGS = {
+    { name = "LANGUAGE", color = THEME.gold, kind = "languages" },
+    { name = "PANEL SIZE", color = TEAL, kind = "scale" },
+    { name = "MINI BAR SIZE", color = TEAL, kind = "scale", mini = true },
+    { name = "MARKER BAR SIZE", color = TEAL, kind = "scale", mark = true },
+    { name = "MODE", color = AMBER, kind = "segments", key = "setMode", localOnly = true, onChange = function(i) ns.SetMode(i == 2 and "mini" or "full") end, options = {
+        { label = "Full Panel", tip = "All tabs and buttons." },
+        { label = "Mini Bar",   tip = "A small bar with your favourite orders. Right-click a button of the full panel to add it to the bar." },
+    } },
+    { name = "PANEL LOCK", color = BLUE, kind = "segments", key = "setLock", localOnly = true, onChange = function(i) ns.SetLocked(i == 1) end, options = {
+        { label = "On",  tip = "The panel and the mini bar can't be dragged." },
+        { label = "Off", tip = "Drag the panel by its top bar, the mini bar by its left end." },
+    } },
+    { name = "CHAT CONFIRMATIONS", color = BLUE, kind = "segments", key = "setEcho", localOnly = true, onChange = function(i) DB.echo = (i == 1) end, options = {
+        { label = "On",  tip = "Every order you send is also confirmed in your chat." },
+        { label = "Off", tip = "Only the panel's header shows the last order." },
+    } },
+    { name = "RAID MARKER BAR", color = AMBER, kind = "segments", key = "setMarkBar", localOnly = true, onChange = function(i) ns.SetMarkBar(i) end, options = {
+        { label = "Off",           tip = "No raid marker bar." },
+        { label = "With Mini Bar", tip = "The raid marker bar shows together with the mini bar." },
+        { label = "Always",        tip = "The raid marker bar is always on screen, also with the full panel." },
+    } },
+    { name = "ALWAYS ON TOP", color = BLUE, kind = "segments", key = "setOnTop", localOnly = true, onChange = function(i) ns.SetOnTop(i == 1) end, options = {
+        { label = "On",  tip = "Panel and mini bar stay over every window of the game (bags, character ...)." },
+        { label = "Off", tip = "Over the raid and party frames, under opened windows." },
+    } },
+    { name = "MINIMAP BUTTON", color = TEAL, kind = "segments", key = "setMinimap", localOnly = true, onChange = function(i) ns.SetMinimapShown(i == 1) end, options = {
+        { label = "Show", tip = "Left-click: panel on / off. Shift-click: full panel / mini bar. Right-click: settings. Drag it round the minimap." },
+        { label = "Hide", tip = "Without the button the settings open with /fbp settings." },
+    } },
+    { name = "COMMUNITY", color = DISCORD, kind = "discord" },
 }
 
 -- Layout constants (pixels, before panel scale).
-local COLS, BTN_W, BTN_H, GAP = 4, 63, 24, 3
+local COLS, BTN_W, BTN_H, GAP = 4, 63, 24, 3        -- BTN_W is set again by SizeLayout() before the panel is built
 local PAD, HEAD_H, TAB_H, LABEL_H, SEC_GAP, SEG_H = 9, 24, 22, 10, 9, 22
 local INNER_W = COLS * BTN_W + (COLS - 1) * GAP     -- 261
 local PANEL_W = INNER_W + 2 * PAD                    -- 279
 
 -- panel frames and state (declared here so Say(), RefreshStatus() etc. see them as upvalues)
 local panel, body, tabBar
+local miniFrame, settingsFrame, mmButton   -- mini bar, settings window, minimap button
+local markFrame                           -- raid marker bar
 local titleFS, lastFS
 local lastWord                 -- last order sent (shown in the header)
 local pages, tabs = {}, {}
@@ -316,7 +508,7 @@ end
 local function ValidBotName()
     if UnitExists and UnitExists("target") and not UnitIsUnit("target", "player")
         and (UnitInParty("target") or UnitInRaid("target")) then
-        return (UnitName("target"))
+        return ns.SafeName and ns.SafeName("target") or nil   -- nil when the client hides the name (secret value)
     end
     return nil
 end
@@ -330,6 +522,7 @@ local function RefreshStatus()
     if panel.dot then
         local c = inGroup and THEME.ok or THEME.bad
         panel.dot:SetColorTexture(c[1], c[2], c[3], 1)
+        if miniFrame and miniFrame.dot then miniFrame.dot:SetColorTexture(c[1], c[2], c[3], 1) end
     end
     if lastFS then
         if lastWord then
@@ -351,6 +544,7 @@ local function RefreshStatus()
         if bot then fs:SetText("|cff5cc78a" .. bot .. "|r")
         else fs:SetText("|cffe05555" .. T("no bot targeted") .. "|r") end
     end
+    if ns.Mini and ns.Mini.Refresh then ns.Mini.Refresh(inGroup, bot) end
 end
 
 -- quiet feedback: the last order goes to the panel header, not to chat
@@ -362,12 +556,32 @@ end
 -- group order. Returns true when it went out (or was placed in the chat box in combat).
 -- chatOnly: skip the addon message. The server reads addon messages through a fixed word list; a few owner words
 -- ("yes fear", "no fear", "go") are only understood as a real party/raid chat line.
-local function Say(word, chatOnly)
+-- Chat sent by add-on code is blocked in combat, and on this client also while a fight's chat lockdown runs: the client then
+-- reports "Interface action failed" (UNKNOWN()). Such a line goes into the chat box instead, Enter sends it as your own.
+local function ChatLocked()
+    if InCombatLockdown and InCombatLockdown() then return true end
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown then
+        local ok, locked = pcall(C_ChatInfo.InChatMessagingLockdown)
+        if ok and locked then return true end
+    end
+    return false
+end
+ns.ChatLocked = ChatLocked
+
+-- results of SendAddonMessage that mean "too many at once, try again": AddonMessageThrottle, ChannelThrottle
+local ADDON_THROTTLED = { [3] = true, [8] = true }
+local said = { word = nil, at = 0, retry = {} }
+
+local function Say(word, chatOnly, tries)
     local ch = Channel()
     if not ch then
         Print("|cffff4040" .. T("not in a group: add a bot first (/fb).") .. "|r")
         return false
     end
+    -- the same order again within half a second (a double click, a fast hand in combat): the first one is on its way
+    local now = GetTime and GetTime() or 0
+    if not tries and word == said.word and now - said.at < 0.5 then return true end
+    said.word, said.at = word, now
     -- 1) hidden addon message (the same path ForeverBots uses for group orders).
     --    Not blocked in combat, invisible in chat.
     local send = not chatOnly and (C_ChatInfo and C_ChatInfo.SendAddonMessage or SendAddonMessage)
@@ -380,10 +594,19 @@ local function Say(word, chatOnly)
             if DB.echo then PrintT('order "%s" sent.', word) end
             return true
         end
+        -- throttled after many clicks: the hidden message goes again a moment later. Never as chat: from a click in combat
+        -- that is the blocked action.
+        if ok and ADDON_THROTTLED[tonumber(res) or -1] then
+            if not said.retry[word] and (tries or 0) < 5 and C_Timer and C_Timer.After then
+                said.retry[word] = true
+                C_Timer.After(1, function() said.retry[word] = nil; Say(word, chatOnly, (tries or 0) + 1) end)
+            end
+            return true
+        end
     end
-    -- 2) regular chat. In combat SendChatMessage from addon code is blocked: the line
+    -- 2) regular chat. In combat (or the client's chat lockdown) SendChatMessage from addon code is blocked: the line
     --    is placed into the chat box, Enter will send it as your own (as ForeverBots does too).
-    if InCombatLockdown and InCombatLockdown() then
+    if ChatLocked() then
         if ChatFrame_OpenChat then
             ChatFrame_OpenChat((ch == "RAID" and "/raid " or "/party ") .. word)
             PrintT('in combat: press Enter to send "%s".', word)
@@ -411,7 +634,7 @@ end
 local function Whisper(word)
     local name = TargetBot()
     if not name then return false end
-    if InCombatLockdown and InCombatLockdown() then
+    if ChatLocked() then
         if ChatFrame_OpenChat then
             ChatFrame_OpenChat("/w " .. name .. " " .. word)
             PrintT('in combat: press Enter to whisper "%s" to %s.', word, name)
@@ -426,6 +649,10 @@ local function Whisper(word)
     return true
 end
 
+-- shared with the other files of the add-on (bot window, TEAM tab, network)
+ns.T, ns.Print, ns.PrintT, ns.Say, ns.ShowLast = T, Print, PrintT, Say, ShowLast
+ns.GetLang = function() return lang end      -- the panel's language code (enUS, deDE ...)
+ns.GetDB = function() return DB end
 ---------------------------------------------------------------------------------------------------- widgets
 -- Fonts: the normal game font lacks Cyrillic, Korean and Chinese letters on most clients, so a language that needs them uses the
 -- font the client ships for it. The first font file that loads wins (SetFont returns false for a missing file); on a client whose
@@ -580,7 +807,11 @@ local function MakeButton(parent, w, h, text, color)
     end)
     b:SetScript("OnMouseDown", function(self) self.down = true; Paint(self) end)
     b:SetScript("OnMouseUp",   function(self) self.down = false; Paint(self) end)
-    b:SetScript("OnClick", function(self)
+    b:SetScript("OnClick", function(self, mouse)
+        if mouse == "RightButton" then
+            if self.pinId and ns.TogglePin then ns.TogglePin(self.pinId) end
+            return
+        end
         Flash(self)
         if self.action then self.action(self) end
     end)
@@ -624,6 +855,15 @@ local function MakeSection(parent, y, name, color)
     line:SetPoint("RIGHT", sec, "RIGHT", 0, 0)
     return sec
 end
+
+-- the panel's look for the bot window (ForeverBotsPanel_Manager.lua): same colours, fonts, buttons and headings
+ns.UI = {
+    THEME = THEME, RED = RED, BLUE = BLUE, AMBER = AMBER, GREEN = GREEN, VIOLET = VIOLET, TEAL = TEAL, GREY = GREY,
+    Tex = Tex, SetTex = SetTex, Mix = Mix, NewText = NewText, ShowTip = ShowTip, Paint = Paint,
+    MakeButton = MakeButton, MakeIconButton = MakeIconButton, MakeSection = MakeSection,
+    -- a button of the window: its label follows a language change like the panel's own buttons
+    Register = function(b) allButtons[#allButtons + 1] = b end,
+}
 
 -- Flags drawn from coloured rectangles (no texture files). Each flag is a function pix(x, y) -> colour key on an 18 x 14
 -- grid; DrawFlag turns the rows into as few rectangles as possible.
@@ -888,16 +1128,76 @@ local function SetPage(i, keepTop)
     RefreshStatus()
 end
 
+-- Width of a text at a font size, estimated from its letters. Used to size the panel at load, when the client can't measure
+-- text yet (fonts not loaded), and whenever a measurement comes back as 0.
+local function EstimateWidth(text, size)
+    local w = 0
+    for ch in tostring(text or ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        local n = #ch
+        if n >= 3 then w = w + size * 1.0            -- Chinese, Korean
+        elseif n == 2 then w = w + size * 0.6        -- Cyrillic, accented letters
+        elseif ch == " " then w = w + size * 0.3
+        elseif ch:match("%u") then w = w + size * 0.7
+        else w = w + size * 0.56 end
+    end
+    return w
+end
+
+-- a text in a given language (the panel's own T() is for the language in use)
+local function TFor(code, s)
+    local l = LANG_BY_CODE[code]
+    local tbl = l and l.tr and LOCALES[l.tr]
+    return (tbl and tbl[s]) or s
+end
+
+local function TextWidth(fs)
+    local w = fs:GetStringWidth() or 0
+    if w <= 0 then w = EstimateWidth(fs:GetText(), fs.fbSize or 10) end
+    return w
+end
+
+-- the biggest of the sizes at which the text fits into maxW
+local function FitLabel(fs, maxW, sizes)
+    for _, size in ipairs(sizes) do
+        fs.fbSize = size
+        ApplyFont(fs)
+        if TextWidth(fs) <= maxW then return end
+    end
+end
+
+-- a tab label that is wider than its tab gets a smaller font (9 -> 8 -> 7)
+local function FitTabLabel(t)
+    FitLabel(t.label, t:GetWidth() - 4, { 9, 8, 7 })
+end
+
+-- a button label that is wider than its button gets a smaller font (10 -> 9 -> 8)
+local function FitButton(b)
+    if b.leftLabel or not b.labelKey or b.labelKey == "" then return end
+    FitLabel(b.label, b:GetWidth() - (b.isSegment and 8 or 12), { 10, 9, 8 })
+end
+
+-- after the world is loaded the client measures real text: every label is fitted again
+local function FitAll()
+    for _, t in ipairs(tabs) do FitTabLabel(t) end
+    for _, b in ipairs(allButtons) do FitButton(b) end
+end
+ns.FitButton = FitButton
+-- the bot window fits its icon buttons and tabs itself (their label starts right of the icon)
+ns.UI.FitLabel = FitLabel
+
 -- re-applies the language to everything that shows text: fonts first, then every label
 local function ApplyLanguage()
     for _, fs in ipairs(texts) do ApplyFont(fs) end
     for _, b in ipairs(allButtons) do
         if b.labelKey then b.label:SetText(T(b.labelKey)) end
+        FitButton(b)
     end
     for _, s in ipairs(sectionTexts) do s.fs:SetText(T(s.key)) end
     for i, t in ipairs(tabs) do
         t.label:SetText(PAGES[i].isLang and LANG_BY_CODE[lang].short or T(PAGES[i].label))
+        FitTabLabel(t)
     end
+    if ns.Manager and ns.Manager.Relabel then ns.Manager.Relabel() end
     if titleFS then titleFS:SetText(T("BOT ORDERS")) end
     for _, fn in ipairs(langHooks) do fn() end
     for _, b in ipairs(langCells) do
@@ -929,29 +1229,45 @@ local function BuildContent(f, y, sec)
             local b = MakeButton(f, w, BTN_H, d.label, sec.color)
             b:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + col * (BTN_W + GAP), y - row * (BTN_H + GAP))
             b.tipFn = function(self)
-                ShowTip(self, T(d.label), T(d.tip) .. "\n|cff" .. THEME.info .. T("Order: ") .. d.word
-                    .. (d.whisper and ("  (" .. T("whisper to your target") .. ")") or "") .. "|r", self.color)
+                local word = d.wordFn and d.wordFn() or d.word
+                ShowTip(self, T(d.label), T(d.tip) .. (word and ("\n|cff" .. THEME.info .. T("Order: ") .. word
+                    .. (d.whisper and ("  (" .. T("whisper to your target") .. ")") or "") .. "|r") or ""), self.color)
             end
-            b.needsGroup = not d.whisper
-            b.needsBot = d.whisper and true or false
-            b.action = function()
-                if d.whisper then Whisper(d.word) else Say(d.word, d.chat) end
+            if d.fn then
+                -- a button with its own action (TEAM tab, Positions): usable alone unless it says otherwise
+                b.needsGroup = d.needsGroup or false
+                b.action = function() return d.fn() end
+            else
+                b.needsGroup = not d.whisper
+                b.needsBot = d.whisper and true or false
+                b.action = function()
+                    if d.whisper then return Whisper(d.word) end
+                    return Say(d.word, d.chat)
+                end
             end
+            -- mini bar: every order button can be pinned (right-click); its id survives a reload
+            b.pinId = d.fn and ("f:" .. d.label) or ((d.whisper and "w:" or "g:") .. d.word)
+            PIN_REGISTRY[b.pinId] = { label = d.label, tip = d.tip, run = b.action, needsGroup = b.needsGroup, needsBot = b.needsBot,
+                                      word = d.wordFn or d.word, whisper = d.whisper, color = sec.color }
+            b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
             allButtons[#allButtons + 1] = b
             col = col + span
         end
         return (row + 1) * BTN_H + row * GAP
 
     elseif kind == "segments" then
-        local n = #sec.options
+        -- sec.perRow: more options than fit in one row go on to the next row(s)
+        local n = sec.perRow or #sec.options
+        local rows = math.ceil(#sec.options / n)
         local segW = math.floor((INNER_W - (n - 1) * GAP) / n)
         segs[sec.key] = segs[sec.key] or {}
         for i, o in ipairs(sec.options) do
-            local w = (i == n) and (INNER_W - (n - 1) * (segW + GAP)) or segW
+            local c, r = (i - 1) % n, math.floor((i - 1) / n)
+            local w = (c == n - 1) and (INNER_W - (n - 1) * (segW + GAP)) or segW
             local b = MakeButton(f, w, SEG_H, o.label, o.color or sec.color)
             b.isSegment = true
             b.index = i
-            b:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + (i - 1) * (segW + GAP), y)
+            b:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + c * (segW + GAP), y - r * (SEG_H + GAP))
             b.tipFn = function(self)
                 local extra = sec.localOnly and "" or ("\n|cff" .. THEME.info .. T("Order: ") .. o.word .. "|r")
                 ShowTip(self, T(sec.tipPrefix or "") .. T(o.label), T(o.tip) .. extra, self.color)
@@ -961,6 +1277,7 @@ local function BuildContent(f, y, sec)
                 if sec.localOnly then
                     DB[sec.key] = i
                     ApplySegments(sec.key)
+                    if sec.onChange then sec.onChange(i) end
                 elseif Say(o.word) then   -- only switch the highlight when the order really went out
                     DB[sec.key] = i
                     ApplySegments(sec.key)
@@ -970,7 +1287,7 @@ local function BuildContent(f, y, sec)
             segs[sec.key][#segs[sec.key] + 1] = b
             Paint(b)
         end
-        return SEG_H
+        return rows * SEG_H + (rows - 1) * GAP
 
     elseif kind == "slider" then
         -- follow distance 1-20 yd; the order is sent when you let go of the slider
@@ -1079,6 +1396,124 @@ local function BuildContent(f, y, sec)
         end
         return 6 * BTN_H + 5 * GAP
 
+    elseif kind == "scale" then
+        -- panel size 0.6 - 1.5, or the mini bar's (sec.mini) 0.6 - 2.0; applied when you let go
+        local lo, hi = 0.6, (sec.mini or sec.mark) and 2.0 or 1.5
+        local function Get()
+            if sec.mark then return DB.markScale or DB.miniScale or 1.0 end
+            return sec.mini and (DB.miniScale or 1.0) or (DB.scale or 0.9)
+        end
+        local trackW = INNER_W - 52
+        local sl = CreateFrame("Slider", nil, f)
+        sl:SetOrientation("HORIZONTAL")
+        sl:SetSize(trackW, 22)
+        sl:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, y)
+        sl:EnableMouse(true)
+        local track = Tex(sl, "BACKGROUND", THEME.border)
+        track:SetHeight(4)
+        track:SetPoint("LEFT", sl, "LEFT", 0, 0)
+        track:SetPoint("RIGHT", sl, "RIGHT", 0, 0)
+        local fill = Tex(sl, "BORDER", sec.color)
+        fill:SetHeight(4)
+        fill:SetPoint("LEFT", sl, "LEFT", 0, 0)
+        sl:SetThumbTexture("Interface\\Buttons\\WHITE8X8")
+        local thumb = sl:GetThumbTexture()
+        thumb:SetSize(8, 16)
+        thumb:SetVertexColor(THEME.text[1], THEME.text[2], THEME.text[3])
+        local val = NewText(f, 10, THEME.text)
+        val:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + trackW + 10, y - 5)
+        sl:SetMinMaxValues(lo, hi)
+        sl:SetValueStep(0.05)
+        if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
+        local function ShowVal(v)
+            val:SetText(string.format("%.2f", v))
+            fill:SetWidth(math.max(1, (v - lo) / (hi - lo) * trackW))
+        end
+        sl:SetScript("OnValueChanged", function(_, v) ShowVal(v) end)
+        sl:SetScript("OnMouseUp", function(self)
+            local v = math.floor(self:GetValue() * 20 + 0.5) / 20
+            if sec.mark then ns.SetMarkScale(v) elseif sec.mini then ns.SetMiniScale(v) else ns.SetScale(v) end
+        end)
+        sl:SetScript("OnEnter", function(self)
+            if sec.mark then
+                ShowTip(self, T("Marker Bar Size"), T("Size of the raid marker bar. Drag, it changes when you let go."), sec.color)
+                return
+            end
+            ShowTip(self, T(sec.mini and "Mini Bar Size" or "Panel Size"),
+                T(sec.mini and "Size of the mini bar. Drag, it changes when you let go." or "Size of the panel. Drag, it changes when you let go."), sec.color)
+        end)
+        sl:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+        sl:SetValue(Get())
+        ShowVal(Get())
+        if sec.mark then f.markScaleSlider = sl elseif sec.mini then f.miniScaleSlider = sl else f.scaleSlider = sl end
+        return 22
+
+    elseif kind == "cctoggle" then
+        -- one switch per kind of crowd control: lit = your bots may use it. "no <kind>" / "yes <kind>" as a party line (the
+        -- server takes these only from the chat). The server keeps the setting until a restart; this shows what you set here.
+        local per = 4
+        local w = math.floor((INNER_W - (per - 1) * GAP) / per)
+        for n, k in ipairs(CC_KINDS) do
+            local col, row = (n - 1) % per, math.floor((n - 1) / per)
+            local b = MakeButton(f, (col == per - 1) and (INNER_W - (per - 1) * (w + GAP)) or w, SEG_H, k.label, sec.color)
+            b.isSegment = true
+            b:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + col * (w + GAP), y - row * (SEG_H + GAP))
+            b.tipFn = function(self)
+                local on = ccAllowed[k.word]
+                ShowTip(self, T(k.label), T(k.tip) .. "\n|cff" .. THEME.info .. T(on and "Allowed. Click: forbid it." or "Forbidden. Click: allow it.")
+                    .. "  " .. T("Order: ") .. (on and "no " or "yes ") .. k.word .. "|r", self.color)
+            end
+            b.needsGroup = true
+            b.action = function()
+                local want = not ccAllowed[k.word]
+                if Say((want and "yes " or "no ") .. k.word, true) then
+                    ccAllowed[k.word] = want
+                    ns.PaintCc()
+                end
+            end
+            b.ccWord = k.word
+            ccButtons[#ccButtons + 1] = b
+            allButtons[#allButtons + 1] = b
+        end
+        ns.PaintCc()
+        local rows = math.ceil(#CC_KINDS / per)
+        return rows * SEG_H + (rows - 1) * GAP
+
+    elseif kind == "finder" then
+        -- dungeon finder (ForeverBotsPanel_Team.lua): "<  dungeon / levels  >", Queue / Cancel / Leave / Fill, status line
+        local ui = { frame = f }
+        ui.prev = MakeButton(f, 28, BTN_H, "<", sec.color)
+        ui.prev.noStrip, ui.prev.labelKey = true, nil
+        ui.prev:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, y)
+        ui.next = MakeButton(f, 28, BTN_H, ">", sec.color)
+        ui.next.noStrip, ui.next.labelKey = true, nil
+        ui.next:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + INNER_W - 28, y)
+        ui.choice = NewText(f, 10, THEME.text)
+        ui.choice:SetPoint("TOP", f, "TOPLEFT", PAD + INNER_W / 2, y - 1)
+        ui.choice:SetWidth(INNER_W - 64)
+        ui.choice:SetWordWrap(false)
+        ui.range = NewText(f, 9, THEME.muted)
+        ui.range:SetPoint("TOP", ui.choice, "BOTTOM", 0, -1)
+        ui.range:SetWidth(INNER_W - 64)
+        local acts = { { "queue", "Queue" }, { "cancel", "Cancel" }, { "leave", "Leave" }, { "fill", "Fill Group" } }
+        for i, a in ipairs(acts) do
+            local b = MakeButton(f, BTN_W, BTN_H, a[2], sec.color)
+            b:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + (i - 1) * (BTN_W + GAP), y - BTN_H - GAP)
+            b.tipFn = function(self) ShowTip(self, T(a[2]), T(FINDER_TIPS[a[1]]), self.color) end
+            b.action = function() ns.Team.FinderActions[a[1]]() end
+            allButtons[#allButtons + 1] = b
+        end
+        ui.status = NewText(f, 9, THEME.muted)
+        ui.status:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + 2, y - 2 * (BTN_H + GAP) - 1)
+        ui.status:SetWidth(INNER_W - 4)
+        ui.status:SetJustifyH("LEFT")
+        ui.status:SetJustifyV("TOP")
+        allButtons[#allButtons + 1] = ui.prev
+        allButtons[#allButtons + 1] = ui.next
+        ns.Team.FinderAttach(ui)
+        langHooks[#langHooks + 1] = ns.Team.FinderRefresh
+        return 2 * (BTN_H + GAP) + 24
+
     elseif kind == "discord" then
         local b = MakeButton(f, INNER_W, BTN_H, "Join Discord", sec.color)
         b:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, y)
@@ -1090,12 +1525,53 @@ local function BuildContent(f, y, sec)
     return 0
 end
 
+-- The button width follows the longest label of ALL languages, so the panel keeps its width when the language changes:
+-- one-column buttons, wide buttons (per column), segment rows and the tab bar are all checked. At most 96 px a button;
+-- a label still wider than that gets a smaller font (FitButton).
+local function SizeLayout()
+    local need = 63
+    local tabNeed = 0
+    for _, l in ipairs(LANGS) do
+        local code = l.code
+        local function W(key, size) return EstimateWidth(TFor(code, key), size or 10) end
+        local all = {}
+        for _, pg in ipairs(PAGES) do all[#all + 1] = pg end
+        all[#all + 1] = { label = "", isLang = true, sections = SETTINGS }    -- the settings window has the panel's width too
+        for _, pg in ipairs(all) do
+            if not pg.isLang then tabNeed = math.max(tabNeed, W(pg.label, 8) + 6) end
+            for _, sec in ipairs(pg.sections) do
+                local kind = sec.kind or "buttons"
+                if kind == "buttons" then
+                    for _, d in ipairs(sec.items) do
+                        local span = d.span or 1
+                        need = math.max(need, (W(d.label) + 14 - (span - 1) * GAP) / span)
+                    end
+                elseif kind == "segments" then
+                    local n = sec.perRow or #sec.options
+                    for _, o in ipairs(sec.options) do
+                        local inner = n * (W(o.label) + 10) + (n - 1) * GAP
+                        need = math.max(need, (inner - (COLS - 1) * GAP) / COLS)
+                    end
+                elseif kind == "finder" then
+                    for _, k in ipairs({ "Queue", "Cancel", "Leave", "Fill Group" }) do need = math.max(need, W(k) + 14) end
+                end
+            end
+        end
+    end
+    -- the tabs side by side (at 8 pt at the least)
+    local panelForTabs = #PAGES * tabNeed + 2
+    need = math.max(need, (panelForTabs - 2 * PAD - (COLS - 1) * GAP) / COLS)
+    BTN_W = math.min(96, math.ceil(need))
+    INNER_W = COLS * BTN_W + (COLS - 1) * GAP
+    PANEL_W = INNER_W + 2 * PAD
+end
+
 local function Build()
     if panel then return end
+    SizeLayout()
     panel = CreateFrame("Frame", "ForeverBotsPanelFrame", UIParent)
-    -- LOW: the panel sits UNDER interface windows — character, bags, quest log
-    -- etc. cover it. Over the game world itself the panel is visible as before.
-    panel:SetFrameStrata("LOW")
+    -- the layer is set by ApplyStrata(): over the raid and party frames, under opened windows (or over everything)
+    panel:SetFrameStrata("MEDIUM")
     panel:SetClampedToScreen(true)
     panel:SetMovable(true)
     panel:EnableMouse(true)
@@ -1195,10 +1671,33 @@ local function Build()
             T("Show / hide the buttons, keep only the header.\nCommand: /fbp collapse."))
     end
 
-    -- Discord: opens a small window with the invite link to copy
-    local disc = MakeDiscordIcon(head)
-    disc:SetPoint("RIGHT", colBtn, "LEFT", -2, 0)
-    lastFS:SetPoint("RIGHT", disc, "LEFT", -6, 0)
+    -- mini bar: three small squares, a bar
+    local miniBtn = MakeIconButton(head, 18)
+    miniBtn:SetPoint("RIGHT", colBtn, "LEFT", -2, 0)
+    for i = -1, 1 do
+        local sq = Tex(miniBtn, "ARTWORK", THEME.muted)
+        sq:SetSize(3, 3)
+        sq:SetPoint("CENTER", i * 4, 0)
+    end
+    miniBtn:SetScript("OnClick", function() ns.SetMode("mini") end)
+    miniBtn.tipFn = function(self)
+        ShowTip(self, T("Mini Bar"), T("Switch to the small bar with your favourite orders. Right-click any button of the panel to add it to the bar. Command: /fbp mini."))
+    end
+
+    -- settings: language, size, mode, minimap button, Discord
+    local gear = MakeIconButton(head, 18)
+    gear:SetPoint("RIGHT", miniBtn, "LEFT", -2, 0)
+    local gi = gear:CreateTexture(nil, "ARTWORK")
+    gi:SetSize(13, 13)
+    gi:SetPoint("CENTER")
+    gi:SetTexture("Interface\\Icons\\INV_Misc_Gear_01")
+    gi:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    gi:SetDesaturated(true)
+    gear:SetScript("OnClick", function() ns.ToggleSettings() end)
+    gear.tipFn = function(self)
+        ShowTip(self, T("Settings"), T("Language, size, mini bar, minimap button and Discord. Command: /fbp settings."))
+    end
+    lastFS:SetPoint("RIGHT", gear, "LEFT", -6, 0)
 
     -- tab bar
     tabBar = CreateFrame("Frame", nil, panel)
@@ -1210,10 +1709,10 @@ local function Build()
     tabLine:SetPoint("BOTTOMLEFT", tabBar, "BOTTOMLEFT", 0, 0)
     tabLine:SetPoint("BOTTOMRIGHT", tabBar, "BOTTOMRIGHT", 0, 0)
     local nTabs = #PAGES
-    local tabW = math.floor((PANEL_W - 2 - 34) / (nTabs - 1))      -- the last (language) tab gets the rest, about 34 px
+    local tabW = math.floor((PANEL_W - 2) / nTabs)                   -- equal tabs; the last one takes the odd pixels
     for i, pg in ipairs(PAGES) do
         local t = CreateFrame("Button", nil, tabBar)
-        t:SetSize(pg.isLang and (PANEL_W - 2 - (nTabs - 1) * tabW) or tabW, TAB_H)
+        t:SetSize((i == nTabs) and (PANEL_W - 2 - (nTabs - 1) * tabW) or tabW, TAB_H)
         t:SetPoint("TOPLEFT", tabBar, "TOPLEFT", (i - 1) * tabW, 0)
         t.hl = Tex(t, "BACKGROUND", THEME.text)
         t.hl:SetAllPoints()
@@ -1226,6 +1725,7 @@ local function Build()
         t.label = NewText(t, 9, THEME.muted)
         t.label:SetPoint("CENTER", 0, 1)
         t.label:SetText(pg.isLang and LANG_BY_CODE[lang].short or T(pg.label))
+        FitTabLabel(t)
         t:SetScript("OnEnter", function(self)
             self.hl:SetAlpha(0.06)
             if pg.isLang then ShowTip(self, T("Language"), T(LANG_TIP)) end
@@ -1273,14 +1773,713 @@ local function Restore()
     end
     panel:SetScale(DB.scale or 0.9)
     SetPage(DB.page, false)
-    if DB.shown then panel:Show() else panel:Hide() end
+    if DB.shown then panel:Show() else panel:Hide() end   -- ApplyMode() decides between panel and mini bar after both exist
 end
 
 local function Toggle()
     if not panel then return end
-    DB.shown = not panel:IsShown()
-    if DB.shown then panel:Show() else panel:Hide() end
+    local cur = (DB.mode == "mini" and miniFrame) or panel
+    DB.shown = not cur:IsShown()
+    if DB.shown then cur:Show() else cur:Hide() end
+    if ns.ApplyMarkBar then ns.ApplyMarkBar() end
 end
+
+
+---------------------------------------------------------------------------------------------------- crowd control switches
+function ns.PaintCc()
+    for _, b in ipairs(ccButtons) do
+        b.active = ccAllowed[b.ccWord] and true or false
+        Paint(b)
+    end
+end
+
+-- CC On / CC Off: every kind at once ("cc on" also allows Fear)
+function ns.SetAllCc(on)
+    if Say(on and "cc on" or "cc off") then
+        for k in pairs(ccAllowed) do ccAllowed[k] = on and true or false end
+        ns.PaintCc()
+    end
+end
+
+---------------------------------------------------------------------------------------------------- settings window
+-- a small header bar with a title and a drawn close cross, the panel's look
+local function WindowHeader(f, titleKey, onClose)
+    local head = CreateFrame("Frame", nil, f)
+    head:SetHeight(HEAD_H)
+    head:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
+    head:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
+    local bg = Tex(head, "BACKGROUND", THEME.header)
+    bg:SetAllPoints()
+    local line = Tex(head, "BORDER", THEME.gold, 0.55)
+    line:SetHeight(1)
+    line:SetPoint("BOTTOMLEFT", head, "BOTTOMLEFT", 0, 0)
+    line:SetPoint("BOTTOMRIGHT", head, "BOTTOMRIGHT", 0, 0)
+    local title = NewText(head, 10, THEME.gold)
+    title:SetPoint("LEFT", head, "LEFT", 10, 0)
+    title:SetText(T(titleKey))
+    sectionTexts[#sectionTexts + 1] = { fs = title, key = titleKey }
+    local close = MakeIconButton(head, 18)
+    close:SetPoint("RIGHT", head, "RIGHT", -5, 0)
+    for _, rot in ipairs({ 45, -45 }) do
+        local l = Tex(close, "ARTWORK", THEME.muted)
+        l:SetSize(11, 2)
+        l:SetPoint("CENTER")
+        if l.SetRotation then pcall(l.SetRotation, l, math.rad(rot)) end
+    end
+    close:SetScript("OnClick", onClose)
+    close.tipFn = function(self) ShowTip(self, T("Close")) end
+    head:EnableMouse(true)
+    head:RegisterForDrag("LeftButton")
+    head:SetScript("OnDragStart", function() f:StartMoving() end)
+    head:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
+    return head
+end
+
+-- the switches of the settings window show the settings as they are now
+local function SyncSettings()
+    DB.setMode = (DB.mode == "mini") and 2 or 1
+    DB.setLock = DB.locked and 1 or 2
+    DB.setEcho = DB.echo and 1 or 2
+    DB.setMinimap = DB.minimapHide and 2 or 1
+    DB.setOnTop = DB.onTop and 1 or 2
+    DB.setMarkBar = DB.markBar or 2
+    for _, k in ipairs({ "setMode", "setLock", "setEcho", "setMinimap", "setOnTop", "setMarkBar" }) do ApplySegments(k) end
+    if settingsFrame and settingsFrame.body.scaleSlider then settingsFrame.body.scaleSlider:SetValue(DB.scale or 0.9) end
+    if settingsFrame and settingsFrame.body.miniScaleSlider then settingsFrame.body.miniScaleSlider:SetValue(DB.miniScale or 1.0) end
+    if settingsFrame and settingsFrame.body.markScaleSlider then settingsFrame.body.markScaleSlider:SetValue(DB.markScale or DB.miniScale or 1.0) end
+end
+
+local function BuildSettings()
+    local f = CreateFrame("Frame", "ForeverBotsPanelSettings", UIParent)
+    f:SetFrameStrata("DIALOG")
+    f:SetClampedToScreen(true)
+    f:SetMovable(true)
+    f:EnableMouse(true)
+    f:SetWidth(PANEL_W)
+    local bd = Tex(f, "BACKGROUND", THEME.border)
+    bd:SetAllPoints()
+    local bg = Tex(f, "BORDER", THEME.bg)
+    bg:SetPoint("TOPLEFT", 1, -1)
+    bg:SetPoint("BOTTOMRIGHT", -1, 1)
+    WindowHeader(f, "SETTINGS", function() f:Hide() end)
+    local body = CreateFrame("Frame", nil, f)
+    body:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(1 + HEAD_H))
+    body:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+    f.body = body
+    local y = -PAD
+    for si, sec in ipairs(SETTINGS) do
+        if si > 1 then y = y - SEC_GAP end
+        MakeSection(body, y, sec.name, sec.color)
+        y = y - LABEL_H - 4
+        y = y - BuildContent(body, y, sec)
+    end
+    local ver = NewText(body, 9, THEME.muted)
+    ver:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", -PAD, 6)
+    ver:SetText("v" .. VERSION .. "  ·  " .. CREDITS)
+    f:SetHeight(2 + HEAD_H + (-y) + PAD + 14)
+    f:SetPoint("CENTER", UIParent, "CENTER", 0, 60)
+    f:SetScale(DB.scale or 0.9)
+    f:SetScript("OnShow", SyncSettings)
+    if UISpecialFrames then tinsert(UISpecialFrames, "ForeverBotsPanelSettings") end   -- Esc closes it
+    f:Hide()
+    return f
+end
+
+function ns.ToggleSettings()
+    if ns.OpenBlizzSettings and ns.OpenBlizzSettings() then return end
+    if not settingsFrame then settingsFrame = BuildSettings(); ApplyLanguage() end
+    if settingsFrame:IsShown() then settingsFrame:Hide() else settingsFrame:Show() end
+end
+
+---------------------------------------------------------------------------------------------------- mini bar
+-- The bar itself is ForeverBotsPanel_Mini.lua (categories with flyouts, favourites, key bindings, lamps). What it needs
+-- from here: the registry of every order button, the saved settings, the crowd control and stance switches, Say.
+ns.MiniAPI = {
+    PIN = PIN_REGISTRY, CC_KINDS = CC_KINDS, ccAllowed = ccAllowed, STANCES = STANCES,
+    GetDB = function() return DB end,
+    HasGroup = function() return Channel() ~= nil end,
+    Say = function(...) return Say(...) end,
+    ApplySegments = function(key) ApplySegments(key) end,
+    PaintCc = function() if ns.PaintCc then ns.PaintCc() end end,
+    RefreshStatus = function() RefreshStatus() end,
+    MarkFrame = function() return markFrame end,
+    LangHooks = langHooks,
+    Version = VERSION,
+}
+
+local function BuildMini()
+    if ns.Mini and ns.Mini.Build then miniFrame = ns.Mini.Build() end
+end
+
+-- right-click: a panel button joins the bar, a bar button leaves it
+function ns.TogglePin(id)
+    if ns.Mini and ns.Mini.TogglePin then ns.Mini.TogglePin(id) end
+end
+
+---------------------------------------------------------------------------------------------------- modes, size, lock
+local function ApplyMode()
+    if not panel then return end
+    local mini = DB.mode == "mini"
+    if mini then
+        panel:Hide()
+        if DB.shown then miniFrame:Show() else miniFrame:Hide() end
+    else
+        miniFrame:Hide()
+        if DB.shown then panel:Show() else panel:Hide() end
+    end
+    if ns.ApplyMarkBar then ns.ApplyMarkBar() end
+end
+
+function ns.SetMode(m)
+    DB.mode = (m == "mini") and "mini" or "full"
+    DB.shown = true
+    ApplyMode()
+    if settingsFrame and settingsFrame:IsShown() then SyncSettings() end
+    if ns.RefreshBlizzSettings then ns.RefreshBlizzSettings() end
+end
+
+function ns.SetScale(v)
+    DB.scale = math.max(0.6, math.min(1.5, v))
+    if panel then panel:SetScale(DB.scale); SavePos() end
+    if settingsFrame then settingsFrame:SetScale(DB.scale) end
+end
+
+-- The layer of the panel and the mini bar. The raid and party frames sit on the MEDIUM layer: in it, high up (level 60),
+-- the panel stays over them, while an opened window (character, bags ...) raises itself above it as before.
+-- "Always on top": the HIGH layer, over the game's windows too.
+local function ApplyStrata()
+    local strata = DB.onTop and "HIGH" or "MEDIUM"
+    for _, f in ipairs({ panel, miniFrame }) do
+        if f then
+            f:SetFrameStrata(strata)
+            f:SetFrameLevel(60)
+        end
+    end
+    -- the marker bar holds secure buttons: its layer changes out of combat only
+    if markFrame and ns.MarkSafe then
+        ns.MarkSafe(function() markFrame:SetFrameStrata(strata); markFrame:SetFrameLevel(60) end)
+    end
+end
+
+function ns.SetOnTop(on)
+    DB.onTop = on and true or false
+    ApplyStrata()
+end
+
+-- the mini bar has a size of its own (it is small by nature)
+function ns.SetMiniScale(v)
+    DB.miniScale = math.max(0.6, math.min(2.0, v))
+    if miniFrame then miniFrame:SetScale(DB.miniScale) end
+    if not DB.markScale and markFrame and ns.MarkSafe then ns.MarkSafe(function() markFrame:SetScale(DB.miniScale) end) end
+end
+
+-- the raid marker bar's own size (secure buttons: in combat it changes after the fight)
+function ns.SetMarkScale(v)
+    DB.markScale = math.max(0.6, math.min(2.0, v))
+    if markFrame and ns.MarkSafe then ns.MarkSafe(function() markFrame:SetScale(DB.markScale) end) end
+    if ns.RefreshBlizzSettings then ns.RefreshBlizzSettings() end
+end
+
+function ns.SetLocked(on)
+    DB.locked = on and true or false
+    ApplyLock()
+end
+
+
+---------------------------------------------------------------------------------------------------- raid marker bar
+-- Eight raid target icons. A click puts that icon on your target, a click on the icon it already carries takes it off, a
+-- right-click (or the cross at the right end) clears your target's icon. SetRaidTarget() is protected on this client, so the
+-- icons are secure action buttons (SecureActionButtonTemplate, type "raidtarget"): the game sets the icon itself. In a raid only
+-- the leader and the assistants may mark (the bar says so). Shown with the mini bar, always, or never (DB.markBar 2 / 3 / 1); the
+-- mini bar's size. A frame with secure buttons can't be shown, hidden, scaled or moved in combat: that waits for the fight's end.
+local MARK_ORDER = { 8, 7, 6, 5, 4, 3, 2, 1 }      -- skull first, star last
+local MARK_SIZE, MARK_STEP = 26, 29
+
+local function CanMark()
+    if IsInRaid and IsInRaid() then
+        return (UnitIsGroupLeader and UnitIsGroupLeader("player")) or (UnitIsGroupAssistant and UnitIsGroupAssistant("player"))
+    end
+    return true
+end
+
+-- runs before the game's own click: only says why nothing will happen (it can't stop or change the secure click)
+local function MarkHint()
+    if not (UnitExists and UnitExists("target")) then PrintT("target something first.")
+    elseif not CanMark() then PrintT("only the raid leader or an assistant can set marks.") end
+end
+
+-- changes to the bar that combat forbids, done once the fight is over
+local markPending = false
+local function MarkSafe(fn)
+    if InCombatLockdown and InCombatLockdown() then markPending = true; return false end
+    fn()
+    return true
+end
+
+local function SaveMarkPos()
+    local pt, _, rpt, x, y = markFrame:GetPoint(1)
+    DB.markPos = { pt = pt, rpt = rpt, x = math.floor(x + 0.5), y = math.floor(y + 0.5) }
+end
+
+-- a secure button in the bar's look: its click is the game's, our scripts only draw hover and tooltip
+local function SecureMarkButton(parent, size)
+    local b = CreateFrame("Button", nil, parent, "SecureActionButtonTemplate")
+    b:SetSize(size, size)
+    b:RegisterForClicks("AnyUp", "AnyDown")     -- the template acts on up or down, as the client's key-down setting says
+    b:SetAttribute("unit", "target")
+    b.hl = Tex(b, "OVERLAY", THEME.text, 0.15)
+    b.hl:SetPoint("TOPLEFT", 1, -1)
+    b.hl:SetPoint("BOTTOMRIGHT", -1, 1)
+    b.hl:Hide()
+    b:HookScript("OnLeave", function(self) self.hl:Hide(); if GameTooltip then GameTooltip:Hide() end end)
+    b:SetScript("PreClick", function(_, _, down) if not down then MarkHint() end end)
+    return b
+end
+
+local function BuildMarkBar()
+    local f = CreateFrame("Frame", "ForeverBotsPanelMarks", UIParent)
+    markFrame = f
+    f:SetFrameStrata("MEDIUM")
+    f:SetClampedToScreen(true)
+    f:SetMovable(true)
+    f:EnableMouse(true)
+    f:SetSize(18 + #MARK_ORDER * MARK_STEP + 26, MARK_SIZE + 8)
+    local bd = Tex(f, "BACKGROUND", THEME.border)
+    bd:SetAllPoints()
+    local bg = Tex(f, "BORDER", THEME.bg)
+    bg:SetPoint("TOPLEFT", 1, -1)
+    bg:SetPoint("BOTTOMRIGHT", -1, 1)
+    -- the left end: grip for dragging, in the mini bar's look
+    local grip = CreateFrame("Frame", nil, f)
+    grip:SetPoint("TOPLEFT", 1, -1)
+    grip:SetPoint("BOTTOMLEFT", 1, 1)
+    grip:SetWidth(14)
+    local gbg = Tex(grip, "ARTWORK", THEME.header)
+    gbg:SetAllPoints()
+    local gline = Tex(grip, "OVERLAY", THEME.gold, 0.55)
+    gline:SetWidth(1)
+    gline:SetPoint("TOPRIGHT")
+    gline:SetPoint("BOTTOMRIGHT")
+    for i = -1, 1 do
+        local d = Tex(grip, "OVERLAY", THEME.muted)
+        d:SetSize(2, 2)
+        d:SetPoint("CENTER", 0, i * 4)
+    end
+    f.grip = grip
+    grip:EnableMouse(true)
+    grip:RegisterForDrag("LeftButton")
+    -- moved on its own, docked or not; let go next to the mini bar's edge it snaps on (ForeverBotsPanel_Mini.lua)
+    grip:SetScript("OnDragStart", function()
+        if DB.locked then return end
+        if InCombatLockdown and InCombatLockdown() then PrintT("the panel can't be moved in combat — move it after the fight.") return end
+        f:StartMoving()
+        if ns.Mini and ns.Mini.MarkDrag then ns.Mini.MarkDrag(true) end
+    end)
+    grip:SetScript("OnDragStop", function()
+        f:StopMovingOrSizing()
+        if ns.Mini and ns.Mini.MarkDrag then ns.Mini.MarkDrag(false) end
+        if not (ns.Mini and ns.Mini.MarkDropped and ns.Mini.MarkDropped()) then SaveMarkPos() end
+    end)
+    grip:SetScript("OnEnter", function(self)
+        ShowTip(self, T("Raid Markers"), T("Raid marker bar. Drag it by this end. Click an icon: it goes on your target; click it again or right-click: it comes off.")
+            .. "\n|cffd4a34c" .. T("Drop it at the mini bar's edge: it snaps on and moves with it. Drag it away: it stands on its own.") .. "|r")
+    end)
+    grip:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+
+    f.buttons = {}
+    for n, i in ipairs(MARK_ORDER) do
+        local b = SecureMarkButton(f, MARK_SIZE)
+        b:SetPoint("LEFT", f, "LEFT", 18 + (n - 1) * MARK_STEP, 0)
+        -- left click: this icon on / off (the game toggles), right click: the target's icon off
+        b:SetAttribute("type", "raidtarget")
+        b:SetAttribute("action", "toggle")
+        b:SetAttribute("marker", i)
+        b:SetAttribute("type2", "raidtarget")
+        b:SetAttribute("action2", "clear")
+        b.bd = Tex(b, "BACKGROUND", THEME.border)
+        b.bd:SetAllPoints()
+        b.bg = Tex(b, "BORDER", THEME.btn)
+        b.bg:SetPoint("TOPLEFT", 1, -1)
+        b.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+        local ic = b:CreateTexture(nil, "ARTWORK")
+        ic:SetPoint("TOPLEFT", 3, -3)
+        ic:SetPoint("BOTTOMRIGHT", -3, 3)
+        ic:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
+        local c, r = (i - 1) % 4, math.floor((i - 1) / 4)
+        ic:SetTexCoord(c * 0.25, (c + 1) * 0.25, r * 0.25, (r + 1) * 0.25)
+        b.index = i
+        b:HookScript("OnEnter", function(self)
+            self.hl:Show()
+            local name = _G["RAID_TARGET_" .. self.index] or T(ICON_LABELS[self.index])
+            ShowTip(self, name, T("Click: put this mark on your target. Right-click or click again: remove it."))
+        end)
+        f.buttons[n] = b
+    end
+    -- the right end: take the mark off your target
+    local clear = SecureMarkButton(f, 22)
+    f.clear = clear
+    clear:SetPoint("RIGHT", f, "RIGHT", -2, 0)
+    clear:SetAttribute("type", "raidtarget")
+    clear:SetAttribute("action", "clear")
+    for _, rot in ipairs({ 45, -45 }) do
+        local l = Tex(clear, "ARTWORK", THEME.muted)
+        l:SetSize(11, 2)
+        l:SetPoint("CENTER")
+        if l.SetRotation then pcall(l.SetRotation, l, math.rad(rot)) end
+    end
+    clear:HookScript("OnEnter", function(self) self.hl:Show(); ShowTip(self, T("Remove Mark"), T("Remove the mark from your target.")) end)
+
+    -- the icon your target carries now is lit; after a fight the waiting changes are made
+    -- In combat the client may hand the target's icon out as a "secret" value, which add-on code may not compare: then no icon
+    -- is lit until the value can be read again.
+    local function Lit()
+        local cur = UnitExists and UnitExists("target") and GetRaidTargetIndex and GetRaidTargetIndex("target")
+        if cur ~= nil and issecretvalue and issecretvalue(cur) then cur = nil end
+        for _, b in ipairs(f.buttons) do
+            SetTex(b.bd, (cur == b.index) and THEME.gold or THEME.border)
+        end
+    end
+    f:RegisterEvent("PLAYER_TARGET_CHANGED")
+    f:RegisterEvent("RAID_TARGET_UPDATE")
+    f:RegisterEvent("PLAYER_REGEN_ENABLED")
+    f:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_REGEN_ENABLED" then
+            if markPending then
+                markPending = false
+                f:SetScale(DB.markScale or DB.miniScale or 1.0)
+                f:SetFrameStrata(DB.onTop and "HIGH" or "MEDIUM")
+                f:SetFrameLevel(60)
+                ns.ApplyMarkBar()
+            end
+            return
+        end
+        Lit()
+    end)
+    f:SetScript("OnShow", Lit)
+
+    local p = DB.markPos
+    if p and p.pt then f:SetPoint(p.pt, UIParent, p.rpt or p.pt, p.x or 0, p.y or 0)
+    else f:SetPoint("CENTER", UIParent, "CENTER", 0, -222) end
+    f:SetScale(DB.markScale or DB.miniScale or 1.0)
+    f:Hide()
+end
+
+-- shown with the mini bar (2), always (3) or never (1); in combat: after the fight
+function ns.ApplyMarkBar()
+    if not markFrame then return end
+    MarkSafe(function()
+        local m = DB.markBar or 2
+        local show = (m == 3 and DB.shown) or (m == 2 and DB.mode == "mini" and DB.shown)
+        markFrame:SetShown(show and true or false)
+    end)
+end
+
+function ns.SetMarkBar(m)
+    DB.markBar = math.max(1, math.min(3, tonumber(m) or 2))
+    ns.ApplyMarkBar()
+    if ns.RefreshBlizzSettings then ns.RefreshBlizzSettings() end
+end
+ns.MarkSafe = MarkSafe
+
+---------------------------------------------------------------------------------------------------- minimap button
+local function PlaceMinimap()
+    local a = math.rad(DB.minimapAngle or 215)
+    local r = (Minimap:GetWidth() / 2) + 5
+    mmButton:ClearAllPoints()
+    mmButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+end
+
+local function BuildMinimap()
+    if not Minimap then return end
+    local b = CreateFrame("Button", "ForeverBotsPanelMinimapButton", Minimap)
+    mmButton = b
+    b:SetSize(31, 31)
+    b:SetFrameStrata("MEDIUM")
+    b:SetFrameLevel((Minimap:GetFrameLevel() or 1) + 8)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:RegisterForDrag("LeftButton")
+    local icon = b:CreateTexture(nil, "BACKGROUND")
+    icon:SetSize(20, 20)
+    icon:SetPoint("CENTER", 0, 1)
+    icon:SetTexture("Interface\\Icons\\INV_Misc_GroupNeedMore")
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    local border = b:CreateTexture(nil, "OVERLAY")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+    b:SetScript("OnClick", function(_, mouse)
+        if mouse == "RightButton" then ns.ToggleSettings()
+        elseif IsShiftKeyDown and IsShiftKeyDown() then ns.SetMode(DB.mode == "mini" and "full" or "mini")
+        else Toggle() end
+    end)
+    b:SetScript("OnDragStart", function(self)
+        self:SetScript("OnUpdate", function()
+            local mx, my = Minimap:GetCenter()
+            local cx, cy = GetCursorPosition()
+            local sc = Minimap:GetEffectiveScale()
+            DB.minimapAngle = math.deg(math.atan2(cy / sc - my, cx / sc - mx))
+            PlaceMinimap()
+        end)
+    end)
+    b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+    b:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetText("ForeverBots Panel " .. VERSION, THEME.gold[1], THEME.gold[2], THEME.gold[3])
+        GameTooltip:AddLine(T("Left-click: panel on / off"), 1, 1, 1)
+        GameTooltip:AddLine(T("Shift-click: full panel / mini bar"), 1, 1, 1)
+        GameTooltip:AddLine(T("Right-click: settings"), 1, 1, 1)
+        GameTooltip:AddLine(T("Drag: move round the minimap"), 0.6, 0.6, 0.6)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    PlaceMinimap()
+    if DB.minimapHide then b:Hide() end
+end
+
+function ns.SetMinimapShown(on)
+    DB.minimapHide = not on
+    if mmButton then mmButton:SetShown(on and true or false) end
+end
+
+---------------------------------------------------------------------------------------------------- the game's Options window
+-- Options -> AddOns -> ForeverBots Panel. A canvas page (Settings.RegisterCanvasLayoutCategory, the way Questie and other add-ons
+-- on this client do it), drawn with the game's own templates: checkboxes (SettingsCheckboxTemplate), the size slider
+-- (OptionsSliderTemplate) and buttons (UIPanelButtonTemplate). Every text uses the panel's font for its language, so a
+-- Russian or Chinese panel on a German client shows its letters. Not available (an older client) or in combat: our own window.
+local blizzCategory
+local blizz = { checks = {}, texts = {} }
+
+local function BText(parent, size, color, key)
+    local fs = NewText(parent, size, color)
+    if key then fs:SetText(T(key)); blizz.texts[#blizz.texts + 1] = { fs = fs, key = key } end
+    return fs
+end
+
+local function BTip(frame, titleKey, tipKey)
+    frame:HookScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(T(titleKey), 1, 0.82, 0, 1, true)
+        if tipKey then GameTooltip:AddLine(T(tipKey), 1, 1, 1, true) end
+        GameTooltip:Show()
+    end)
+    frame:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+end
+
+-- a game checkbox with a label right of it; the label is part of the click area
+local function BCheck(parent, x, y, labelKey, tipKey, get, set, fontLang)
+    local cb = CreateFrame("CheckButton", nil, parent, "SettingsCheckboxTemplate")
+    cb:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+    local fs = NewText(parent, 12, { 1, 1, 1 })
+    if fontLang then fs.fbLang = fontLang; ApplyFont(fs) end
+    fs:SetPoint("LEFT", cb, "RIGHT", 4, 0)
+    if labelKey then fs:SetText(T(labelKey)); blizz.texts[#blizz.texts + 1] = { fs = fs, key = labelKey } end
+    cb.label = fs
+    cb:SetHitRectInsets(0, -170, 0, 0)
+    cb.get = get
+    cb:SetScript("OnClick", function(self)
+        set(self:GetChecked() and true or false)
+        ns.RefreshBlizzSettings()
+    end)
+    if labelKey then BTip(cb, labelKey, tipKey) end
+    blizz.checks[#blizz.checks + 1] = cb
+    return cb
+end
+
+local function BSection(parent, y, key)
+    local fs = BText(parent, 13, THEME.gold, key)
+    fs:SetPoint("TOPLEFT", parent, "TOPLEFT", 16, y)
+    local line = parent:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(1, 1, 1, 0.12)
+    line:SetHeight(1)
+    line:SetPoint("LEFT", fs, "RIGHT", 8, 0)
+    line:SetPoint("RIGHT", parent, "RIGHT", -24, 0)
+    return fs
+end
+
+function ns.RefreshBlizzSettings()
+    if not blizz.canvas then return end
+    for _, cb in ipairs(blizz.checks) do cb:SetChecked(cb.get() and true or false) end
+    if blizz.slider then blizz.slider:SetValue(DB.scale or 0.9) end
+    if blizz.miniSlider then blizz.miniSlider:SetValue(DB.miniScale or 1.0) end
+    if blizz.markSlider then blizz.markSlider:SetValue(DB.markScale or DB.miniScale or 1.0) end
+end
+
+local function BuildBlizzCanvas()
+    local c = CreateFrame("Frame")
+    blizz.canvas = c
+    local title = BText(c, 16, THEME.gold, nil)
+    title:SetPoint("TOPLEFT", c, "TOPLEFT", 16, -16)
+    title:SetText("ForeverBots Panel")
+    local sub = BText(c, 12, { 0.8, 0.8, 0.8 }, nil)
+    sub:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 1)
+    sub:SetText("v" .. VERSION .. "  ·  " .. CREDITS)
+
+    -- language: one checkbox per language, its name in its own font, with the flag
+    local y = -52
+    BSection(c, y, "LANGUAGE")
+    y = y - 24
+    for i, l in ipairs(LANGS) do
+        local col, row = (i - 1) % 3, math.floor((i - 1) / 3)
+        local x = 16 + col * 200
+        local cy = y - row * 30
+        local cb = BCheck(c, x, cy, nil, nil, function() return lang == l.code end, function() SetLang(l.code) end, l.code)
+        cb.label:SetText(l.name)
+        cb.label:ClearAllPoints()
+        cb.label:SetPoint("LEFT", cb, "RIGHT", 28, 0)
+        local flag = CreateFrame("Frame", nil, c)
+        flag:SetSize(20, 16)
+        flag:SetPoint("LEFT", cb, "RIGHT", 4, 0)
+        DrawFlag(flag, l.flag, 1, 1)
+        BTip(cb, "Language", LANG_TIP)
+    end
+    y = y - 4 * 30 - 14
+
+    -- display: size and mode
+    BSection(c, y, "DISPLAY")
+    y = y - 40
+    -- two sizes side by side: the panel (0.6 - 1.5) and the mini bar (0.6 - 2.0)
+    local function SizeSlider(x, labelKey, tipKey, hi, apply)
+        local sl = CreateFrame("Slider", nil, c, "OptionsSliderTemplate")
+        sl:SetPoint("TOPLEFT", c, "TOPLEFT", x, y)
+        sl:SetWidth(220)
+        sl:SetMinMaxValues(0.6, hi)
+        sl:SetValueStep(0.05)
+        if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
+        if sl.Low then sl.Low:SetText("0.6") end
+        if sl.High then sl.High:SetText(string.format("%.1f", hi)) end
+        if sl.Text then
+            sl.Text:SetText(T(labelKey))
+            blizz.texts[#blizz.texts + 1] = { fs = sl.Text, key = labelKey }
+        end
+        local val = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        val:SetPoint("TOP", sl, "BOTTOM", 0, -2)
+        sl:SetScript("OnValueChanged", function(_, v) val:SetText(string.format("%.2f", v)) end)
+        sl:HookScript("OnMouseUp", function(self) apply(math.floor(self:GetValue() * 20 + 0.5) / 20) end)
+        BTip(sl, labelKey, tipKey)
+        return sl
+    end
+    blizz.slider = SizeSlider(24, "Panel Size", "Size of the panel. Drag, it changes when you let go.", 1.5, function(v) ns.SetScale(v) end)
+    blizz.miniSlider = SizeSlider(304, "Mini Bar Size", "Size of the mini bar. Drag, it changes when you let go.", 2.0, function(v) ns.SetMiniScale(v) end)
+    y = y - 48
+    blizz.markSlider = SizeSlider(24, "Marker Bar Size", "Size of the raid marker bar. Drag, it changes when you let go.", 2.0, function(v) ns.SetMarkScale(v) end)
+    y = y - 48
+    local modeLbl = BText(c, 12, { 1, 1, 1 }, "Panel Mode")
+    modeLbl:SetPoint("TOPLEFT", c, "TOPLEFT", 20, y - 6)
+    BCheck(c, 180, y, "Full Panel", "All tabs and buttons.", function() return DB.mode ~= "mini" end, function() ns.SetMode("full") end)
+    BCheck(c, 380, y, "Mini Bar", "A small bar with your favourite orders. Right-click a button of the full panel to add it to the bar.",
+        function() return DB.mode == "mini" end, function() ns.SetMode("mini") end)
+    y = y - 32
+    local markLbl = BText(c, 12, { 1, 1, 1 }, "Marker Bar")
+    markLbl:SetPoint("TOPLEFT", c, "TOPLEFT", 20, y - 6)
+    local mopts = { { "Off", "No raid marker bar." }, { "With Mini Bar", "The raid marker bar shows together with the mini bar." },
+                    { "Always", "The raid marker bar is always on screen, also with the full panel." } }
+    for k, o in ipairs(mopts) do
+        local cb = BCheck(c, 180 + (k - 1) * 140, y, o[1], o[2], function() return (DB.markBar or 2) == k end, function() ns.SetMarkBar(k) end)
+        cb:SetHitRectInsets(0, -100, 0, 0)
+    end
+    y = y - 32
+    -- the mini bar's look: upright, the marker bar docked to it, the bound keys on its icons
+    local mbLbl = BText(c, 12, { 1, 1, 1 }, "Mini Bar")
+    mbLbl:SetPoint("TOPLEFT", c, "TOPLEFT", 20, y - 6)
+    local mbopts = {
+        { "Upright", "The mini bar stands upright: categories and favourites from top to bottom. Also: right-click its left end.",
+          function() return DB.miniVertical end, function(v) if ns.Mini then ns.Mini.SetVertical(v) end end },
+        { "Dock Markers", "The raid marker bar sits right at the mini bar and moves with it (when it shows with the mini bar).",
+          function() return DB.markDock end, function(v) if ns.Mini then ns.Mini.SetDock(v) end end },
+        { "Show Keys", "The keys you bound to the mini bar (Key Bindings -> AddOns -> ForeverBots Panel) show on its icons.",
+          function() return DB.miniKeys end, function(v) DB.miniKeys = v; if ns.Mini then ns.Mini.Layout() end end },
+    }
+    for k, o in ipairs(mbopts) do
+        local cb = BCheck(c, 180 + (k - 1) * 140, y, o[1], o[2], o[3], o[4])
+        cb:SetHitRectInsets(0, -100, 0, 0)
+    end
+    y = y - 44
+
+    -- panel switches
+    BSection(c, y, "PANEL")
+    y = y - 24
+    BCheck(c, 16, y, "Lock the panel", "The panel and the mini bar can't be dragged.", function() return DB.locked end, function(v) ns.SetLocked(v) end)
+    BCheck(c, 16, y - 30, "Chat confirmations", "Every order you send is also confirmed in your chat.", function() return DB.echo end, function(v) DB.echo = v end)
+    BCheck(c, 16, y - 60, "Show the minimap button", "Left-click: panel on / off. Shift-click: full panel / mini bar. Right-click: settings. Drag it round the minimap.",
+        function() return not DB.minimapHide end, function(v) ns.SetMinimapShown(v) end)
+    BCheck(c, 16, y - 90, "Always on top", "Panel and mini bar stay over every window of the game (bags, character ...). Off: over the raid and party frames, under opened windows.",
+        function() return DB.onTop end, function(v) ns.SetOnTop(v) end)
+    y = y - 90 - 44
+
+    -- more: the bot window, the position, Discord
+    BSection(c, y, "MORE")
+    y = y - 26
+    local defs = {
+        { "Bot Window", "Opens the bot window: every bot you own with its details, what it wears and carries in its bags, its quests and its spec (/fbp bots).", function() ns.Manager.Toggle() end },
+        { "Reset Position", "Moves the panel and the mini bar back to the middle of the screen.", function() ns.ResetPos() end },
+        { "Join Discord", DISCORD_TIP, function() ShowDiscord() end },
+    }
+    for i, d in ipairs(defs) do
+        local b = CreateFrame("Button", nil, c, "UIPanelButtonTemplate")
+        b:SetSize(170, 24)
+        b:SetPoint("TOPLEFT", c, "TOPLEFT", 16 + (i - 1) * 180, y)
+        b:SetText(T(d[1]))
+        b.fbKey = d[1]
+        local fs = b:GetFontString()
+        if fs then fs.fbSize = 11; texts[#texts + 1] = fs; ApplyFont(fs) end
+        b:SetScript("OnClick", d[3])
+        BTip(b, d[1], d[2])
+        blizz.buttons = blizz.buttons or {}
+        blizz.buttons[#blizz.buttons + 1] = b
+    end
+
+    c:SetScript("OnShow", ns.RefreshBlizzSettings)
+    -- a language change relabels the page at once
+    langHooks[#langHooks + 1] = function()
+        for _, t in ipairs(blizz.texts) do t.fs:SetText(T(t.key)) end
+        for _, b in ipairs(blizz.buttons or {}) do b:SetText(T(b.fbKey)) end
+        ns.RefreshBlizzSettings()
+    end
+    return c
+end
+
+local function RegisterBlizzSettings()
+    if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
+    local ok, err = pcall(function()
+        local canvas = BuildBlizzCanvas()
+        blizzCategory = Settings.RegisterCanvasLayoutCategory(canvas, "ForeverBots Panel")
+        Settings.RegisterAddOnCategory(blizzCategory)
+    end)
+    if not ok then blizzCategory = nil; Print("settings page: " .. tostring(err)) end
+end
+
+-- the game's Options window at our page; false when it can't open (no page, or in combat: the game keeps it closed then)
+local function OpenBlizzSettings()   -- also ns.OpenBlizzSettings (the gear icon is built before this file part)
+    if not blizzCategory or (InCombatLockdown and InCombatLockdown()) then return false end
+    if SettingsPanel and SettingsPanel:IsShown() and SettingsPanel.GetCurrentCategory
+        and SettingsPanel:GetCurrentCategory() == blizzCategory then
+        pcall(HideUIPanel, SettingsPanel)
+        return true
+    end
+    local id = blizzCategory.GetID and blizzCategory:GetID()
+    if id and pcall(Settings.OpenToCategory, id) then return true end
+    return pcall(Settings.OpenToCategory, blizzCategory) and true or false
+end
+ns.OpenBlizzSettings = OpenBlizzSettings
+
+function ns.ResetPos()
+    if panel then
+        panel:ClearAllPoints()
+        panel:SetPoint("CENTER", UIParent, "CENTER", 0, 220)
+        SavePos()
+    end
+    if miniFrame then
+        miniFrame:ClearAllPoints()
+        miniFrame:SetPoint("CENTER", UIParent, "CENTER", 0, -180)
+        DB.miniPos = nil
+        if ns.Mini and ns.Mini.SavePos then ns.Mini.SavePos() end
+    end
+    PrintT("position reset to the center.")
+end
+
 
 ---------------------------------------------------------------------------------------------------- loading and commands
 local function Clamp(v, lo, hi, def)
@@ -1292,6 +2491,10 @@ local loader = CreateFrame("Frame")
 loader:RegisterEvent("ADDON_LOADED")
 loader:SetScript("OnEvent", function(self, event, name)
     if event ~= "ADDON_LOADED" then
+        if event == "PLAYER_ENTERING_WORLD" and panel then
+            FitAll()
+            if C_Timer and C_Timer.After then C_Timer.After(1, FitAll) end
+        end
         RefreshStatus()          -- group or target changed: update dot, dimming, target texts
         return
     end
@@ -1313,8 +2516,14 @@ loader:SetScript("OnEvent", function(self, event, name)
     DB.page      = Clamp(DB.page, 1, #PAGES, 1)
     DB.markRole  = Clamp(DB.markRole, 1, #MARK_ROLES, 1)
     DB.distance  = Clamp(DB.distance, 1, 20, 8)
-    DB.formation = Clamp(DB.formation, 1, 4, nil)
+    DB.formation = Clamp(DB.formation, 1, 6, nil)
     DB.spacing   = Clamp(DB.spacing, 1, 3, nil)
+    DB.addRole    = Clamp(DB.addRole, 1, 3, 3)
+    DB.addGear    = Clamp(DB.addGear, 1, 6, 1)
+    DB.finderRole = Clamp(DB.finderRole, 1, 4, 1)
+    DB.placeShape = Clamp(DB.placeShape, 1, 8, 2)
+    DB.placeGap   = Clamp(DB.placeGap, 1, 3, 2)
+    DB.placeWho   = Clamp(DB.placeWho, 1, 5, 1)
     -- first start: the client's own language if the panel has it, English otherwise; afterwards the saved choice
     if DB.lang == "en" then DB.lang = "enUS" elseif DB.lang == "ru" then DB.lang = "ruRU" end   -- values of FBPanelEN 2.x
     if not LANG_BY_CODE[DB.lang] then
@@ -1324,6 +2533,12 @@ loader:SetScript("OnEvent", function(self, event, name)
     lang = DB.lang
     Build()
     Restore()
+    BuildMini()
+    BuildMarkBar()
+    BuildMinimap()
+    ApplyStrata()
+    ApplyMode()
+    RegisterBlizzSettings()
     ApplyAllSegments()
     ApplyLanguage()
     -- group / target events differ between client versions: ignore the ones that don't exist
@@ -1352,12 +2567,21 @@ SlashCmdList.FBP = function(msg)
         DB.collapsed = not DB.collapsed
         ApplyCollapse(true)
     elseif verb == "reset" then
-        if panel then
-            panel:ClearAllPoints()
-            panel:SetPoint("CENTER", UIParent, "CENTER", 0, 220)
-            SavePos()
-        end
-        PrintT("position reset to the center.")
+        ns.ResetPos()
+    elseif verb == "marks" or verb == "markers" then
+        local m = (arg == "off" and 1) or (arg == "mini" and 2) or (arg == "always" and 3)
+        if not m then m = ((DB.markBar or 2) == 1) and 3 or 1 end
+        ns.SetMarkBar(m)
+    elseif verb == "markscale" then
+        local n = tonumber(arg)
+        if n then ns.SetMarkScale(n) end
+        PrintT("marker bar size: %.2f  (/fbp markscale 0.6-2.0)", DB.markScale or DB.miniScale or 1.0)
+    elseif verb == "minilayout" then
+        if ns.Mini then ns.Mini.SetVertical(not DB.miniVertical) end
+    elseif verb == "miniscale" then
+        local n = tonumber(arg)
+        if n then ns.SetMiniScale(n) end
+        PrintT("mini bar size: %.2f  (/fbp miniscale 0.6-2.0)", DB.miniScale or 1.0)
     elseif verb == "scale" then
         local n = tonumber(arg)
         if n and panel then
@@ -1379,9 +2603,19 @@ SlashCmdList.FBP = function(msg)
             PrintT("language: %s", LANG_BY_CODE[lang].name)
             Print("/fbp lang  en | gb | de | es | mx | fr | it | ko | br | ru | cn | tw")
         end
+    elseif verb == "settings" or verb == "options" or verb == "config" then
+        ns.ToggleSettings()
+    elseif verb == "mini" then
+        ns.SetMode("mini")
+    elseif verb == "full" then
+        ns.SetMode("full")
+    elseif verb == "minimap" then
+        ns.SetMinimapShown(DB.minimapHide)
+    elseif verb == "bots" or verb == "window" then
+        ns.Manager.Toggle()
     elseif verb == "help" then
-        PrintT("ForeverBots Panel %s — six tabs: ORDERS (combat, position, regroup, stance), UTILITY (loot, vendor, quests, info), GROUP (formation, spacing, distance), TANKS (tank / raid icons), BOT (whisper orders to your targeted bot) and the language tab with the Discord link.", VERSION)
-        PrintT("/fbp — show/hide;  /fbp lock | unlock — pin;  /fbp collapse — header only;  /fbp reset — center;  /fbp scale 0.6-1.5;  /fbp echo on|off;  /fbp lang <code>.")
+        PrintT("ForeverBots Panel %s — six tabs: ORDERS (combat, position, regroup, stance), UTILITY (loot, vendor, quests, info, dungeon finder), GROUP (formation, spacing, distance, positions), TANKS (tank / raid icons, crowd control), BOT (whisper orders to your targeted bot) and TEAM (add, call and save bots, the bot window). Language, size, mini bar and Discord: the gear icon or the minimap button.", VERSION)
+        PrintT("/fbp — show/hide;  /fbp settings;  /fbp mini | full;  /fbp minimap;  /fbp lock | unlock;  /fbp collapse;  /fbp bots — bot window;  /fbp reset;  /fbp scale 0.6-1.5;  /fbp echo on|off;  /fbp lang <code>.")
         PrintT("Credits: %s", CREDITS)
     else
         Toggle()

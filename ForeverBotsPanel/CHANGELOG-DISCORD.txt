@@ -1,0 +1,20 @@
+🎛️ **ForeverBots Panel v2.9.0 – Clearer Commands, Complete Guides**
+
+Getting started and commanding your bot squad just got easier. This update brings the panel's documentation up to speed and polishes two everyday commands. ⚔️
+
+**🛒 Sell Junk, Now Consistent**
+• The vendor command is now labelled **Sell Junk** across the main panel, mini bar and Bot Window.
+• Updated translations and tooltips make it clearer what the command does.
+• Existing mini-bar favourites using the old label migrate automatically.
+
+**🏃 Flee Gets Its Icon Back**
+• Updated the mini-bar Flee icon asset to fix its flat-colour appearance.
+
+**🌍 Guides for Everyone**
+• Added translated READMEs and full user guides for all supported client languages.
+• Separate editions cover English (US/UK) and Spanish (Spain/Mexico).
+• Guides explain installation, every panel tab, bot and group quests, the mini bar, raid markers, settings and slash commands.
+• In-game server commands remain in the format PlayerbotV2 expects.
+
+📦 Replace the `ForeverBotsPanel` folder in `Interface\AddOns` and restart the game or run `/reload`.
+Feedback and screenshots are welcome! 💬

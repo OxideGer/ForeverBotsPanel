@@ -1,0 +1,65 @@
+ForeverBots Panel — Guia do usuário
+====================================
+Versão 2.9.0 · WoW Forever / PlayerbotV2
+
+ABRIR E CONFIGURAR
+------------------
+Digite /fbp para mostrar ou ocultar o painel. Clique com o botão esquerdo no ícone do minimapa para alternar; Shift + clique
+troca entre o painel completo e a minibarra; botão direito abre as configurações. Arraste pelo cabeçalho. Em Opções → AddOns
+→ ForeverBots Panel, ajuste idioma, escalas independentes, visibilidade, bloqueio e barra de marcadores. /fbp settings
+também abre as configurações.
+
+COMO AS ORDENS SÃO ENVIADAS
+---------------------------
+ORDERS e a maioria dos comandos de grupo afetam seus bots no grupo ou raide. Eles usam o canal de mensagens FBOTS, normalmente
+não aparecem no chat e podem ser usados em combate. Se o canal não estiver disponível, a ordem pode ir para a caixa de chat;
+pressione Enter para enviá-la. Algumas ordens do servidor exigem chat de grupo ou raide.
+
+A aba BOT envia um sussurro ao bot selecionado como alvo; selecione um dos seus bots primeiro. Ações TEAM usam comandos
+`.bot` e algumas funcionam mesmo sem grupo. O servidor precisa aceitar o comando. Passe o mouse sobre um botão para ver a
+ajuda. Os comandos enviados mantêm os termos esperados pelo PlayerbotV2.
+
+ABAS PRINCIPAIS
+---------------
+ORDERS: combate (Pull, Attack, Stop), movimento (Follow, Stay, Hold), reagrupar, Flee e Release. Dungeon Lead controla o
+tanque líder. Ignore Target faz os bots ignorarem o inimigo selecionado. Stance oferece Defensive, Aggressive e Passive.
+
+UTILITY: Repair e Sell Junk levam os bots a um vendedor, caminhando até ele se necessário. Loot, Loot All e as ações de missão
+controlam saque e missões. Abandon All pede confirmação e abandona as missões dos bots, não as suas. Group Quests mostra o
+progresso do grupo. Dungeon Finder permite escolher função e masmorra. Altar, Brazier, Lever e Orb mandam usar o objeto
+correspondente.
+
+GROUP: escolha formação, espaçamento e distância de acompanhamento. Positions posiciona funções em uma formação perto de você
+ou do seu alvo; após o combate, os bots voltam às posições.
+
+TANKS: defina Main Tank, marcadores de raide, função e CC. Cada tipo de controle de grupo tem sua própria opção. Em Boss
+Tactics, selecione o chefe e escolha uma estratégia compatível, como Adds First, Boss First, No AoE ou Tank Here.
+
+BOT: envia sussurros ao bot selecionado para montaria, interrupção, CC, AoE, estilo, foco de cura, mascote, furtividade,
+profissões e compras. Selecione o NPC apropriado antes de Train, Buy Food, Buy Pots ou Bandages. Gather On / Off afeta o bot
+selecionado; All On / All Off afeta o grupo.
+
+TEAM: adicione bots por classe e função, complete o grupo, inicie Raid Ready e gerencie Saved Bots. Regear All renova os
+equipamentos; Equip Upgrades equipa itens melhores que já estão nas bolsas dos bots.
+
+JANELA DE BOTS E MISSÕES
+------------------------
+Abra Bot Window em TEAM ou com /fbp bots. My Bots permite buscar bots. Selecione um para ver resumo, equipamento, bolsas,
+missões, classe e especialização. Na página Gear, clique em um item da bolsa para equipá-lo. Group Quests compara suas
+missões com as dos bots: verde = concluída, âmbar = em andamento, vermelho = não está no registro. As ações permitem
+compartilhar, aceitar, entregar, usar item ou abandonar. Turn In All avisa se algum bot ainda não concluiu. Alts lista outros
+personagens da conta: Log In adiciona um personagem disponível como bot; Log Out o remove. Valem os limites do servidor;
+um personagem conectado em outro cliente não pode ser controlado.
+
+MINIBARRA, MARCADORES E COMANDOS
+--------------------------------
+Abra a minibarra com /fbp mini. As categorias exibem ordens. Clique esquerdo executa; botão direito fixa ou remove um favorito.
+Há até doze favoritos. Clicar fora fecha o menu; clicar em uma ordem a executa sem fechar o menu. Arraste pela alça; botão
+direito na alça ou /fbp minilayout muda a orientação. Os atalhos ficam em Teclas de atalho → AddOns.
+
+A barra de marcadores aplica um dos oito ícones ao alvo. Clique novamente no ícone ou use botão direito para limpar; X remove
+o marcador do alvo. Em raide, somente líder e assistentes podem marcar. Configure em Opções ou com /fbp marks off|mini|always.
+
+Comandos úteis: /fbp, /fbp bots, /fbp settings, /fbp mini, /fbp full, /fbp lock, /fbp unlock, /fbp scale 0.6-1.5,
+/fbp miniscale 0.6-2.0, /fbp minimap, /fbp echo on|off, /fbp lang en|gb|de|es|mx|fr|it|br|ru|ko|cn|tw,
+/fbp reset e /fbp help. Se uma ordem falhar, confira o grupo, o alvo e a compatibilidade do servidor com PlayerbotV2.
