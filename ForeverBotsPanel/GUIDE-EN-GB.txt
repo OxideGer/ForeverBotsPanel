@@ -1,6 +1,6 @@
 ForeverBots Panel — User Guide
 ==============================
-Version 2.9.0 · WoW Forever / PlayerbotV2
+Version 2.11.0 · WoW Forever / PlayerbotV2
 
 1. OPENING AND MOVING THE PANEL
 ------------------------------
@@ -83,3 +83,36 @@ in settings, or use /fbp marks.
 
 The panel saves its layout and selected language. If an order is refused or does not behave as expected, check that you have
 your bots grouped, that you targeted a bot for BOT actions, and that your server version supports the command.
+
+7. FOREVERBOTS REMOTE: INVENTORY, EQUIPMENT, PROFESSIONS, CAMP
+--------------------------------------------------------------
+These parts need a server that runs ForeverBots Remote. They work for bots of your own account that are logged in as
+bots; saved bots that are not logged in are read only. The server checks every action and answers with a short reason if
+it refuses (offline, busy, too far, no banker and so on).
+
+INVENTORY (tab in the Bot Window) — Bags, Worn, Bank and Keys, with search, filter, gold and free slots. Click an item
+to pick it, then click another slot to move or swap it; right-click or Let Go drops the pick. Split asks for the amount,
+then click an empty slot. Equip puts a piece on or takes it off. Give hands it over in a trade window: to you (stand
+next to the bot) or to a bot of your group. Enchant opens a trade with you and puts the piece in the "will not be
+traded" slot; it never leaves the bot. A picked piece of gear is compared with what the bot wears. Moving to or from the
+bank needs a banker next to the bot.
+
+EQUIPMENT (sidebar) — every bot of yours that is logged in as a bot, alts too: class, level, item level and lowest
+durability, sortable by Name, Item level or Durability. On the right are the picked bot's bags with all Inventory
+actions. Show in My Bots opens it in the bot list.
+
+PROFESSIONS (sidebar) — your bots with their professions. Pick a bot to see its recipes: filter by profession, Craftable
+now and search; the colour shows the difficulty. A picked recipe lists reagents and tools; click a reagent to see which
+bot has it. Set the amount with - and + (Shift: 5). Plan shows what is missing and who could hand it over; Craft asks
+once, then the bot crafts. Hand-overs stay with you: pick the item on the giving bot's Inventory and use Give.
+
+CAMP (sidebar) — three tabs. Camp Manager shows your campfire and every camp feature with the bots that can place it
+(status, reason, missing reagents, distance). Place It Here sends the picked bot, or the nearest ready one, to where you
+stand to cast the game's own camp spell; Cancel stops it. Supplies: tick features, choose sets, reserve (1x-3x) and
+optional gold and stack limits, then Plan lists every material with its source (carried, hand-over, buy, gather, craft)
+and price. Buy sends bots to vendors on this map; Buy + Gather also lets them gather near nodes on the way; Stop ends
+the runs. Adventure shows a table of your bots with 9 checks (repair, food, drink, healing and mana potions, bandages,
+bag room, tools, camp): green is fine, yellow the bot fetches it itself, red only you can fix. Prepare for Adventure
+sends every bot with a yellow mark to the repair and trade vendors of this map and back; With plan purchases adds the
+buys of your last supply plan. The last answer and progress lines show under the tabs; finished steps also appear in the
+chat.

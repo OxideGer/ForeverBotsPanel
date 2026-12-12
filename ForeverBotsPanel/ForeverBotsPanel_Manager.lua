@@ -4,12 +4,14 @@ counters, a side bar with the sections, a footer.
 
 Sections (side bar):
   My Bots   every companion you own: search, filter (all / online / group), class icon, level, role icon, status, saved mark.
+            A box on each row marks it (Shift-click the row does the same); under the list: mark all shown / none, delete the
+            marked bots or all of them at once (asks first: type the number). The delete lines go out in paced batches.
             Right: a card with the bot's 3D model (while it is in your group, else its class crest), level, race, class, spec,
             role and status, then the pages:
     Overview  where it is, what it is doing, distance; health / mana / experience; Call / Summon, Go To, Dismiss, Save,
               Regear, Delete with icons
-    Gear      the character sheet: the worn slots around the model, the bags beside it with the real item tooltips and
-              quality borders. Click a bag item: the bot wears it. Shift-click: link in chat. Upgrades, Sell Junk, Repair.
+    Inventory bags, worn gear, bank and key ring with every remote action (ForeverBotsPanel_Inventory.lua); Upgrades, Sell
+              Junk, Repair. Since 2.11.1 it is the only bag page: the old Gear page (GEAR_REQ) showed the same bags again.
     Quests    its quest log with every objective and progress; Accept, Turn In, Share, Drop
     Spec      its spec and role; give it another role or spec, hand the role back to its talents, re-pick talents
     Class     blessings, totems, aspects, demons, portals ... with the spells' icons
@@ -40,7 +42,8 @@ local SIDE_W = 148                        -- side bar with the sections
 local LIST_X = SIDE_W + PAD               -- roster column
 local LIST_W, ROW_H = 214, 24
 local LIST_TOP = HEAD_H + 1 + 62          -- below the search box and the filter chips
-local ROWS = math.floor((H - FOOT_H - PAD - LIST_TOP) / ROW_H)
+local BULK_H = 54                         -- under the roster: mark all / none, delete marked / all
+local ROWS = math.floor((H - FOOT_H - PAD - LIST_TOP - BULK_H) / ROW_H)
 local PANE_X = LIST_X + LIST_W + PAD + 1  -- right column starts after the divider
 local PANE_W = W - PANE_X - 12            -- 485
 local BODY_TOP = HEAD_H + 1               -- below the header line
@@ -145,14 +148,26 @@ local statics = {}       -- { fs, key } texts that only change with the language
 local function Static(fs, key) fs:SetText(T(key)); statics[#statics + 1] = { fs = fs, key = key }; return fs end
 
 -- flat button of the panel; key = English label, tip = English tooltip
+-- every button made through the Kit: a label wider than its button gets a smaller font (10 -> 9 -> 8), at creation, on a new
+-- label and after a language change (M.Relabel); an icon button's label starts right of the icon
+local kitButtons = {}
+local function FitKit(b)
+    if b.leftLabel then
+        if UI.FitLabel then UI.FitLabel(b.label, b:GetWidth() - 38, { 10, 9, 8 }) end
+    elseif ns.FitButton then
+        ns.FitButton(b)
+    end
+end
 local function Button(parent, w, h, key, color, tip, fn)
     local b = UI.MakeButton(parent, w, h, key, color)
     b.tipFn = function(self) UI.ShowTip(self, T(b.labelKey or key), tip and T(tip) or nil, self.color) end
     b.action = fn
     UI.Register(b)
+    kitButtons[#kitButtons + 1] = b
+    FitKit(b)
     return b
 end
-local function SetLabel(b, key) b.labelKey = key; b.label:SetText(T(key)) end
+local function SetLabel(b, key) b.labelKey = key; b.label:SetText(T(key)); FitKit(b) end
 local function Enable(b, on)
     b:EnableMouse(on and true or false)
     b:SetAlpha(on and 1 or 0.4)
@@ -167,11 +182,12 @@ local function IconButton(parent, w, h, key, color, icon, tip, fn)
     b.icon:SetSize(s, s)
     b.icon:SetPoint("LEFT", b, "LEFT", 8, 0)
     SetIconTex(b.icon, icon)
-    -- the panel's Paint() puts a left label 32 px in, right of the icon; it may not run past the right edge
+    -- Limit the label width so the icon and text stay within the button.
     b.label:SetWidth(w - 36)
     b.label:SetJustifyH("LEFT")
     b.label:SetWordWrap(false)
     UI.Paint(b)
+    FitKit(b)
     return b
 end
 
@@ -370,12 +386,14 @@ local function StatusText(b)
 end
 
 local win
+local RefreshBulk           -- the mark / bulk-delete bar under the roster (defined with the bulk delete below)
+M.marked = {}               -- bot id -> true: the rows marked for a bulk delete
 M.bots, M.offset, M.selected, M.detail, M.tab = {}, 0, nil, nil, "details"
 M.section, M.filter, M.search = "bots", "all", ""
 local pages = {}            -- key -> { build, request, refresh, every }
-local PAGE_ORDER = { "details", "gear", "quests", "spec", "class" }
-local PAGE_LABEL = { details = "Overview", gear = "Gear", quests = "Quests", spec = "Spec", class = "Class" }
-local PAGE_ICON = { details = I .. "INV_Misc_Note_01", gear = I .. "INV_Misc_Bag_08", quests = I .. "INV_Misc_Book_08",
+local PAGE_ORDER = { "details", "quests", "spec", "class" }   -- the Inventory page goes in second (M.AddPage)
+local PAGE_LABEL = { details = "Overview", quests = "Quests", spec = "Spec", class = "Class" }
+local PAGE_ICON = { details = I .. "INV_Misc_Note_01", quests = I .. "INV_Misc_Book_08",
                     spec = I .. "INV_Misc_Book_11", class = I .. "Spell_Holy_MindVision" }
 local sections = {}         -- key -> { build, refresh, request, every } for the sections without the roster (alts, stats)
 
@@ -452,6 +470,7 @@ local function RefreshList()
             row.star:SetShown(b.saved == true)
             row.sel:SetShown(b.id == M.selected)
             row.selStrip:SetShown(b.id == M.selected)
+            row.tick:SetShown(M.marked[b.id] == true)
             row:Show()
         else
             row:Hide()
@@ -463,6 +482,7 @@ local function RefreshList()
         or T("No bot matches."))
     win.scroll:SetText(#list > ROWS and ((M.offset + 1) .. "-" .. math.min(#list, M.offset + ROWS) .. " / " .. #list) or tostring(#list))
     RefreshCounters()
+    if RefreshBulk then RefreshBulk() end
 end
 
 -- The picked bot's card: 3D model while it is in your group (the client draws only units it knows), else its class crest;
@@ -545,6 +565,10 @@ function M.RequestRoster()
             return
         end
         M.bots = M.ParseRoster(fields)
+        -- marks of bots that are gone (deleted) are dropped
+        local alive = {}
+        for _, b in ipairs(M.bots) do alive[b.id] = true end
+        for id in pairs(M.marked) do if not alive[id] then M.marked[id] = nil end end
         win.count:SetText("")
         local before = M.selected
         if M.selected and not SelectedBot() then M.selected, M.detail = nil, nil end
@@ -593,6 +617,28 @@ local function Order(verb, ...)
     After(1.5, function() RequestTab(); M.RequestRoster() end)
 end
 
+-- For the other files of the add-on (ForeverBotsPanel_Inventory.lua, _Camp.lua: the remote management pages): the window's
+-- building blocks and a way in. Filled at load; the blocks read ns.UI when they are called (the window is built later).
+M.Kit = {
+    T = T, After = After, Static = Static, Button = Button, SetLabel = SetLabel, Enable = Enable, IconButton = IconButton,
+    Box = Box, Pill = Pill, Bar = Bar, Tile = Tile, Section = Section, Slot = Slot, SetIconTex = SetIconTex,
+    SetClassTex = SetClassTex, SetRoleTex = SetRoleTex, ClassColor = ClassColor, ClassName = ClassName, Hex = Hex, Order = Order,
+    SelectedBot = SelectedBot, RefreshTab = RefreshTab, RequestTab = RequestTab,
+    PANE_W = PANE_W, PANE_H = PANE_H, FULL_W = FULL_W, I = I,
+    FULL_H = H - FOOT_H - PAD - (BODY_TOP + PAD + 4),   -- a section's height (the frame ShowSection shows)
+}
+function M.Kit.Win() return win end
+function M.Kit.UI() return UI end
+
+-- A page for the picked bot, before the window is built: def = { build(p), refresh(bot), request(bot), every }. at: its place among
+-- the tabs (none: right of the others).
+function M.AddPage(key, def, label, icon, at)
+    if pages[key] then return end
+    pages[key] = def
+    table.insert(PAGE_ORDER, math.min(at or #PAGE_ORDER + 1, #PAGE_ORDER + 1), key)
+    PAGE_LABEL[key], PAGE_ICON[key] = label, icon
+end
+
 -- Only a key of the client's table is ours: assigning StaticPopupDialogs itself taints every pop-up the client shows.
 StaticPopupDialogs.FBPANEL_MGR_DELETE = {
     text = "%s", button1 = YES or "Yes", button2 = NO or "No",
@@ -604,6 +650,214 @@ StaticPopupDialogs.FBPANEL_MGR_DROPQUEST = {
     OnAccept = function(_, data) if data then Order("drop", "quest", data) end end,
     timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
 }
+
+---------------------------------------------------------------------------------------------------- bulk delete
+-- The server takes ".bot delete" for one name at a time (it refuses "all" on purpose), so many bots mean many lines. It also
+-- mutes a player for 10 s after 10 chat lines, or 100 add-on messages, that come without a pause of about a second between
+-- them (ChatFlood.*). So:
+--   grouped: hidden add-on messages from a timer, BULK_CHUNK lines, then a pause of BULK_PAUSE seconds, and on;
+--   alone:   the client lets a whisper to yourself go only from a click: BULK_SOLO lines per click of "Continue", which waits
+--            BULK_SOLO_WAIT seconds between two clicks.
+-- Bots in your group go last: deleting them may end the group, and the lines before still go out as add-on messages.
+local BULK_CHUNK, BULK_GAP, BULK_PAUSE = 25, 0.25, 3
+local BULK_SOLO, BULK_SOLO_WAIT = 8, 2.5
+local bulk                  -- the running delete: { names, i, sent, failed, mode = "auto" | "click", readyAt, inChunk }
+
+local function MarkedList()
+    local out = {}
+    for _, b in ipairs(M.bots) do if M.marked[b.id] then out[#out + 1] = b end end
+    return out
+end
+
+local function BulkLines(bots)
+    local names = {}
+    for _, b in ipairs(bots) do if not b.grouped then names[#names + 1] = b.name end end
+    for _, b in ipairs(bots) do if b.grouped then names[#names + 1] = b.name end end
+    return names
+end
+
+local function BulkFinish(stopped)
+    local b = bulk
+    if not b then return end
+    bulk = nil
+    if ns.PrintT then
+        if stopped then ns.PrintT("Bulk delete stopped: %d of %d delete orders sent.", b.sent, #b.names)
+        else ns.PrintT("Bulk delete done: %d of %d delete orders sent.", b.sent, #b.names) end
+    end
+    wipe(M.marked)
+    After(2, M.RequestRoster)
+    if RefreshBulk then RefreshBulk() end
+end
+
+local BulkStep
+local function BulkLater(sec)
+    local b = bulk
+    After(sec, function() if bulk == b then BulkStep(false) end end)
+end
+
+-- one step: grouped, one line and the next one planned; alone, one batch (only from a click)
+BulkStep = function(fromClick)
+    local b = bulk
+    if not b then return end
+    if b.i > #b.names then BulkFinish(false) return end
+    if ns.ChatLocked and ns.ChatLocked() then
+        -- in combat the client blocks chat and add-on lines from add-on code: wait it out
+        if fromClick and ns.PrintT then ns.PrintT("Not possible in combat. The bulk delete waits.") end
+        if b.mode == "auto" then BulkLater(2) end
+        RefreshBulk()
+        return
+    end
+    local channel = Net().Channel()
+    if channel == "WHISPER" then
+        b.mode = "click"
+        if not fromClick or GetTime() < b.readyAt then RefreshBulk() return end
+        local n = 0
+        while b.i <= #b.names and n < BULK_SOLO do
+            local ok = ns.Team.SendLineNow(".bot delete " .. b.names[b.i])
+            if not ok then b.failed = b.failed + 1 end
+            if ok then b.sent = b.sent + 1 end
+            b.i, n = b.i + 1, n + 1
+        end
+        b.readyAt = GetTime() + BULK_SOLO_WAIT
+        if b.i > #b.names then BulkFinish(false) return end
+        After(BULK_SOLO_WAIT + 0.05, function() if RefreshBulk then RefreshBulk() end end)
+        After(1.5, M.RequestRoster)
+        RefreshBulk()
+        return
+    end
+    b.mode = "auto"
+    local ok, code = ns.Team.SendLineNow(".bot delete " .. b.names[b.i])
+    if not ok and (code == 3 or code == 8) then BulkLater(1) return end      -- the client's own throttle: same line again
+    if ok then b.sent = b.sent + 1 else b.failed = b.failed + 1 end
+    b.i = b.i + 1
+    b.inChunk = b.inChunk + 1
+    if b.i > #b.names then BulkFinish(false) return end
+    if b.inChunk >= BULK_CHUNK then
+        b.inChunk = 0
+        M.RequestRoster()
+        BulkLater(BULK_PAUSE)
+    else
+        BulkLater(BULK_GAP)
+    end
+    RefreshBulk()
+end
+
+-- starts a run; runs from the confirmation's click, so alone the first batch goes out at once
+local function BulkStart(names)
+    if bulk or #names == 0 then return end
+    bulk = { names = names, i = 1, sent = 0, failed = 0, inChunk = 0, readyAt = 0, mode = "auto" }
+    BulkStep(true)
+end
+
+-- the confirmation: type the number of bots, then Delete (a misclick must not cost 200 characters)
+local function BulkPopupParts(self)
+    local eb = self.editBox or (self.GetEditBox and self:GetEditBox())
+    local b1 = self.button1 or (self.GetButton1 and self:GetButton1())
+    return eb, b1
+end
+local function BulkTyped(self, data)
+    local eb = BulkPopupParts(self)
+    return eb and data and strtrim(eb:GetText() or "") == tostring(#data.names)
+end
+StaticPopupDialogs.FBPANEL_MGR_BULKDELETE = {
+    text = "%s", button1 = DELETE or "Delete", button2 = CANCEL or "Cancel",
+    hasEditBox = 1, maxLetters = 5,
+    OnShow = function(self)
+        local eb, b1 = BulkPopupParts(self)
+        if eb then eb:SetText(""); eb:SetFocus() end
+        if b1 then b1:Disable() end
+    end,
+    EditBoxOnTextChanged = function(eb, data)
+        local parent = eb:GetParent()
+        local _, b1 = BulkPopupParts(parent)
+        if b1 then if BulkTyped(parent, data) then b1:Enable() else b1:Disable() end end
+    end,
+    EditBoxOnEnterPressed = function(eb, data)
+        local parent = eb:GetParent()
+        if BulkTyped(parent, data) then
+            parent:Hide()
+            BulkStart(data.names)
+        end
+    end,
+    EditBoxOnEscapePressed = function(eb) eb:GetParent():Hide() end,
+    OnAccept = function(self, data) if BulkTyped(self, data) then BulkStart(data.names) end end,
+    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
+local function AskBulkDelete(bots)
+    if bulk then return end
+    if #bots == 0 then if ns.PrintT then ns.PrintT("Mark the bots to delete first: the box on each row, or Mark All.") end return end
+    local names = BulkLines(bots)
+    local text = T("Delete %d bots for good? The characters and their gear are gone.\nType %d to confirm."):format(#names, #names)
+    if Net().Channel() == "WHISPER" and #names > BULK_SOLO then
+        text = text .. "\n\n" .. T("You are not in a group: the lines go out %d per click of Continue. With a bot in your group it runs by itself.")
+            :format(BULK_SOLO)
+    end
+    StaticPopup_Show("FBPANEL_MGR_BULKDELETE", text, nil, { names = names })
+end
+
+-- the bar under the roster: counts and labels follow the marks and a running delete
+RefreshBulk = function()
+    if not win or not win.bulkBar then return end
+    local bar = win.bulkBar
+    local marked = #MarkedList()
+    bar.count:SetText(T("%d marked"):format(marked))
+    if bulk then
+        local left = #bulk.names - bulk.i + 1
+        if bulk.mode == "click" then
+            local ready = GetTime() >= bulk.readyAt
+            bar.del.label:SetText(T("Continue (%d left)"):format(left))
+            Enable(bar.del, ready)
+        else
+            bar.del.label:SetText(T("Deleting ... %d left"):format(left))
+            Enable(bar.del, false)
+        end
+        bar.all.label:SetText(T("Stop"))
+        Enable(bar.all, true)
+        Enable(bar.markAll, false); Enable(bar.markNone, false)
+    else
+        bar.del.label:SetText(T("Delete Marked (%d)"):format(marked))
+        Enable(bar.del, marked > 0)
+        bar.all.label:SetText(T("Delete All (%d)"):format(#M.bots))
+        Enable(bar.all, #M.bots > 0)
+        Enable(bar.markAll, #M.bots > 0); Enable(bar.markNone, marked > 0)
+    end
+end
+
+local function BuildBulkBar(f, view, Visible)
+    local th = UI.THEME
+    local bar = CreateFrame("Frame", nil, view)
+    bar:SetPoint("TOPLEFT", f, "TOPLEFT", LIST_X, -(LIST_TOP + ROWS * ROW_H + 4))
+    bar:SetSize(LIST_W, BULK_H - 6)
+    local half = math.floor((LIST_W - 4) / 2)
+    bar.markAll = Button(bar, 74, 22, "Mark All", th.gold, "Marks every bot the list shows now (search and filter count).", function()
+        for _, b in ipairs(Visible()) do M.marked[b.id] = true end
+        RefreshList()
+    end)
+    bar.markAll:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
+    bar.markNone = Button(bar, 54, 22, "None", th.gold, "Takes every mark off.", function()
+        wipe(M.marked)
+        RefreshList()
+    end)
+    bar.markNone:SetPoint("LEFT", bar.markAll, "RIGHT", 4, 0)
+    bar.count = UI.NewText(bar, 9, th.muted)
+    bar.count:SetPoint("LEFT", bar.markNone, "RIGHT", 6, 0)
+    bar.count:SetPoint("RIGHT", bar, "RIGHT", 0, 0)
+    bar.count:SetJustifyH("RIGHT")
+    bar.count:SetWordWrap(false)
+    bar.del = Button(bar, half, 24, "Delete Marked", UI.RED, "Deletes every marked bot for good (asks first). Alone, the lines go out a few per click of Continue.", function()
+        if bulk then BulkStep(true) else AskBulkDelete(MarkedList()) end
+    end)
+    bar.del.labelKey = nil      -- the label carries a number: RefreshBulk writes it
+    bar.del:SetPoint("TOPLEFT", bar.markAll, "BOTTOMLEFT", 0, -4)
+    bar.all = Button(bar, LIST_W - half - 4, 24, "Delete All", UI.RED, "Deletes every bot you own for good (asks first). While a bulk delete runs: stops it.", function()
+        if bulk then BulkFinish(true) else AskBulkDelete(M.bots) end
+    end)
+    bar.all.labelKey = nil
+    bar.all:SetPoint("LEFT", bar.del, "RIGHT", 4, 0)
+    win.bulkBar = bar
+    RefreshBulk()
+end
 
 ---------------------------------------------------------------------------------------------------- details page
 local function RequestDetail()
@@ -711,15 +965,7 @@ pages.details = {
     end,
 }
 
----------------------------------------------------------------------------------------------------- gear page
--- the character sheet: left column, right column, the weapons under the model (inventory slot ids - 1)
-local SLOT_LEFT, SLOT_RIGHT, SLOT_WEAPONS = { 0, 1, 2, 14, 4, 3, 18, 8 }, { 9, 5, 6, 7, 10, 11, 12, 13 }, { 15, 16, 17 }
-local SLOT_ART = { [0] = "Head", "Neck", "Shoulder", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrists", "Hands", "Finger", "Finger",
-                   "Trinket", "Trinket", "Chest", "MainHand", "SecondaryHand", "Ranged", "Tabard" }
-local SLOT_NAME = { [0] = "Head", "Neck", "Shoulders", "Shirt", "Chest", "Waist", "Legs", "Feet", "Wrists", "Hands", "Finger", "Finger",
-                    "Trinket", "Trinket", "Back", "Main hand", "Off hand", "Ranged", "Tabard" }
-local SLOT_SIZE, SLOT_STEP, PER_ROW, BAG_ROWS = 34, 37, 7, 6
-
+---------------------------------------------------------------------------------------------------- item helpers (the Inventory page: ForeverBotsPanel_Inventory.lua)
 -- An item string the client's tooltip reads: item:id:enchant:gem1:gem2:gem3:gem4:suffix:unique:linkLevel:spec:modifiers:context:numBonus:bonus...
 local function ItemString(entry, enchant, bonuses)
     local list = {}
@@ -728,33 +974,6 @@ local function ItemString(entry, enchant, bonuses)
     local s = "item:" .. entry .. ":" .. ench .. "::::::::::" .. ":" .. (#list > 0 and #list or "")
     if #list > 0 then s = s .. ":" .. table.concat(list, ":") end
     return s
-end
-
--- GEAR_RESP: "<id>|<avg ilvl>|<copper>|<free>|E,slot,entry,ilvl,dur,ench,bonus,quality|...|B,bag,slot,entry,count,quality,ilvl,ench,bonus|...".
-local function ParseGear(fields)
-    local g = { id = tonumber(fields and fields[1]), worn = {}, bags = {} }
-    if not fields or not fields[2] then return g end
-    g.avg, g.money, g.free = tonumber(fields[2]) or 0, tonumber(fields[3]) or 0, tonumber(fields[4]) or 0
-    for i = 5, #fields do
-        local f = { strsplit(",", fields[i]) }
-        if f[1] == "E" then
-            local slot = tonumber(f[2])
-            if slot then
-                g.worn[slot] = { entry = tonumber(f[3]), ilvl = tonumber(f[4]) or 0, dur = tonumber(f[5]) or 100,
-                                 link = ItemString(f[3], f[6], f[7]), quality = tonumber(f[8]) }
-            end
-        elseif f[1] == "B" then
-            g.bags[#g.bags + 1] = { bag = tonumber(f[2]), slot = tonumber(f[3]), entry = tonumber(f[4]), count = tonumber(f[5]) or 1,
-                                    quality = tonumber(f[6]) or 1, ilvl = tonumber(f[7]) or 0, link = ItemString(f[4], f[8], f[9]) }
-        end
-    end
-    -- best first: quality, then item level
-    table.sort(g.bags, function(a, b)
-        if a.quality ~= b.quality then return a.quality > b.quality end
-        if a.ilvl ~= b.ilvl then return a.ilvl > b.ilvl end
-        return (a.entry or 0) < (b.entry or 0)
-    end)
-    return g
 end
 
 local function Money(copper)
@@ -795,8 +1014,6 @@ local function LinkToChat(item)
     return false
 end
 
-local gear = { data = nil, offset = 0 }
-
 local function SetSlot(btn, item, emptyArt)
     btn.item = item
     if item then
@@ -817,197 +1034,9 @@ local function SetSlot(btn, item, emptyArt)
     end
 end
 
-local function GearRequest(bot)
-    if not (bot and bot.online) then return end
-    local id = bot.id
-    Net().Request("GEAR_REQ", { tostring(id) }, function(fields)
-        if not fields then return end
-        local g = ParseGear(fields)
-        if g.id ~= id then return end
-        gear.data = g
-        local now = SelectedBot()
-        if now and now.id == id and M.tab == "gear" then RefreshTab() end
-    end)
-end
-
-local function ItemTooltip(btn, slotName)
-    local item = btn.item
-    GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
-    if not item then
-        GameTooltip:SetText(slotName and T(slotName) or T("Empty"))
-        GameTooltip:Show()
-        return
-    end
-    local ok = pcall(GameTooltip.SetHyperlink, GameTooltip, item.link)
-    if not ok then GameTooltip:SetText(T("Item %s"):format(tostring(item.entry))) end
-    if item.ilvl and item.ilvl > 0 then GameTooltip:AddLine(T("Item level %s on this bot"):format(item.ilvl), 0.6, 0.8, 1) end
-    if item.dur and item.dur < 100 then GameTooltip:AddLine(T("Durability %s%%"):format(item.dur), 1, item.dur <= 25 and 0.3 or 1, item.dur <= 25 and 0.3 or 1) end
-    if btn.isBag then
-        GameTooltip:AddLine(Equippable(item.entry) and T("Click: the bot wears it. Shift-click: link in chat.") or T("Shift-click: link in chat."), 0.5, 1, 0.5, true)
-    end
-    GameTooltip:Show()
-end
-
-local function SlotScripts(b, slotName)
-    b:SetScript("OnEnter", function(self) self.hl:Show(); ItemTooltip(self, slotName) end)
-    b:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
-end
-
-
--- the model of the character sheet: the bot while it is in your group (drag to turn it), else its class crest
-local function SheetModel(parent, w, h)
-    local f = Box(parent, UI.THEME.header)
-    f:SetSize(w, h)
-    f.model = CreateFrame("PlayerModel", nil, f)
-    f.model:SetPoint("TOPLEFT", 2, -2)
-    f.model:SetPoint("BOTTOMRIGHT", -2, 2)
-    f.model:EnableMouse(true)
-    f.model.rot = 0
-    f.model:SetScript("OnMouseDown", function(self) self.dragX = GetCursorPosition() end)
-    f.model:SetScript("OnMouseUp", function(self) self.dragX = nil end)
-    f.model:SetScript("OnUpdate", function(self)
-        if not self.dragX then return end
-        local x = GetCursorPosition()
-        self.rot = self.rot + (x - self.dragX) / 80
-        self.dragX = x
-        if self.SetFacing then self:SetFacing(self.rot) end
-    end)
-    f.crest = f:CreateTexture(nil, "ARTWORK")
-    f.crest:SetSize(64, 64)
-    f.crest:SetPoint("CENTER", 0, 12)
-    f.note = UI.NewText(f, 9, UI.THEME.muted)
-    f.note:SetPoint("TOP", f.crest, "BOTTOM", 0, -8)
-    f.note:SetWidth(w - 16)
-    function f:ShowBot(b)
-        local unit = b and b.grouped and UnitOf(b.name) or nil
-        if unit then
-            if self.unit ~= unit or self.bot ~= b.id then
-                self.model:ClearModel()
-                self.model:SetUnit(unit)
-                self.model.rot = 0
-                if self.model.SetFacing then self.model:SetFacing(0) end
-                self.unit, self.bot = unit, b.id
-            end
-            self.model:Show(); self.crest:Hide(); self.note:Hide()
-        else
-            self.unit = nil
-            self.model:Hide()
-            if b then SetClassTex(self.crest, b.class) else self.crest:Hide() end
-            self.note:SetText(b and T("The 3D model shows while the bot is in your group.") or "")
-            self.note:Show()
-        end
-    end
-    return f
-end
-
-pages.gear = {
-    every = 10,
-    request = GearRequest,
-    build = function(p)
-        p.note = UI.NewText(p, 10, UI.THEME.muted)
-        p.note:SetPoint("TOPLEFT", p, "TOPLEFT", 0, 0)
-        p.note:SetWidth(PANE_W)
-        p.note:SetJustifyH("LEFT")
-
-        -- the character sheet: two slot columns around the model, the weapons under it, the money under them
-        local doll = CreateFrame("Frame", nil, p)
-        doll:SetPoint("TOPLEFT", p, "TOPLEFT", 0, 0)
-        doll:SetSize(2 * SLOT_STEP + 136, 8 * SLOT_STEP)
-        p.doll = doll
-        p.worn = {}
-        local function AddSlot(slot, x, y)
-            local b = Slot(doll, SLOT_SIZE)
-            b:SetPoint("TOPLEFT", doll, "TOPLEFT", x, y)
-            SlotScripts(b, SLOT_NAME[slot])
-            b:SetScript("OnClick", function(self) LinkToChat(self.item) end)
-            b.art = "Interface\\PaperDoll\\UI-PaperDoll-Slot-" .. SLOT_ART[slot]
-            b.slot = slot
-            p.worn[#p.worn + 1] = b
-        end
-        local rightX = SLOT_STEP + 136
-        for i, slot in ipairs(SLOT_LEFT) do AddSlot(slot, 0, -(i - 1) * SLOT_STEP) end
-        for i, slot in ipairs(SLOT_RIGHT) do AddSlot(slot, rightX, -(i - 1) * SLOT_STEP) end
-        p.model = SheetModel(doll, 136 - 8, 7 * SLOT_STEP - 4)
-        p.model:SetPoint("TOPLEFT", doll, "TOPLEFT", SLOT_STEP + 4, 0)
-        local wx = math.floor((rightX + SLOT_SIZE - 3 * SLOT_STEP) / 2)
-        for i, slot in ipairs(SLOT_WEAPONS) do AddSlot(slot, wx + (i - 1) * SLOT_STEP, -7 * SLOT_STEP) end
-        p.tMoney = Tile(p, rightX + SLOT_SIZE, "Money", UI.THEME.gold, I .. "INV_Misc_Coin_01")
-        p.tMoney:SetPoint("TOPLEFT", doll, "TOPLEFT", 0, -8 * SLOT_STEP - 6)
-
-        -- right of it: item level and free slots, then the bags, then the buttons
-        local rx = rightX + SLOT_SIZE + 14
-        local rw = PANE_W - rx
-        local tw = math.floor((rw - 6) / 2)
-        p.tIlvl = Tile(p, tw, "Item level", UI.AMBER, I .. "INV_Crown_01")
-        p.tIlvl:SetPoint("TOPLEFT", p, "TOPLEFT", rx, 0)
-        p.tFree = Tile(p, rw - tw - 6, "Free slots", UI.TEAL, I .. "INV_Misc_Bag_08")
-        p.tFree:SetPoint("TOPLEFT", p.tIlvl, "TOPRIGHT", 6, 0)
-        p.bagSec = UI.MakeSection(p, -42, "BAGS", UI.GREEN)
-        p.bagSec:ClearAllPoints()
-        p.bagSec:SetPoint("TOPLEFT", p, "TOPLEFT", rx, -42)
-        p.bagSec:SetPoint("TOPRIGHT", p, "TOPRIGHT", 0, -42)
-        p.bagCount = UI.NewText(p, 9, UI.THEME.muted)
-        p.bagCount:SetPoint("TOPRIGHT", p, "TOPRIGHT", 0, -56)
-        local area = CreateFrame("Frame", nil, p)
-        area:SetPoint("TOPLEFT", p, "TOPLEFT", rx, -72)
-        area:SetSize(PER_ROW * SLOT_STEP, BAG_ROWS * SLOT_STEP)
-        area:EnableMouseWheel(true)
-        area:SetScript("OnMouseWheel", function(_, delta)
-            gear.offset = math.max(0, gear.offset - delta)
-            RefreshTab()
-        end)
-        p.bag = {}
-        for i = 1, PER_ROW * BAG_ROWS do
-            local b = Slot(area, SLOT_SIZE)
-            b.isBag = true
-            b:SetPoint("TOPLEFT", area, "TOPLEFT", ((i - 1) % PER_ROW) * SLOT_STEP, -math.floor((i - 1) / PER_ROW) * SLOT_STEP)
-            SlotScripts(b)
-            b:SetScript("OnClick", function(self)
-                local item = self.item
-                if not item or LinkToChat(item) then return end
-                if Equippable(item.entry) then Order("equip", item.entry) end
-            end)
-            p.bag[i] = b
-        end
-
-        local bw = math.floor((rw - 2 * 4) / 3)
-        p.btns = {
-            IconButton(p, bw, 28, "Upgrades", UI.GREEN, I .. "INV_Crown_02", "The bot wears every bag item that is better for it, and says what it changed.", function() Order("equip", "upgrades") end),
-            IconButton(p, bw, 28, "Sell Junk", UI.GREY, I .. "INV_Misc_Coin_01", "The bot sells eligible vendor trash to your selected vendor or the nearest friendly one. If it is farther away, the bot walks there and sells on arrival.", function() Order("sell", "junk") end),
-            IconButton(p, rw - 2 * (bw + 4), 28, "Repair", UI.AMBER, I .. "INV_Hammer_20", "The bot repairs at your selected vendor, or the nearest repair vendor it sees.", function() Order("repair") end),
-        }
-        for i, b in ipairs(p.btns) do b:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", rx + (i - 1) * (bw + 4), 0) end
-    end,
-    refresh = function(bot)
-        local p = win.panes.gear
-        if not (gear.data and bot and gear.data.id == bot.id) then gear.offset = 0 end
-        local g = gear.data
-        local have = g and bot and g.id == bot.id and g.avg
-        if not bot then p.note:SetText("")
-        elseif not bot.online then p.note:SetText(T("Offline: call the bot to see its gear."))
-        elseif not (g and g.id == bot.id) then p.note:SetText(T("Asking the server..."))
-        elseif not g.avg then p.note:SetText("|cffe05555" .. T("The server sent no gear for this bot.") .. "|r")
-        end
-        p.note:SetShown(not have)
-        p.doll:SetShown(have and true or false)
-        p.model:ShowBot(have and bot or nil)
-        for _, b in ipairs(p.worn) do SetSlot(b, have and g.worn[b.slot] or nil, b.art) end
-        p.tIlvl.value:SetText(have and tostring(g.avg) or "-")
-        p.tFree.value:SetText(have and tostring(g.free) or "-")
-        p.tMoney.value:SetText(have and Money(g.money) or "-")
-        for _, t in ipairs({ p.tIlvl, p.tFree, p.tMoney }) do t:SetShown(have and true or false) end
-        local bags = have and g.bags or {}
-        local maxOffset = math.max(0, math.ceil(#bags / PER_ROW) - BAG_ROWS)
-        if gear.offset > maxOffset then gear.offset = maxOffset end
-        for i, b in ipairs(p.bag) do
-            SetSlot(b, bags[i + gear.offset * PER_ROW], nil)
-            b:SetShown(have and true or false)
-        end
-        p.bagSec:SetShown(have and true or false)
-        p.bagCount:SetText(have and (#bags .. (maxOffset > 0 and ("  ·  " .. T("Scroll for more")) or "")) or "")
-        for _, b in ipairs(p.btns) do Enable(b, bot and bot.online) end
-    end,
-}
+-- the item helpers for the remote pages too (M.Kit)
+M.Kit.ItemString, M.Kit.ItemIcon, M.Kit.QualityColor, M.Kit.Money = ItemString, ItemIcon, QualityColor, Money
+M.Kit.LinkToChat, M.Kit.SetSlot, M.Kit.Equippable = LinkToChat, SetSlot, Equippable
 
 ---------------------------------------------------------------------------------------------------- quests page
 local QLINES, QLINE_H = 17, 18
@@ -1651,6 +1680,8 @@ local PUSH_TEXT = {
     logged_out = "%s logged out.",
 }
 local function OnPush(fields)
+    -- the remote management's progress (camp, supply, prep ...) is the Remote file's
+    if ns.Remote and ns.Remote.OnPush and ns.Remote.OnPush(fields) then return end
     local severity, event, detail = fields[1], fields[3], fields[4] or ""
     if not event then return end
     if PUSH_TEXT[event] then
@@ -2293,7 +2324,8 @@ local NAV = {
 
 local function PaintNav()
     for _, n in ipairs(win.nav) do
-        local on = n.key == M.section
+        local section = sections[M.section]
+        local on = n.key == M.section or (section and n.key == section.parent)
         n.bg:SetAlpha(on and 1 or (n.hover and 0.5 or 0))
         n.bar:SetShown(on)
         local c = on and UI.THEME.gold or UI.THEME.text
@@ -2305,6 +2337,7 @@ end
 
 local function ShowSection(key)
     if not win then return end
+    local previous = M.section
     M.section = key
     local roster = (key == "bots" or key == "saved")
     win.botView:SetShown(roster)
@@ -2314,11 +2347,39 @@ local function ShowSection(key)
     if roster then
         M.offset = 0
         RefreshList()
-        RefreshTab()
+        if previous == "equipment" then ShowTab("inventory") else RefreshTab() end
     else
+        if sections[key].enter then sections[key].enter(SelectedBot()) end
         sections[key].refresh()
         sections[key].request()
     end
+end
+
+-- For the other files of the add-on: a section of the side bar (left of Overview), before the window is built:
+-- def = { build(frame), refresh(), request(), every }. The frame is win.full[key] (M.Kit.Win().full[key]).
+function M.AddSection(key, def, label, icon, tip, parent)
+    if sections[key] then return end
+    sections[key] = def
+    if parent then def.parent = parent; return end
+    local at = #NAV + 1
+    for i, n in ipairs(NAV) do if n.key == "stats" then at = i end end
+    table.insert(NAV, at, { key = key, label = label, icon = icon, tip = tip })
+end
+
+-- Opens a bot of the roster on a page (Equipment: "Show in My Bots"); false when it is not in the roster (an alt).
+function M.Kit.OpenBot(id, tab)
+    if not win then return false end
+    local found
+    for _, b in ipairs(M.bots) do if b.id == id then found = b end end
+    if not found then return false end
+    ShowSection("bots")
+    Select(id)
+    if tab and pages[tab] then ShowTab(tab) end
+    return true
+end
+function M.Kit.InRoster(id)
+    for _, b in ipairs(M.bots) do if b.id == id then return b end end
+    return nil
 end
 
 -- the right-click menu of a bot row (the client's own menus, as the ForeverBots add-on uses them)
@@ -2472,6 +2533,28 @@ local function Build()
         f.nav[i] = n
     end
 
+    -- New Bot: opens the ForeverBots Creator (ForeverBotsPanel_Creator.lua). Greyed out and without effect unless the realm has
+    -- the creator on (asked each time the window opens); it keeps its mouse, so the tooltip can say why. Bottom of the side bar.
+    local newBot = IconButton(side, SIDE_W - 13, 34, "New Bot", UI.GREEN, I .. "Spell_Holy_Resurrection",
+        "Opens the ForeverBots Creator: pick name, race, class, role and look, then create your own bot.", function(self)
+            if self.creatorOn == true and ns.Creator then ns.Creator.Toggle() end
+        end)
+    newBot:SetPoint("BOTTOMLEFT", side, "BOTTOMLEFT", 6, 10)
+    newBot.tipFn = function(self)
+        if self.creatorOn ~= true then
+            UI.ShowTip(self, T("New Bot"), T("The bot creator is not enabled on this realm."), UI.RED)
+        else
+            UI.ShowTip(self, T("New Bot"), T("Opens the ForeverBots Creator: pick name, race, class, role and look, then create your own bot."), th.gold)
+        end
+    end
+    function newBot:SetCreatorOn(on)
+        self.creatorOn = on
+        self:SetAlpha(on == true and 1 or 0.4)
+        if self.icon then self.icon:SetDesaturated(on ~= true) end
+    end
+    newBot:SetCreatorOn(nil)
+    f.newBot = newBot
+
     -- footer: what the mouse does, the server's state
     local foot = CreateFrame("Frame", nil, f)
     foot:SetPoint("BOTTOMLEFT", 1, 1)
@@ -2483,7 +2566,7 @@ local function Build()
     fline:SetHeight(1)
     fline:SetPoint("TOPLEFT")
     fline:SetPoint("TOPRIGHT")
-    f.hint = Static(UI.NewText(foot, 9, th.muted), "Click: pick a bot  ·  Right-click: menu  ·  Mouse wheel: scroll")
+    f.hint = Static(UI.NewText(foot, 9, th.muted), "Click: pick a bot  ·  Shift-click: mark  ·  Right-click: menu  ·  Mouse wheel: scroll")
     f.hint:SetPoint("LEFT", foot, "LEFT", 10, 0)
     f.count = UI.NewText(foot, 9, th.muted)
     f.count:SetPoint("RIGHT", foot, "RIGHT", -10, 0)
@@ -2577,12 +2660,37 @@ local function Build()
         row.strip:SetPoint("TOPLEFT")
         row.strip:SetPoint("BOTTOMLEFT")
         row.strip:SetWidth(2)
+        -- the mark box: its own button, so a click on it only marks
+        row.box = CreateFrame("Button", nil, row)
+        row.box:SetSize(14, 14)
+        row.box:SetPoint("LEFT", row, "LEFT", 6, 0)
+        row.box.bd = UI.Tex(row.box, "BACKGROUND", th.border)
+        row.box.bd:SetAllPoints()
+        row.box.bg = UI.Tex(row.box, "BORDER", th.bg)
+        row.box.bg:SetPoint("TOPLEFT", 1, -1)
+        row.box.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+        row.tick = row.box:CreateTexture(nil, "OVERLAY")
+        row.tick:SetSize(18, 18)
+        row.tick:SetPoint("CENTER", 1, 0)
+        row.tick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+        row.tick:Hide()
+        row.box:SetScript("OnClick", function()
+            local b = row.bot
+            if not b or bulk then return end
+            M.marked[b.id] = (not M.marked[b.id]) or nil
+            RefreshList()
+        end)
+        row.box:SetScript("OnEnter", function(self)
+            UI.SetTex(self.bd, th.gold)
+            UI.ShowTip(self, T("Mark"), T("Marks this bot for Delete Marked. Shift-click on the row does the same."), th.gold)
+        end)
+        row.box:SetScript("OnLeave", function(self) UI.SetTex(self.bd, th.border); GameTooltip:Hide() end)
         row.icon = row:CreateTexture(nil, "ARTWORK")
         row.icon:SetSize(18, 18)
-        row.icon:SetPoint("LEFT", row, "LEFT", 7, 0)
+        row.icon:SetPoint("LEFT", row.box, "RIGHT", 5, 0)
         row.name = UI.NewText(row, 10, th.text)
-        row.name:SetPoint("LEFT", row.icon, "RIGHT", 7, 0)
-        row.name:SetWidth(98)
+        row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
+        row.name:SetWidth(80)
         row.name:SetJustifyH("LEFT")
         row.name:SetWordWrap(false)
         row.star = row:CreateTexture(nil, "ARTWORK")
@@ -2602,7 +2710,10 @@ local function Build()
         row.lvl:SetPoint("CENTER", lvb, "CENTER", 0, 0)
         row:SetScript("OnClick", function(self, mouse)
             if not self.bot then return end
-            if mouse == "RightButton" then RowMenu(self, self.bot) else Select(self.bot.id) end
+            if mouse == "RightButton" then RowMenu(self, self.bot)
+            elseif IsShiftKeyDown and IsShiftKeyDown() then
+                if not bulk then M.marked[self.bot.id] = (not M.marked[self.bot.id]) or nil; RefreshList() end
+            else Select(self.bot.id) end
         end)
         row:SetScript("OnEnter", function(self)
             self.hl:Show()
@@ -2622,6 +2733,7 @@ local function Build()
         row:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
         f.rows[i] = row
     end
+    BuildBulkBar(f, view, Visible)
 
     -- the picked bot's card
     local hd = Box(view, th.header)
@@ -2690,6 +2802,10 @@ local function Build()
     end)
     f:SetScript("OnShow", function(self)
         self.tRoster, self.tDetail, self.tSection = 0, 0, 0
+        -- New Bot: lit only when the realm has the creator on (no answer: left as it is)
+        if ns.Creator and ns.Creator.QueryEnabled then
+            ns.Creator.QueryEnabled(function(on) if on ~= nil then self.newBot:SetCreatorOn(on) end end)
+        end
         M.Relabel(); M.RequestRoster(); RequestAlts()
         if PlaySound and SOUNDKIT and SOUNDKIT.IG_CHARACTER_INFO_OPEN then pcall(PlaySound, SOUNDKIT.IG_CHARACTER_INFO_OPEN) end
     end)
@@ -2711,10 +2827,14 @@ function M.Relabel()
         end
         for _, k in ipairs({ "accept", "turnin", "share", "drop" }) do if pane[k] then FitLeft(pane[k]) end end
     end
+    for _, b in ipairs(kitButtons) do FitKit(b) end
     RefreshList()
     RefreshTab()
     if sections[M.section] then sections[M.section].refresh() end
 end
+
+-- the window is open (the creator asks for the roster again after a new bot)
+function M.IsShown() return win ~= nil and win:IsShown() end
 
 -- opens the window on one section (the panel's Group Quests button)
 function M.OpenSection(key)

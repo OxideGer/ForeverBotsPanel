@@ -1,13 +1,21 @@
 ForeverBots Panel — Léeme
 =========================
-Versión 2.9.0 · WoW Forever / PlayerbotV2
-Autor: Tempritscher · Discord: https://discord.gg/XQQFeCHJJR
+Versión 2.11.0 · WoW Forever / PlayerbotV2
+Autor: Tempritscher · Discord: https://discord.gg/QJBM6tR3E4
 
 QUÉ HACE
 --------
 ForeverBots Panel ofrece un panel completo y una minibarra para tu grupo de PlayerbotV2. Incluye órdenes para el grupo,
 controles por bot, tácticas y marcas de banda, progreso de misiones, equipo y bolsas de los bots, bots guardados y alters.
 Usa las órdenes normales de ForeverBots; no sustituye el módulo del servidor.
+
+FOREVERBOTS REMOTE (NUEVO EN 2.11.0)
+------------------------------------
+Si el servidor usa ForeverBots Remote, la Ventana de bots tiene la pestaña Inventario y tres secciones nuevas en la
+barra lateral: Equipo (todos tus bots, también los alters, con nivel de objeto, durabilidad y sus bolsas), Profesiones
+(recetas, qué puede fabricar un bot ahora, quién tiene los componentes, encargos de fabricación) y Campamento (elementos
+del campamento, suministros y Preparar aventura). El servidor comprueba cada acción; sin Remote el panel indica que la
+función está desactivada.
 
 INSTALACIÓN
 -----------

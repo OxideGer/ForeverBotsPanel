@@ -73,12 +73,13 @@ local function Pump(fromClick)
     table.remove(queue, 1)
     if not sent then PrintT('could not send "%s": type it in chat.', head.text) end
     if queue[1] and C_Timer and C_Timer.After then C_Timer.After(0.2, function() Pump(false) end) else pumping = false end
+    if head.done then head.done(sent) end
 end
 
 -- A ".bot ..." command, no chat: grouped as a hidden add-on message, alone as a whisper to yourself (the server runs it and
 -- never delivers the whisper).
-function Team.ServerCommand(text)
-    queue[#queue + 1] = { text = text }
+function Team.ServerCommand(text, done)
+    queue[#queue + 1] = { text = text, done = done }
     if ns.ShowLast then ns.ShowLast(text) end
     if not pumping then
         pumping = true
@@ -86,6 +87,19 @@ function Team.ServerCommand(text)
     end
 end
 ns.ServerCommand = Team.ServerCommand
+
+-- One ".bot" line right now, past the queue: the bot window's bulk delete paces itself (the server mutes after 10 chat
+-- lines or 100 add-on messages without a pause of a second). Grouped: hidden add-on message, from a timer too. Alone: a
+-- whisper to yourself, which may only go out from a click. Returns sent, code (3 / 8 = client throttle: try again), channel.
+function Team.SendLineNow(text)
+    local channel, me = ns.Net.Channel()
+    if channel == "WHISPER" then
+        if not me then return false, nil, channel end
+        return pcall(SendChatMessage, text, "WHISPER", nil, me) and true or false, nil, channel
+    end
+    local sent, code = SendGroupAddon(text, channel)
+    return sent, code, channel
+end
 
 ---------------------------------------------------------------------------------------------------- add a bot
 Team.ROLES = { "tank", "healer", "dps" }

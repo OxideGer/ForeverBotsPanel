@@ -1,7 +1,7 @@
 --[[
 ForeverBots Panel: the mini bar.
 
-  [grip] [5 categories] | [up to 12 favourites] [full panel]
+  [grip] [5 categories] [full panel]    [grip] [up to 12 favourites]
 
   * A category icon opens a flyout with every order of that kind (Combat, Movement, CC & Tactics, Quests & Loot, Team):
     click sends it, right-click pins it to the bar or takes it off. Pinned orders are gold in the flyout.
@@ -11,7 +11,8 @@ ForeverBots Panel: the mini bar.
   * Switches carry a lamp: the stance in use, each kind of crowd control allowed (green) or not (grey).
   * An order that can't go right now is greyed (no group, no bot targeted, no enemy targeted); a sent order flashes green,
     one that could not go out flashes red.
-  * Right-click the left end: the bar stands upright or lies flat. The raid marker bar docks to it (settings).
+  * Right-click the left end: the bar stands upright or lies flat. The raid marker bar docks to any of its four edges and
+    takes the bar's direction (settings, or drop it at an edge).
 
 Idea of the categories, flyouts and favourite keys: the mini bar of TortoiseBotsForeverManager (Tortoise WoW Stack
 contributors, MIT). This file is the panel's own code and look.
@@ -87,14 +88,36 @@ local ICONS = {
     ["f:Dismiss All"] = "Ability_Stealth", ["f:Regear All"] = "INV_Hammer_20", ["f:Portal Help"] = "Spell_Arcane_TeleportStormWind",
     ["g:summon"] = "Spell_Shadow_Twilight", ["g:who"] = "INV_Misc_Spyglass_02", ["g:stats"] = "INV_Misc_Book_09",
     ["g:gear"] = "INV_Misc_Bag_08", ["w:hearth"] = "INV_Misc_Rune_01",
+    ["g:quests"] = "INV_Misc_Book_08", ["g:tactics"] = "INV_Misc_Map_01",
+    ["g:clear tanks"] = "Spell_Holy_DispelMagic", ["g:assign list"] = "INV_Misc_Note_02",
+    ["g:assign clear"] = "Spell_Arcane_Blink",
+    ["f:Place Here"] = "INV_BannerPVP_01", ["f:At Target"] = "Ability_Hunter_MarkedForDeath",
+    ["f:Follow"] = "Ability_Tracking", ["f:Recruitment"] = "INV_Misc_GroupNeedMore",
+    ["f:Unsave All"] = "INV_Misc_Note_01", ["f:List"] = "INV_Misc_Book_09",
+    ["f:Delete Target"] = "Spell_Shadow_DeathScream",
+    ["w:sit"] = "INV_Misc_Food_15", ["w:stand"] = "Ability_Warrior_BattleShout",
+    ["w:cc"] = "Spell_Nature_Polymorph", ["w:aoe on"] = "Spell_Fire_Fire",
+    ["w:aoe off"] = "Spell_Frost_FrostNova", ["w:max dps"] = "Ability_Warrior_OffensiveStance",
+    ["w:save mana"] = "INV_Potion_76", ["w:normal"] = "Ability_Warrior_DefensiveStance",
+    ["w:craft water x20"] = "INV_Drink_09", ["w:craft food x20"] = "INV_Misc_Food_15",
+    ["w:craft list"] = "INV_Misc_Book_08", ["w:train"] = "INV_Scroll_03",
+    ["w:buyfood"] = "INV_Misc_Food_14", ["w:buypot"] = "INV_Potion_51", ["w:buybandage"] = "INV_Misc_Bandage_08",
+    ["w:focus heal me"] = "Spell_Holy_FlashHeal", ["w:focus heal off"] = "Spell_Holy_PrayerOfHealing",
+    ["w:pet off"] = "Ability_Hunter_BeastSoothe", ["w:pet on"] = "Ability_Hunter_BeastCall",
+    ["w:stealth off"] = "Ability_Spy", ["w:stealth on"] = "Ability_Stealth",
+    ["w:gather on"] = "Trade_Herbalism", ["w:gather off"] = "Spell_Holy_DispelMagic",
+    ["w:gather_all on"] = "Trade_Mining", ["w:gather_all off"] = "Spell_Holy_DispelMagic",
+    ["w:rc"] = "INV_Misc_Note_02",
+    ["finder:queue"] = "INV_Misc_GroupNeedMore", ["finder:cancel"] = "Spell_Holy_DispelMagic",
+    ["finder:leave"] = "Ability_Rogue_Sprint", ["finder:fill"] = "INV_Misc_GroupNeedMore",
 }
 -- orders that need an enemy as your target
 local NEEDS_ENEMY = { ["g:attack"] = true, ["g:ignore target"] = true }
 -- the direct key bindings (Bindings.xml) of single orders: their key shows on that order wherever it sits
-local BIND_FOR_PIN = { ["g:attack"] = "FBP_ATTACK", ["g:pull"] = "FBP_PULL", ["g:disengage"] = "FBP_STOP",
-                       ["g:follow"] = "FBP_FOLLOW", ["g:stay"] = "FBP_STAY", ["g:fall back"] = "FBP_RETREAT", ["g:come"] = "FBP_COME" }
+local BIND_FOR_PIN = ns.Shortcuts.BindingForPin
 
-local bar, fly
+local bar, favBar, fly
+local LayoutFavourites, DockFavourites, FavSide
 local openKey = nil
 local state = { inGroup = false, bot = nil }
 local pendingDock = false
@@ -129,7 +152,8 @@ local function IconOf(id)
         if not tex and GetSpellTexture then tex = GetSpellTexture(spell) end
         if tex then return tex end
     end
-    return ICONS[id] and (I .. ICONS[id]) or nil
+    local file = ICONS[id] or (id and id:sub(1, 2) == "w:" and ICONS["g:" .. id:sub(3)])
+    return file and (I .. file) or nil
 end
 
 -- "SHIFT-1" -> "S1", "CTRL-ALT-F" -> "CAF": the short form an action bar shows
@@ -318,6 +342,7 @@ local function OrderTip(owner, id, slot, hint)
     if word then GameTooltip:AddLine(T("Order: ") .. word, 0.62, 0.83, 1) end
     if not ok and WHY[why] then GameTooltip:AddLine(T(WHY[why]), 0.88, 0.34, 0.34, true) end
     if hint then GameTooltip:AddLine(T(hint), 0.83, 0.64, 0.30, true) end
+    if BIND_FOR_PIN[id] then GameTooltip:AddLine(T("Drag to place a macro on your action bar."), 0.83, 0.64, 0.30, true) end
     GameTooltip:Show()
 end
 
@@ -426,6 +451,7 @@ local function BuildFlyout()
             if not self.id then return end
             if mouse == "RightButton" then Mini.TogglePin(self.id) else Mini.Run(self.id, self.slot) end
         end)
+        ns.Shortcuts.EnableMacroDrag(e)
         fly.entries[i] = e
     end
     fly:SetScript("OnHide", function() openKey = nil; Mini.PaintCategories() end)
@@ -503,17 +529,27 @@ local function RenderFlyout()
 end
 
 -- above the bar (below it near the top of the screen); beside an upright bar (left of it near the right edge)
+-- the side the docked raid marker bar takes (nil when it is not docked there): the flyout opens on the other side
+local DockedSide
 local function PlaceFlyout()
     fly:ClearAllPoints()
     local s = bar:GetEffectiveScale() / UIParent:GetEffectiveScale()
     local screenH, screenW = UIParent:GetHeight(), UIParent:GetWidth()
+    local taken = DockedSide and DockedSide()
+    local side = FavSide()
+    if DB().miniVertical and (side == "left" or side == "right") then taken = side end
+    if not DB().miniVertical and (side == "top" or side == "bottom") then taken = side end
     if DB().miniVertical then
         local right = (bar:GetRight() or 0) * s
-        if right + fly:GetWidth() + 10 > screenW then fly:SetPoint("TOPRIGHT", bar, "TOPLEFT", -4, 0)
+        local left = right + fly:GetWidth() + 10 > screenW or taken == "right"
+        if taken == "left" then left = false end
+        if left then fly:SetPoint("TOPRIGHT", bar, "TOPLEFT", -4, 0)
         else fly:SetPoint("TOPLEFT", bar, "TOPRIGHT", 4, 0) end
     else
         local top = (bar:GetTop() or 0) * s
-        if top + fly:GetHeight() + 10 > screenH then fly:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -4)
+        local below = top + fly:GetHeight() + 10 > screenH or taken == "top"
+        if taken == "bottom" then below = false end
+        if below then fly:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -4)
         else fly:SetPoint("BOTTOMLEFT", bar, "TOPLEFT", 0, 4) end
     end
 end
@@ -566,7 +602,6 @@ end
 function Mini.Layout()
     if not bar then return end
     local v = DB().miniVertical and true or false
-    local favs = Favs()
     -- the left (top) end
     bar.grip:ClearAllPoints()
     if v then
@@ -589,48 +624,12 @@ function Mini.Layout()
         end
         pos = pos + CSTEP
     end
-    pos = pos + 4
-    bar.divider:ClearAllPoints()
-    if v then
-        bar.divider:SetPoint("TOP", bar, "TOP", 0, -pos); bar.divider:SetSize(SIZE - 6, 1)
-    else
-        bar.divider:SetPoint("LEFT", bar, "LEFT", pos, 0); bar.divider:SetSize(1, SIZE - 6)
-    end
-    pos = pos + 7
-    local first = pos
-    local shown = 0
-    for i, b in ipairs(bar.favs) do
-        local id = favs[i]
-        if id and A.PIN[id] then
-            shown = shown + 1
-            b.id, b.slot = id, i
-            b:ClearAllPoints()
-            if v then b:SetPoint("TOP", bar, "TOP", 0, -pos) else b:SetPoint("LEFT", bar, "LEFT", pos, 0) end
-            PaintSlot(b, id, i)
-            b:Show()
-            pos = pos + STEP
-        else
-            b.id, b.slot = nil, nil
-            b:Hide()
-        end
-    end
-    bar.empty:ClearAllPoints()
-    if shown == 0 then
-        bar.empty:Show()
-        if v then
-            bar.empty:SetPoint("TOP", bar, "TOP", 0, -first); bar.empty:SetWidth(SIZE + 4); bar.empty:SetJustifyH("CENTER")
-            pos = pos + 120
-        else
-            bar.empty:SetPoint("LEFT", bar, "LEFT", first, 0); bar.empty:SetWidth(190); bar.empty:SetJustifyH("LEFT")
-            pos = pos + 196
-        end
-    else
-        bar.empty:Hide()
-    end
     bar.full:ClearAllPoints()
     if v then bar.full:SetPoint("TOP", bar, "TOP", 0, -(pos + 2)) else bar.full:SetPoint("LEFT", bar, "LEFT", pos + 2, 0) end
     pos = pos + 2 + 22 + EDGE
     if v then bar:SetSize(cross, pos) else bar:SetSize(pos, cross) end
+    LayoutFavourites()
+    DockFavourites()
     Mini.PaintCategories()
     RenderFlyout()
     if fly and fly:IsShown() then PlaceFlyout() end
@@ -641,10 +640,28 @@ end
 function Mini.Refresh(inGroup, bot)
     if inGroup ~= nil then state.inGroup, state.bot = inGroup, bot end
     if not bar then return end
-    for _, b in ipairs(bar.favs) do
+    for _, b in ipairs(favBar.favs) do
         if b.id and b:IsShown() then PaintSlot(b, b.id, b.slot) end
     end
     RenderFlyout()
+end
+
+function Mini.Favourite(slot) return Favs()[slot] end
+
+function Mini.MoveFavourite(slot, direction)
+    local favourites = Favs()
+    local nextSlot = slot + direction
+    if not favourites[slot] or not favourites[nextSlot] then return end
+    favourites[slot], favourites[nextSlot] = favourites[nextSlot], favourites[slot]
+    Mini.Layout()
+end
+
+function Mini.CommandCategory(id)
+    for _, category in ipairs(CATEGORIES) do
+        for _, command in ipairs(category.items) do
+            if command == id then return category.key end
+        end
+    end
 end
 
 function Mini.TogglePin(id)
@@ -676,8 +693,22 @@ function Mini.SetVertical(on)
 end
 
 ---------------------------------------------------------------------------------------------------- docking the raid marker bar
--- The marker bar holds secure buttons: it may only be moved and laid out out of combat. Docked, it sits under the flat bar or
--- beside the upright one, upright too, and moves with it (the mini bar keeps its top left corner, so it never shifts it).
+-- The marker bar holds secure buttons: it may only be moved and laid out out of combat. Docked, it sits at one of the mini
+-- bar's four edges (DB.markSide: bottom, top, left, right), lies flat or stands upright as the mini bar does, and moves with
+-- it (the mini bar keeps its top left corner, so it never shifts it). No side stored: under a flat bar, right of an upright one.
+local SIDES = { "bottom", "top", "left", "right" }
+local function DockSide()
+    local side = DB().markSide
+    for _, s in ipairs(SIDES) do if s == side then return side end end
+    return DB().miniVertical and "right" or "bottom"
+end
+-- where the docked marker bar hangs on the mini bar: its point, the bar's point, x, y (the same for both directions)
+local DOCK_ANCHOR = {
+    bottom = { "TOPLEFT", "BOTTOMLEFT", 0, -3 },
+    top    = { "BOTTOMLEFT", "TOPLEFT", 0, 3 },
+    left   = { "TOPRIGHT", "TOPLEFT", -3, 0 },
+    right  = { "TOPLEFT", "TOPRIGHT", 3, 0 },
+}
 local MARK_SIZE, MARK_STEP, MARK_N = 26, 29, 8
 local function LayoutMarks(m, upright)
     local long = 18 + MARK_N * MARK_STEP + 26
@@ -702,6 +733,13 @@ local function LayoutMarks(m, upright)
     end
 end
 
+DockedSide = function()
+    local db = DB()
+    local m = A.MarkFrame and A.MarkFrame()
+    if not (db.markDock and (db.markBar or 2) == 2 and m and m:IsShown()) then return nil end
+    return DockSide()
+end
+
 function Mini.Dock()
     local m = A.MarkFrame and A.MarkFrame()
     if not (m and bar) then return end
@@ -709,11 +747,11 @@ function Mini.Dock()
     local db = DB()
     local docked = db.markDock and (db.markBar or 2) == 2
     if docked then
-        local upright = db.miniVertical and true or false
-        LayoutMarks(m, upright)
+        LayoutMarks(m, db.miniVertical and true or false)
+        local a = DOCK_ANCHOR[DockSide()]
         m:ClearAllPoints()
-        if upright then m:SetPoint("TOPLEFT", bar, "TOPRIGHT", 3, 0)
-        else m:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, -3) end
+        local host = (FavSide() == DockSide() and favBar and not favBar.dragging) and favBar or bar
+        m:SetPoint(a[1], host, a[2], a[3], a[4])
     else
         LayoutMarks(m, false)
         m:ClearAllPoints()
@@ -723,49 +761,68 @@ function Mini.Dock()
     end
 end
 
--- Snapping: while the marker bar is dragged, the mini bar's docking edge (under a flat bar, right of an upright one) lights
--- gold when the marker bar is close enough; let go there and it docks. Let go anywhere else and it stands on its own.
-local SNAP = 28                           -- screen pixels
+-- Snapping: while the marker bar is dragged, the edge of the mini bar it is closest to lights gold when it is close enough
+-- (any of the four, in both directions); let go there and it docks at that edge. Let go anywhere else and it stands on its own.
+-- The edges are compared, not corners: the marker bar may lie flat while you drag it and stand upright once docked.
+local SNAP = 28                           -- screen pixels between the facing edges
 local snapWatch
-local function NearDock()
-    local m = A.MarkFrame and A.MarkFrame()
-    if not (m and bar and bar:IsShown()) or (DB().markBar or 2) ~= 2 then return false end
+local function NearDock(m)
+    if not (m and bar and bar:IsVisible()) then return nil end
     local ms, bs = m:GetEffectiveScale(), bar:GetEffectiveScale()
-    local ml, mt = m:GetLeft(), m:GetTop()
-    if not (ml and mt and bar:GetLeft()) then return false end
-    local tx, ty
-    if DB().miniVertical then tx, ty = bar:GetRight() * bs, bar:GetTop() * bs
-    else tx, ty = bar:GetLeft() * bs, bar:GetBottom() * bs end
-    return math.abs(ml * ms - tx) <= SNAP and math.abs(mt * ms - ty) <= SNAP
+    local ml, mr, mt, mb = m:GetLeft(), m:GetRight(), m:GetTop(), m:GetBottom()
+    local bl, br, bt, bb = bar:GetLeft(), bar:GetRight(), bar:GetTop(), bar:GetBottom()
+    if not (ml and mr and mt and mb and bl and br and bt and bb) then return nil end
+    ml, mr, mt, mb = ml * ms, mr * ms, mt * ms, mb * ms
+    bl, br, bt, bb = bl * bs, br * bs, bt * bs, bb * bs
+    -- the two frames must overlap along an edge to dock on it (a little slack: a near miss at a corner still counts)
+    local overlapX = math.min(mr, br) - math.max(ml, bl) > -SNAP
+    local overlapY = math.min(mt, bt) - math.max(mb, bb) > -SNAP
+    local gaps = {
+        bottom = overlapX and math.abs(bb - mt) or nil,
+        top    = overlapX and math.abs(mb - bt) or nil,
+        left   = overlapY and math.abs(bl - mr) or nil,
+        right  = overlapY and math.abs(ml - br) or nil,
+    }
+    local best, bestGap
+    for _, side in ipairs(SIDES) do
+        local g = gaps[side]
+        if g and g <= SNAP and (not bestGap or g < bestGap) then best, bestGap = side, g end
+    end
+    return best
 end
-local function ShowSnap(on)
+local SNAP_EDGE = {   -- the gold line on the edge it would dock at: two corners of the bar, then width or height
+    bottom = { "BOTTOMLEFT", "BOTTOMRIGHT", "h" }, top = { "TOPLEFT", "TOPRIGHT", "h" },
+    left = { "TOPLEFT", "BOTTOMLEFT", "w" }, right = { "TOPRIGHT", "BOTTOMRIGHT", "w" },
+}
+local function ShowSnap(side)
     if not bar then return end
     if not bar.snap then
         bar.snap = UI.Tex(bar, "OVERLAY", TH.gold, 0.95)
     end
+    local e = side and SNAP_EDGE[side]
+    if not e then bar.snap:Hide() return end
     bar.snap:ClearAllPoints()
-    if DB().miniVertical then
-        bar.snap:SetPoint("TOPRIGHT", bar, "TOPRIGHT", 0, 0); bar.snap:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0); bar.snap:SetWidth(2)
-    else
-        bar.snap:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, 0); bar.snap:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0); bar.snap:SetHeight(2)
-    end
-    bar.snap:SetShown(on and true or false)
+    bar.snap:SetPoint(e[1], bar, e[1], 0, 0)
+    bar.snap:SetPoint(e[2], bar, e[2], 0, 0)
+    if e[3] == "h" then bar.snap:SetHeight(2) else bar.snap:SetWidth(2) end
+    bar.snap:Show()
 end
 function Mini.MarkDrag(on)
     if not bar then return end
     snapWatch = snapWatch or CreateFrame("Frame")
     if on then
-        snapWatch:SetScript("OnUpdate", function() ShowSnap(NearDock()) end)
+        snapWatch:SetScript("OnUpdate", function() ShowSnap(NearDock((DB().markBar or 2) == 2 and A.MarkFrame and A.MarkFrame())) end)
     else
         snapWatch:SetScript("OnUpdate", nil)
-        ShowSnap(false)
+        ShowSnap(nil)
     end
 end
 -- called when the marker bar is let go: true when it docked (then the main file does not store a position of its own)
 function Mini.MarkDropped()
     if not bar then return false end
-    if NearDock() then
-        DB().markDock = true
+    local side = NearDock((DB().markBar or 2) == 2 and A.MarkFrame and A.MarkFrame())
+    if side then
+        DB().markDock, DB().markSide = true, side
         Mini.Dock()
         PrintT("raid marker bar docked to the mini bar.")
         if ns.RefreshBlizzSettings then ns.RefreshBlizzSettings() end
@@ -786,6 +843,156 @@ function Mini.SetDock(on)
     if ns.RefreshBlizzSettings then ns.RefreshBlizzSettings() end
 end
 
+---------------------------------------------------------------------------------------------------- favourites bar
+FavSide = function()
+    local side = DB().favDock
+    if side == nil then return DB().miniVertical and "bottom" or "right" end
+    return side
+end
+
+local function FavVertical()
+    if DB().favVertical ~= nil then return DB().favVertical end
+    return DB().miniVertical == true
+end
+
+LayoutFavourites = function()
+    if favBar.dragging then return end
+    local v = FavVertical()
+    local pos = GRIP + EDGE
+    local items = Favs()
+    for i, button in ipairs(favBar.favs) do
+        local id = items[i]
+        button.id, button.slot = nil, nil
+        if id and A.PIN[id] then
+            button.id, button.slot = id, i
+            button:ClearAllPoints()
+            if v then button:SetPoint("TOP", favBar, "TOP", 0, -pos)
+            else button:SetPoint("LEFT", favBar, "LEFT", pos, 0) end
+            PaintSlot(button, id, i)
+            button:Show()
+            pos = pos + STEP
+        else
+            button:Hide()
+        end
+    end
+    local cross = SIZE + 2 * EDGE
+    local length = math.max(cross, pos + EDGE)
+    if v then favBar:SetSize(cross, length) else favBar:SetSize(length, cross) end
+end
+
+DockFavourites = function()
+    if favBar.dragging then return end
+    local a = DOCK_ANCHOR[FavSide()]
+    if not a then return end
+    favBar:ClearAllPoints()
+    favBar:SetPoint(a[1], bar, a[2], a[3], a[4])
+end
+
+function Mini.OrderIcon(id) return IconOf(id) end
+
+function Mini.SetAppearance(strata, scale)
+    for _, frame in ipairs({ bar, favBar }) do
+        frame:SetFrameStrata(strata)
+        frame:SetFrameLevel(60)
+        frame:SetScale(scale)
+    end
+    if fly then fly:SetScale(scale) end
+    Mini.Layout()
+end
+
+function Mini.ResetFavourites()
+    DB().favDock, DB().favPos, DB().favVertical = nil, nil, nil
+    Mini.Layout()
+end
+
+local function FinishFavouriteDrag()
+    if not favBar.dragging then return end
+    favBar:StopMovingOrSizing()
+    favBar.dragging = nil
+    favBar:SetScript("OnUpdate", nil)
+    ShowSnap(nil)
+    local side = NearDock(favBar)
+    local left, top = favBar:GetLeft(), favBar:GetTop()
+    DB().favDock = side or false
+    if not side and left and top then
+        DB().favVertical = FavVertical()
+        DB().favPos = { x = left, y = top }
+        favBar:ClearAllPoints()
+        favBar:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+    end
+    LayoutFavourites()
+    DockFavourites()
+    Mini.Dock()
+end
+
+local function FinishMiniDrag()
+    if not bar.dragging then return end
+    bar:StopMovingOrSizing()
+    bar.dragging = nil
+    bar:SetScript("OnUpdate", nil)
+    ShowSnap(nil)
+    local side = FavSide() == false and NearDock(favBar)
+    if side then DB().favDock = side end
+    Mini.SavePos()
+    DockFavourites()
+    Mini.Dock()
+end
+
+local function BuildFavourites()
+    local f = CreateFrame("Frame", "ForeverBotsPanelFavourites", UIParent)
+    favBar = f
+    f:SetScale(bar:GetScale())
+    f:SetMovable(true)
+    f:SetClampedToScreen(true)
+    local border = UI.Tex(f, "BACKGROUND", TH.border)
+    border:SetAllPoints()
+    local bg = UI.Tex(f, "BORDER", TH.bg)
+    bg:SetPoint("TOPLEFT", 1, -1)
+    bg:SetPoint("BOTTOMRIGHT", -1, 1)
+
+    local grip = Slot(f, GRIP)
+    grip:SetPoint("TOPLEFT", 2, -2)
+    grip.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1")
+    grip:RegisterForDrag("LeftButton")
+    grip:SetScript("OnDragStart", function()
+        if DB().locked or (InCombatLockdown and InCombatLockdown()) then return end
+        Mini.Open(nil)
+        f:StartMoving()
+        f.dragging = true
+        Mini.Dock()
+        f:SetScript("OnUpdate", function() ShowSnap(NearDock(f)) end)
+    end)
+    grip:SetScript("OnDragStop", FinishFavouriteDrag)
+    grip:SetScript("OnClick", function(_, mouse)
+        if mouse ~= "RightButton" or (InCombatLockdown and InCombatLockdown()) then return end
+        DB().favVertical = not FavVertical()
+        Mini.Layout()
+    end)
+    grip:SetScript("OnEnter", function(self)
+        UI.ShowTip(self, T("Favourites"), T("Drag to move or dock. Right-click to rotate."), TH.gold)
+    end)
+    grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    f.favs = {}
+    for i = 1, MAX do
+        local b = Slot(f, SIZE)
+        b:SetScript("OnClick", function(self, mouse)
+            if not self.id then return end
+            if mouse == "RightButton" then Mini.TogglePin(self.id) else Mini.Run(self.id, self) end
+        end)
+        b:SetScript("OnEnter", function(self)
+            if self.id then OrderTip(self, self.id, self.slot, "Right-click: take it off the bar.") end
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Shortcuts.EnableMacroDrag(b)
+        f.favs[i] = b
+    end
+    local p = DB().favPos
+    if p then f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", p.x, p.y)
+    else f:SetPoint("CENTER", UIParent, "CENTER", 0, -230) end
+    f:Hide()
+end
+
 ---------------------------------------------------------------------------------------------------- key bindings
 -- Bindings.xml calls this: a favourite slot, a single order, the panel on / off, full panel / mini bar.
 function ForeverBotsPanel_Key(kind, arg)
@@ -794,11 +1001,11 @@ function ForeverBotsPanel_Key(kind, arg)
         local id = Favs()[tonumber(arg) or 0]
         if not id then return end
         local btn
-        for _, b in ipairs(bar.favs) do if b.slot == tonumber(arg) then btn = b end end
+        for _, b in ipairs(favBar.favs) do if b.slot == tonumber(arg) then btn = b end end
         Mini.Run(id, btn)
     elseif kind == "pin" then
         local btn
-        for _, b in ipairs(bar.favs) do if b.id == arg then btn = b end end
+        for _, b in ipairs(favBar.favs) do if b.id == arg then btn = b end end
         Mini.Run(arg, btn)
     elseif kind == "toggle" then
         if SlashCmdList and SlashCmdList.FBP then SlashCmdList.FBP("") end
@@ -855,9 +1062,14 @@ function Mini.Build()
     grip:SetScript("OnDragStart", function()
         if DB().locked then return end
         if InCombatLockdown and InCombatLockdown() then PrintT("the panel can't be moved in combat — move it after the fight.") return end
+        Mini.Open(nil)
         f:StartMoving()
+        f.dragging = true
+        if FavSide() == false then
+            f:SetScript("OnUpdate", function() ShowSnap(NearDock(favBar)) end)
+        end
     end)
-    grip:SetScript("OnDragStop", function() f:StopMovingOrSizing(); Mini.SavePos(); Mini.Dock() end)
+    grip:SetScript("OnDragStop", FinishMiniDrag)
     grip:SetScript("OnClick", function(_, mouse) if mouse == "RightButton" then Mini.SetVertical(not DB().miniVertical) end end)
     grip:SetScript("OnEnter", GripTip)
     grip:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -883,23 +1095,6 @@ function Mini.Build()
         c:SetScript("OnLeave", function() GameTooltip:Hide() end)
         f.cats[i] = c
     end
-    f.divider = UI.Tex(f, "ARTWORK", { 1, 1, 1 }, 0.12)
-
-    -- the favourites
-    f.favs = {}
-    for i = 1, MAX do
-        local b = Slot(f, SIZE)
-        b:SetScript("OnClick", function(self, mouse)
-            if not self.id then return end
-            if mouse == "RightButton" then Mini.TogglePin(self.id) else Mini.Run(self.id, self) end
-        end)
-        b:SetScript("OnEnter", function(self) if self.id then OrderTip(self, self.id, self.slot, "Right-click: take it off the bar.") end end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-        b:Hide()
-        f.favs[i] = b
-    end
-    f.empty = UI.NewText(f, 9, TH.muted)
-    f.empty:SetWordWrap(true)
 
     -- the right (bottom) end: the full panel
     local full = UI.MakeIconButton(f, 22)
@@ -920,16 +1115,25 @@ function Mini.Build()
     f:SetScale(DB().miniScale or 1.0)
     f:SetSize(300, SIZE + 2 * EDGE)
     f:Hide()
-    f:SetScript("OnShow", function() Mini.SavePos(); Mini.Layout(); A.RefreshStatus() end)
-    f:SetScript("OnHide", function() if fly then fly:Hide() end end)
+    BuildFavourites()
+    f:SetScript("OnShow", function()
+        Mini.SavePos()
+        favBar:Show()
+        Mini.Layout()
+        A.RefreshStatus()
+    end)
+    f:SetScript("OnHide", function()
+        FinishMiniDrag()
+        FinishFavouriteDrag()
+        favBar:Hide()
+        if fly then Mini.Open(nil) end
+    end)
 
     -- the language, key bindings and the end of a fight
     A.LangHooks[#A.LangHooks + 1] = function()
-        f.empty:SetText(T("Right-click an order (here in a category, or in the full panel) to pin it."))
         NameBindings()
         Mini.Layout()
     end
-    f.empty:SetText(T("Right-click an order (here in a category, or in the full panel) to pin it."))
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("UPDATE_BINDINGS")
     ev:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -937,7 +1141,7 @@ function Mini.Build()
         if event == "PLAYER_REGEN_ENABLED" then
             if pendingDock then pendingDock = false; Mini.Dock() end
         else
-            Mini.Layout()
+            Mini.Refresh()
         end
     end)
     Mini.Layout()

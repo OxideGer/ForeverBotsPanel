@@ -1,13 +1,21 @@
 ForeverBots Panel — Leia-me
 ===========================
-Versão 2.9.0 · WoW Forever / PlayerbotV2
-Autor: Tempritscher · Discord: https://discord.gg/XQQFeCHJJR
+Versão 2.11.0 · WoW Forever / PlayerbotV2
+Autor: Tempritscher · Discord: https://discord.gg/QJBM6tR3E4
 
 O QUE O ADDON FA
 ----------------
 ForeverBots Panel oferece um painel completo e uma minibarra para seu grupo PlayerbotV2. Inclui ordens para o grupo,
 controles individuais, táticas e marcas de raide, progresso de missões, equipamento e bolsas dos bots, bots salvos e alts.
 Ele usa os comandos normais do ForeverBots e não substitui o módulo do servidor.
+
+FOREVERBOTS REMOTE (NOVO NA 2.11.0)
+-----------------------------------
+Com um servidor que usa ForeverBots Remote, a Janela de bots ganha a aba Inventário e três novas seções na barra
+lateral: Equipamento (todos os seus bots, alts também, com nível de item, durabilidade e as bolsas), Profissões
+(receitas, o que um bot pode criar agora, quem tem os reagentes, pedidos de criação) e Acampamento (itens do
+acampamento, suprimentos e Preparar aventura). O servidor confere cada ação; sem Remote o painel avisa que a função está
+desligada.
 
 INSTALAÇÃO
 ----------

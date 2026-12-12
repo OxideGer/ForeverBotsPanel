@@ -1,6 +1,6 @@
 ForeverBots Panel — Guide d’utilisation
 ========================================
-Version 2.9.0 · WoW Forever / PlayerbotV2
+Version 2.11.0 · WoW Forever / PlayerbotV2
 
 OUVRIR ET CONFIGURER
 --------------------
@@ -67,3 +67,38 @@ dans les options ou avec /fbp marks off|mini|always.
 Commandes utiles : /fbp, /fbp bots, /fbp settings, /fbp mini, /fbp full, /fbp lock, /fbp unlock, /fbp scale 0.6-1.5,
 /fbp miniscale 0.6-2.0, /fbp minimap, /fbp echo on|off, /fbp lang en|gb|de|es|mx|fr|it|br|ru|ko|cn|tw, /fbp reset,
 /fbp help. En cas d’échec, vérifiez le groupe, la cible et la compatibilité PlayerbotV2 du serveur.
+
+FOREVERBOTS REMOTE : INVENTAIRE, ÉQUIPEMENT, MÉTIERS, CAMP
+----------------------------------------------------------
+Ces parties demandent un serveur avec ForeverBots Remote. Elles concernent les bots de votre compte connectés en tant
+que bot ; les bots sauvegardés non connectés sont en lecture seule. Le serveur vérifie chaque action et donne une courte
+raison s’il refuse (hors ligne, occupé, trop loin, pas de banquier, etc.).
+
+INVENTAIRE (onglet de la Fenêtre bots) — Sacs, Porté, Banque et Clés, avec recherche, filtre, or et places libres.
+Cliquez sur un objet pour le choisir, puis sur une autre place pour le déplacer ou l’échanger ; clic droit ou Lâcher
+annule. Diviser demande la quantité, puis cliquez sur une place vide. Équiper met ou retire une pièce. Donner la remet
+par une fenêtre d’échange : à vous (tenez-vous près du bot) ou à un bot de votre groupe. Enchanter ouvre un échange avec
+vous et place la pièce dans la case « ne sera pas échangé » ; elle ne quitte jamais le bot. Une pièce d’équipement
+choisie est comparée à ce que porte le bot. Pour la banque, un banquier doit se trouver près du bot.
+
+ÉQUIPEMENT (barre latérale) — tous vos bots connectés en tant que bot, rerolls compris : classe, niveau, niveau d’objet
+et durabilité la plus basse, triables par Nom, Niveau d’objet ou Durabilité. À droite, les sacs du bot choisi avec
+toutes les actions de l’Inventaire. Afficher dans Mes bots l’ouvre dans la liste des bots.
+
+MÉTIERS (barre latérale) — vos bots et leurs métiers. Choisissez un bot pour voir ses recettes : filtre par métier,
+Faisable maintenant et recherche ; la couleur montre la difficulté. Une recette choisie liste composants et outils ;
+cliquez sur un composant pour voir quel bot l’a. Réglez la quantité avec - et + (Maj : 5). Planifier montre ce qui
+manque et qui pourrait le donner ; Fabriquer demande une confirmation, puis le bot fabrique. Les remises restent à vous
+: choisissez l’objet dans l’Inventaire du bot qui donne et utilisez Donner.
+
+CAMP (barre latérale) — trois onglets. Gestion du camp montre votre feu de camp et chaque élément du camp avec les bots
+qui peuvent le poser (état, raison, composants manquants, distance). Poser ici envoie le bot choisi, ou le plus proche
+qui est prêt, là où vous êtes pour lancer le sort de camp du jeu ; Annuler l’arrête. Provisions : cochez des éléments,
+choisissez les lots, la réserve (1x-3x) et au besoin des limites d’or et de piles, puis Planifier liste chaque matériau
+avec sa source (porté, remise, achat, récolte, fabrication) et son prix. Acheter envoie les bots chez les marchands de
+cette carte ; Acheter + Récolter les fait aussi récolter près des gisements en chemin ; Stop termine les trajets.
+Aventure montre un tableau de vos bots avec 9 contrôles (réparation, nourriture, boisson, potions de soins et de mana,
+bandages, place dans les sacs, outils, camp) : vert va bien, jaune le bot va le chercher, rouge vous seul pouvez le
+régler. Préparer l’aventure envoie chaque bot marqué en jaune chez les marchands de réparation et de commerce de cette
+carte, puis le ramène ; Avec les achats du plan ajoute les achats de votre dernier plan de provisions. La dernière
+réponse et la progression s’affichent sous les onglets ; les étapes terminées apparaissent aussi dans la discussion.

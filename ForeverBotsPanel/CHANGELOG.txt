@@ -1,6 +1,155 @@
 ForeverBots Panel — Changelog
 =============================
 
+v2.11.0
+-------
+DEUTSCH
+
+  * Neu: ForeverBots Remote im Panel. Braucht einen Server mit ForeverBots Remote; ohne meldet das Panel, dass die
+    Funktion aus ist. Jede Aktion prüft der Server, das Panel ändert nichts selbst.
+  * Bot-Fenster, neuer Reiter „Inventar“: Taschen, Angelegt, Bank und Schlüssel mit Suche, Filter, Gold und freien
+    Plätzen. Items verschieben und tauschen per Klick, Teilen, Anlegen/Ablegen, Geben (an dich oder einen Bot der Gruppe,
+    per Handelsfenster) und Verzaubern (das Teil liegt im Feld „wird nicht gehandelt“ und verlässt den Bot nie). Ein
+    gewähltes Ausrüstungsteil wird mit dem angelegten verglichen. Gespeicherte Bots werden nur gelesen.
+  * ForeverBots Creator, neu „6. Berufe“: Hauptberuf 1 und 2 frei wählbar (oder „Auto (nach Klasse)“), die
+    Nebenberufe bekommt jeder Bot. Braucht den Server mit dieser Version.
+  * Seitenleiste „Ausrüstung“: alle deine als Bot eingeloggten Bots, auch Twinks, mit Klasse, Stufe, Itemlevel und
+    niedrigster Haltbarkeit, sortierbar. Rechts das Inventar des gewählten Bots mit allen Aktionen.
+  * Seitenleiste „Berufe“: deine Bots mit ihren Berufen, Rezepte mit Filter je Beruf, „Jetzt herstellbar“ und Suche,
+    Reagenzien und Werkzeuge. Klick auf ein Reagenz zeigt, wer es hat. „Planen“ zeigt, was fehlt und wer es abgeben
+    könnte; „Herstellen“ gibt dem Bot einen Herstellungsauftrag (mit Rückfrage).
+  * Seitenleiste „Camp“ mit drei Reitern:
+    – Camp-Verwaltung: Lagerfeuer und alle Camp-Features mit den Bots, die sie aufstellen können (Status, Grund,
+      fehlende Reagenzien, Entfernung). „Hier aufstellen“ schickt einen Bot zu dir, er wirkt den Camp-Zauber des Spiels.
+    – Vorräte: Features, Sätze, Reserve und Limits wählen, „Planen“ listet jedes Material mit Quelle und Preis.
+      „Kaufen“ und „Kaufen + Sammeln“ schicken Bots zu Händlern dieser Karte (Sammeln nur an nahen Vorkommen), „Stopp“
+      beendet die Läufe.
+    – Abenteuer: Tabelle aller Bots mit 9 Prüfungen (Reparatur, Essen, Trinken, Heil- und Manatränke, Verbände,
+      Taschenplatz, Werkzeuge, Camp). „Abenteuer vorbereiten“ schickt Bots mit gelber Markierung zum Reparieren und
+      Einkaufen und zurück, auf Wunsch mit den Einkäufen des letzten Vorratsplans.
+    Fortschritt erscheint unter den Reitern, fertige Schritte auch im Chat.
+  * Übergaben zwischen Bots löst du selbst aus (Inventar → Geben); Talente und Spezialisierung bleiben unberührt.
+  * Alle neuen Texte in allen Sprachen des Panels; README und Anleitung haben einen neuen Abschnitt.
+  * Texte überarbeitet: die gängigen Spielbegriffe in jeder Sprache (z. B. „Upgrade“, „Sidegrade“, „Questitems“,
+    „Itemlevel“), und jeder Text passt in seinen Button – zu lange Beschriftungen werden automatisch eine Stufe kleiner
+    gesetzt (10 → 9 → 8 Punkt) statt abgeschnitten.
+  * Mini-Leiste: die Raid-Marker-Leiste rastet an allen vier Kanten ein (oben, unten, links, rechts), waagerecht
+    wie senkrecht, und dreht sich dabei mit der Mini-Leiste. Das Flyout öffnet auf der freien Seite.
+  * Inventar: „Loslassen“ heißt jetzt „Abwählen“ (hebt nur die Auswahl auf, das Item bleibt, wo es ist; Rechtsklick
+    tut dasselbe). Suchfeld und Buttons haben mehr Platz.
+  * Ausrüstung: der Sortier-Button hat einen eigenen, kurzen Text (Deutsch „Itemlevel“, sonst meist „iLvl“). Camp: „Kaufen“, „Kaufen + Sammeln“ und „Stopp“
+    sind neu verteilt, damit jeder Text ganz zu lesen ist.
+
+ENGLISH
+
+  * New: ForeverBots Remote in the panel. Needs a server that runs ForeverBots Remote; without it the panel tells you the
+    feature is switched off. The server checks every action; the panel changes nothing by itself.
+  * Bot Window, new "Inventory" tab: Bags, Equipped, Bank and Keys with search, filter, gold and free slots. Move and swap
+    items by clicking, Split, Equip/take off, Give (to you or a bot of your group, in a trade window) and Enchant (the
+    piece sits in the "will not be traded" slot and never leaves the bot). A picked piece of gear is compared with what
+    the bot wears. Saved bots are read only.
+  * ForeverBots Creator, new "6. Professions": pick Primary 1 and 2 (or "Automatic (by class)"); every bot gets the
+    secondary professions. Needs a server of this version.
+  * Sidebar "Equipment": every bot of yours that is logged in as a bot, alts too, with class, level, item level and
+    lowest durability, sortable. On the right the picked bot's inventory with all actions.
+  * Sidebar "Professions": your bots with their professions, recipes with a filter per profession, "Craftable now" and
+    search, reagents and tools. Click a reagent to see who has it. "Plan" shows what is missing and who could hand it
+    over; "Craft" gives the bot a craft order (after a confirmation).
+  * Sidebar "Camp" with three tabs:
+    – Camp Manager: your campfire and every camp feature with the bots that can place it (status, reason, missing
+      reagents, distance). "Place It Here" sends a bot to you to cast the game's own camp spell.
+    – Supplies: pick features, sets, reserve and limits; "Plan" lists every material with its source and price. "Buy"
+      and "Buy + Gather" send bots to the vendors of this map (gathering only near nodes), "Stop" ends the runs.
+    – Adventure: a table of all bots with 9 checks (repair, food, drink, healing and mana potions, bandages, bag room,
+      tools, camp). "Prepare for Adventure" sends bots with a yellow mark to repair and shop and back, optionally with
+      the buys of your last supply plan.
+    Progress shows under the tabs; finished steps also appear in the chat.
+  * You start hand-overs between bots yourself (Inventory → Give); talents and specialization stay untouched.
+  * All new texts in every panel language; README and guide have a new section.
+  * Text review: the usual gaming terms in every language (e.g. "Upgrade", "Sidegrade", "Quest items", "iLvl"), and
+    every text fits its button - a label that is too long is set one size smaller (10 -> 9 -> 8 pt) instead of cut.
+  * Mini bar: the raid marker bar snaps to all four edges (top, bottom, left, right), flat or upright, and turns with
+    the mini bar. The flyout opens on the free side.
+  * Inventory: "Let Go" is now "Deselect" (it only drops the pick, the item stays where it is; right-click does the
+    same). "Worn" is now "Equipped". The search box and buttons got more room.
+  * Equipment: the sort button is the short "iLvl". Camp: "Buy", "Buy + Gather" and "Stop" are spread anew so every
+    text reads in full.
+
+v2.10.1
+-------
+DEUTSCH
+
+  * Neu im Bot-Fenster: Bots markieren und viele auf einmal löschen – gedacht für alle mit sehr vielen Bots.
+  * Jede Zeile der Liste hat ein Kästchen zum Markieren (Shift-Klick auf die Zeile geht auch). Unter der Liste:
+    „Alle markieren“ (alles, was Suche und Filter gerade zeigen), „Keine“ und die Anzahl der markierten Bots.
+  * „Markierte löschen (n)“ und „Alle löschen (n)“: Vorher kommt eine Abfrage, in die man die Anzahl der Bots eintippt –
+    ein Fehlklick kostet also keine 200 Charaktere.
+  * Der Server nimmt „.bot delete“ nur für einen Namen je Befehl und schaltet nach zu vielen Nachrichten ohne Pause stumm.
+    Das Panel schickt die Befehle deshalb dosiert: In einer Gruppe laufen sie automatisch in Paketen mit kurzen Pausen.
+    Ohne Gruppe erlaubt der Client die Befehle nur per Klick: Dann gehen je 8 pro Klick auf „Weiter (n übrig)“ raus.
+    Tipp: Mit einem Bot in der Gruppe läuft alles von allein.
+  * Bots in deiner Gruppe werden zuletzt gelöscht. „Stopp“ bricht eine laufende Massenlöschung ab.
+  * Alle neuen Texte in allen Sprachen des Panels.
+
+ENGLISH
+
+  * New in the Bot Window: mark bots and delete many at once – for everyone with a lot of bots.
+  * Every row of the list has a box to mark it (Shift-click on the row works too). Under the list: "Mark All" (everything
+    the search and filter show right now), "None" and the number of marked bots.
+  * "Delete Marked (n)" and "Delete All (n)": a confirmation first, where you type the number of bots – so a misclick
+    never costs 200 characters.
+  * The server takes ".bot delete" for one name per command and mutes after too many messages without a pause. So the
+    panel paces the commands: in a group they run by themselves in batches with short pauses. Alone, the client only lets
+    them go from a click: 8 per click of "Continue (n left)". Tip: with a bot in your group it all runs by itself.
+  * Bots in your group are deleted last. "Stop" ends a running bulk delete.
+  * All new texts in every panel language.
+
+v2.10.0
+-------
+DEUTSCH
+
+  * Neu: ForeverBots Creator – ein eigenes Fenster im Panel, um einen eigenen Bot zu erstellen. Öffnet sich über den neuen
+    Knopf „New Bot“ im Bot-Fenster oder mit /fbp create, /fbc und /botcreator.
+  * Fünf Schritte: Name (wird beim Tippen am Server geprüft) und optionaler Nachname bis 48 Zeichen, Rasse und Geschlecht,
+    Klasse, Rolle (nur was die Klasse kann) und Aussehen (Haut, Gesicht, Frisur, Haarfarbe usw. mit ◀ ▶ oder zufällig,
+    dazu „All random“).
+  * Rasse und Klasse in beliebiger Reihenfolge: Alle Rassen und Klassen sind sichtbar, was nicht zur anderen Wahl passt,
+    ist ausgegraut (mit Grund im Tooltip). Ein zweiter Klick hebt die Wahl auf.
+  * Die Rassen der anderen Fraktion stehen in der rechten Spalte, immer ausgegraut.
+  * Aussehen-Optionen, die bei einer Rasse nichts ändern (z. B. Ohren beim Menschen), werden ausgeblendet.
+  * Die Namen der Aussehen-Optionen erscheinen in der Sprache des Panels.
+  * „Create bot“ bleibt gesperrt, bis alles gewählt ist; ein Hinweis zeigt, was noch fehlt. Fehler des Servers werden in
+    der eigenen Sprache erklärt. Die Fußzeile zeigt Anzahl, Limit und Kosten.
+  * 3D-Vorschau mit dem genauen Aussehen (Frisur, Haarfarbe, Gesicht usw., in Unterwäsche); ziehen: drehen, Mausrad:
+    zoomen. Der Knopf „Face“ zoomt auf das Gesicht, „Whole body“ zeigt wieder alles. Nach dem Erstellen zeigt sie den
+    echten Bot, sobald er in der Gruppe ist.
+  * Ist der Creator auf dem Realm aus, ist „New Bot“ ausgegraut und /fbp create, /fbc und /botcreator öffnen das
+    Fenster nicht. Alle Regeln prüft der Server.
+  * Alle neuen Texte in allen 12 Client-Sprachen.
+  * Die Kopfzeile des Bot-Fensters zeigt jetzt die richtige Panel-Version.
+
+ENGLISH
+
+  * New: ForeverBots Creator – a window inside the panel to create a bot of your own. Opens from the new “New Bot” button
+    in the Bot Window or with /fbp create, /fbc and /botcreator.
+  * Five steps: Name (checked live with the server while you type) and an optional surname of up to 48 characters, Race
+    and Gender, Class, Role (only what the class can fill) and Look (skin, face, hair style, hair colour and more with
+    ◀ ▶ or random, plus “All random”).
+  * Race and class in any order: every race and class is shown, and what doesn't fit the other pick is greyed out (the
+    tooltip says why). Click a choice again to clear it.
+  * The other faction's races are listed in the right column, always greyed out.
+  * Look options that change nothing for a race (such as ears on a Human) are hidden.
+  * The look option names show in the panel's language.
+  * “Create bot” stays locked until everything is set; a hint shows what is missing. Server errors are explained in your
+    language. The footer shows your bot count, limit and cost.
+  * 3D preview of the exact look (hair style, hair colour, face and more, in underwear); drag: turn, wheel: zoom. The
+    “Face” button zooms in on the face, “Whole body” shows it all again. After creation it shows the real bot once it is
+    in the group.
+  * When the realm has the creator turned off, “New Bot” is greyed out and /fbp create, /fbc and /botcreator don't open the
+    window. Every rule is checked by the server.
+  * All new texts in all 12 client languages.
+  * The Bot Window header now shows the correct panel version.
+
 v2.9.0
 ------
 DEUTSCH

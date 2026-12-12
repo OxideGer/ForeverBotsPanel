@@ -1,4 +1,4 @@
--- ForeverBots Panel — movable bot orders panel, v2.8.0 (formerly FBPanelEN).
+-- ForeverBots Panel — movable bot orders panel, v2.11.0 (formerly FBPanelEN).
 -- Companion addon for ForeverBots on WoW Forever servers (PlayerbotV2).
 -- Credits: Tempritscher
 --
@@ -35,7 +35,7 @@ local ADDON_NAME, ns = ...
 ns = ns or {}
 
 local PREFIX  = "FBOTS"          -- same prefix as ForeverBots (ForeverBots.lua:300)
-local VERSION = "2.8.0"
+local VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(ADDON_NAME, "Version") or "2.11.0"   -- from the .toc, so every window shows the same
 ns.VERSION = VERSION
 local CREDITS = "Tempritscher"
 
@@ -47,7 +47,7 @@ local DEFAULTS = {
     mode = "full", miniPos = nil, minimapHide = false, minimapAngle = 215, miniScale = 1.0, onTop = false,
     markBar = 2, markPos = nil,     -- raid marker bar: 1 off, 2 with the mini bar, 3 always
     miniFav = nil,              -- the mini bar's buttons (ids, see Pin); nil = the default set
-    miniVertical = false, markDock = true, miniKeys = true,   -- mini bar: upright, marker bar docked, key names on icons
+    miniVertical = false, markDock = true, miniKeys = true,   -- mini bar: upright, marker bar docked (markSide: its edge), key names on icons
     -- formation / spacing start empty: the panel can't know the server-side state
 }
 
@@ -73,7 +73,7 @@ local VIOLET = { 0.690, 0.560, 0.920 }
 local TEAL   = { 0.330, 0.750, 0.800 }
 local GREY   = { 0.620, 0.650, 0.720 }
 local DISCORD = { 0.345, 0.396, 0.949 }
-local DISCORD_URL = "https://discord.gg/XQQFeCHJJR"
+local DISCORD_URL = "https://discord.gg/QJBM6tR3E4"
 local DISCORD_TIP = "Join the project Discord. A window opens with the invite link: press Ctrl+C to copy it, then paste it into your browser."
 local LANG_TIP = "Choose the language of the panel. Only the panel's text changes: the orders sent to the server stay in English."
 
@@ -140,16 +140,6 @@ end
 --   wordFn  returns what is sent, for the tooltip; needsGroup = the button is dimmed without a group
 local function F(label, tip, fn, span, wordFn, needsGroup)
     return { label = label, tip = tip, fn = fn, span = span, wordFn = wordFn, needsGroup = needsGroup }
-end
-
--- the nine class buttons of the TEAM tab: ".bot add <class> [role]" with the role picked above
-local function TeamClassItems()
-    local items = {}
-    for _, c in ipairs(ns.Team and ns.Team.CLASSES or {}) do
-        items[#items + 1] = F(c.label, "A new bot of this class joins you at your level, with the role and gear picked above. A role the class can't play: its own default.",
-            function() ns.Team.AddBot(c.key) end, 1, function() return ns.Team.AddLineText(c.key) end)
-    end
-    return items
 end
 
 -- crowd control kinds (the server's CcDeny words), in the order of the TANKS tab; Fear starts forbidden as on the server
@@ -389,22 +379,10 @@ local PAGES = {
 
     -- your bots as a team: add, call, save, the bot window (ForeverBotsPanel_Team.lua / _Manager.lua)
     { label = "TEAM", sections = {
-        { name = "NEW BOT: ROLE", color = BLUE, kind = "segments", key = "addRole", localOnly = true, tipPrefix = "Role: ", options = {
-            { label = "Tank",   tip = "The next bot you add tanks (when its class can)." },
-            { label = "Healer", tip = "The next bot you add heals (when its class can)." },
-            { label = "DPS",    tip = "The next bot you add deals damage." },
-        } },
-        { name = "NEW BOT: GEAR", color = BLUE, kind = "segments", key = "addGear", localOnly = true, tipPrefix = "Gear: ", options = {
-            { label = "Match", tip = "Match my gear: the new bots wear about what you wear." },
-            { label = "Best",  tip = "The best gear for their level." },
-            { label = "BiS",   tip = "Best in slot, from level 60. Below that they wear gear for their level." },
-            { label = "T1",    tip = "Tier 1 raid gear, from level 60. Below that they wear gear for their level." },
-            { label = "T2",    tip = "Tier 2 raid gear, from level 60. Below that they wear gear for their level." },
-            { label = "T3",    tip = "Tier 3 raid gear, from level 60. Below that they wear gear for their level." },
-        } },
-        { name = "NEW BOT: CLASS", color = BLUE, items = TeamClassItems() },
         { name = "PARTY", color = GREEN, items = {
-            F("Quick Party", "Fills your group with bots at your level: to five in the open world and 5-player dungeons, to the size of a bigger instance or raid. Uses the gear picked above.",
+            { label = "Bot Recruitment", tip = "Add bots and check hire status.", span = 4,
+              pinId = "f:Recruitment", fn = function() ns.Manager.OpenSection("recruit") end },
+            F("Quick Party", "Fills your group with bots at your level. Uses the gear selected in Recruitment.",
               function() ns.Team.QuickParty() end, 2),
             F("Raid Ready", "Alone: calls your saved bots. Already in a group: uses that group and never changes it. Makes the group a raid if it needs one, sets the formation and spacing, and starts a ready check once the bots have buffed. Target your main tank first to set the Main Tank flag too. Not in combat.",
               function() ns.Team.RaidReady() end, 2),
@@ -428,6 +406,23 @@ local PAGES = {
     } },
 
 }
+
+-- Keep saved class macros and favourites usable now that their buttons live in Recruitment.
+for _, class in ipairs(ns.Team.CLASSES) do
+    PIN_REGISTRY["f:" .. class.label] = {
+        label = class.label, tip = "A new bot of this class joins you at your level, with the role and gear picked above. A role the class can't play: its own default.",
+        word = function() return ns.Team.AddLineText(class.key) end,
+        run = function() ns.Team.AddBot(class.key) end, color = BLUE, category = "team",
+    }
+end
+
+for _, page in ipairs(PAGES) do
+    for _, section in ipairs(page.sections) do
+        if page.label == "TEAM" then section.category = "team"
+        elseif page.label == "TANKS" or section.name == "COMBAT" then section.category = "combat"
+        elseif page.label == "GROUP" or section.name == "POSITION" or section.name == "REGROUP" then section.category = "move" end
+    end
+end
 
 -- The settings window (gear icon in the header, right-click on the minimap button, /fbp settings): what has no room on the panel.
 -- Built from the same sections as a tab. The switches only change a setting (localOnly); onChange applies it (ns.* are set further down).
@@ -740,7 +735,16 @@ local function Paint(b)
         b.strip:SetAlpha(0.9)
     end
     b.label:ClearAllPoints()
-    if b.leftLabel then
+    if b.centerIconLabel then
+        local gap = 6
+        local textWidth = math.min(b.label:GetWidth(), b.label:GetStringWidth())
+        local groupWidth = b.icon:GetWidth() + gap + textWidth
+        b.icon:ClearAllPoints()
+        b.icon:SetPoint("LEFT", b, "CENTER", -groupWidth / 2, b.down and -1 or 0)
+        b.label:SetPoint("LEFT", b.icon, "RIGHT", gap, 0)
+    elseif b.orderIcon then
+        b.label:SetPoint("LEFT", b, "LEFT", 23, b.down and -1 or 0)
+    elseif b.leftLabel then
         b.label:SetPoint("LEFT", b, "LEFT", 32, b.down and -1 or 0)
     else
         b.label:SetPoint("CENTER", (b.isSegment or b.noStrip) and 0 or 1, b.down and -1 or 0)
@@ -1079,6 +1083,11 @@ local function ApplySegments(key)
     end
 end
 
+function ns.SetRecruitOption(key, index)
+    DB[key] = index
+    ApplySegments(key)
+end
+
 local function ApplyAllSegments()
     for key in pairs(segs) do ApplySegments(key) end
 end
@@ -1173,7 +1182,10 @@ end
 -- a button label that is wider than its button gets a smaller font (10 -> 9 -> 8)
 local function FitButton(b)
     if b.leftLabel or not b.labelKey or b.labelKey == "" then return end
-    FitLabel(b.label, b:GetWidth() - (b.isSegment and 8 or 12), { 10, 9, 8 })
+    local inset = b.orderIcon and 27 or (b.isSegment and 8 or 12)
+    if b.orderIcon then b.label:SetWidth(b:GetWidth() - inset) end
+    FitLabel(b.label, b:GetWidth() - inset, b.orderIcon and { 10, 9, 8, 7 } or { 10, 9, 8 })
+    if b.centerIconLabel then Paint(b) end
 end
 
 -- after the world is loaded the client measures real text: every label is fitted again
@@ -1216,6 +1228,31 @@ local function SetLang(code, quiet)
 end
 
 ---------------------------------------------------------------------------------------------------- build the panel
+local CENTERED_ORDERS = {
+    ["g:share"] = true,
+    ["g:release"] = true,
+    ["w:focus heal me"] = true,
+    ["w:focus heal off"] = true,
+    ["f:Abandon All"] = true,
+    ["f:Group Quests"] = true,
+    ["f:Recruitment"] = true,
+}
+local function AddOrderIcon(button, id, fallback)
+    local texture = ns.Mini.OrderIcon(id) or (fallback and ("Interface\\Icons\\" .. fallback))
+    if not texture then return end
+    button.orderIcon = true
+    button.centerIconLabel = CENTERED_ORDERS[id]
+    button.icon = button:CreateTexture(nil, "OVERLAY")
+    button.icon:SetSize(13, 13)
+    button.icon:SetPoint("LEFT", 6, 0)
+    button.icon:SetTexture(texture)
+    button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    button.label:SetJustifyH("LEFT")
+    button.label:SetWordWrap(false)
+    if not button.centerIconLabel then Paint(button) end
+    FitButton(button)
+end
+
 -- builds one section's content at offset y inside page frame f; returns the height it used
 local function BuildContent(f, y, sec)
     local kind = sec.kind or "buttons"
@@ -1246,9 +1283,10 @@ local function BuildContent(f, y, sec)
                 end
             end
             -- mini bar: every order button can be pinned (right-click); its id survives a reload
-            b.pinId = d.fn and ("f:" .. d.label) or ((d.whisper and "w:" or "g:") .. d.word)
+            b.pinId = d.pinId or (d.fn and ("f:" .. d.label) or ((d.whisper and "w:" or "g:") .. d.word))
+            AddOrderIcon(b, b.pinId, "INV_Misc_Note_02")
             PIN_REGISTRY[b.pinId] = { label = d.label, tip = d.tip, run = b.action, needsGroup = b.needsGroup, needsBot = b.needsBot,
-                                      word = d.wordFn or d.word, whisper = d.whisper, color = sec.color }
+                                      word = d.wordFn or d.word, whisper = d.whisper, color = sec.color, category = sec.category }
             b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
             allButtons[#allButtons + 1] = b
             col = col + span
@@ -1284,6 +1322,13 @@ local function BuildContent(f, y, sec)
                 end
             end
             allButtons[#allButtons + 1] = b
+            if not sec.localOnly and sec.key ~= "stance" then
+                PIN_REGISTRY["g:" .. o.word] = { label = o.label, word = o.word, tip = o.tip, run = b.action, needsGroup = true, color = sec.color, category = sec.category }
+            end
+            if o.word then
+                local prefix = sec.key == "stance" and "s:" or "g:"
+                AddOrderIcon(b, prefix .. o.word, "INV_Misc_Map_01")
+            end
             segs[sec.key][#segs[sec.key] + 1] = b
             Paint(b)
         end
@@ -1322,10 +1367,16 @@ local function BuildContent(f, y, sec)
         end
         langHooks[#langHooks + 1] = function() ShowVal(shown) end
         s:SetScript("OnValueChanged", function(_, v) ShowVal(v) end)
-        s:SetScript("OnMouseUp", function(self)
-            local v = math.floor(self:GetValue() + 0.5)
-            if Say("distance " .. v) then DB.distance = v else self:SetValue(DB.distance) end
-        end)
+        local function SetDistance(v)
+            if Say("distance " .. v) then DB.distance = v end
+            s:SetValue(DB.distance)
+        end
+        for distance = 1, 20 do
+            local word = "distance " .. distance
+            PIN_REGISTRY["g:" .. word] = { label = "Follow distance", word = word, tip = "Follow distance", needsGroup = true,
+                run = function() SetDistance(distance) end, color = sec.color }
+        end
+        s:SetScript("OnMouseUp", function(self) SetDistance(math.floor(self:GetValue() + 0.5)) end)
         s:SetScript("OnEnter", function(self)
             ShowTip(self, T("Follow distance"),
                 T("How many yards the bots follow you (1-20). Drag, the order is sent when you let go.")
@@ -1363,6 +1414,7 @@ local function BuildContent(f, y, sec)
                 local name = TargetBot()
                 if name then Say("assign " .. name .. " " .. ICONS[i] .. " " .. MARK_ROLES[DB.markRole].word) end
             end
+            PIN_REGISTRY["mark:" .. ICONS[i]] = { label = ICON_LABELS[i], tip = sec.name, run = b.action, needsBot = true, color = sec.color, category = sec.category }
             allButtons[#allButtons + 1] = b
             Paint(b)
         end
@@ -1471,6 +1523,7 @@ local function BuildContent(f, y, sec)
                     ns.PaintCc()
                 end
             end
+            AddOrderIcon(b, "cc:" .. k.word, "Spell_Nature_Polymorph")
             b.ccWord = k.word
             ccButtons[#ccButtons + 1] = b
             allButtons[#allButtons + 1] = b
@@ -1501,6 +1554,8 @@ local function BuildContent(f, y, sec)
             b:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + (i - 1) * (BTN_W + GAP), y - BTN_H - GAP)
             b.tipFn = function(self) ShowTip(self, T(a[2]), T(FINDER_TIPS[a[1]]), self.color) end
             b.action = function() ns.Team.FinderActions[a[1]]() end
+            AddOrderIcon(b, "finder:" .. a[1])
+            PIN_REGISTRY["finder:" .. a[1]] = { label = a[2], tip = FINDER_TIPS[a[1]], run = b.action, color = sec.color }
             allButtons[#allButtons + 1] = b
         end
         ui.status = NewText(f, 9, THEME.muted)
@@ -1544,16 +1599,16 @@ local function SizeLayout()
                 if kind == "buttons" then
                     for _, d in ipairs(sec.items) do
                         local span = d.span or 1
-                        need = math.max(need, (W(d.label) + 14 - (span - 1) * GAP) / span)
+                        need = math.max(need, (W(d.label) + 29 - (span - 1) * GAP) / span)
                     end
                 elseif kind == "segments" then
                     local n = sec.perRow or #sec.options
                     for _, o in ipairs(sec.options) do
-                        local inner = n * (W(o.label) + 10) + (n - 1) * GAP
+                        local inner = n * (W(o.label) + (o.word and 27 or 10)) + (n - 1) * GAP
                         need = math.max(need, (inner - (COLS - 1) * GAP) / COLS)
                     end
                 elseif kind == "finder" then
-                    for _, k in ipairs({ "Queue", "Cancel", "Leave", "Fill Group" }) do need = math.max(need, W(k) + 14) end
+                    for _, k in ipairs({ "Queue", "Cancel", "Leave", "Fill Group" }) do need = math.max(need, W(k) + 29) end
                 end
             end
         end
@@ -1949,12 +2004,11 @@ end
 -- "Always on top": the HIGH layer, over the game's windows too.
 local function ApplyStrata()
     local strata = DB.onTop and "HIGH" or "MEDIUM"
-    for _, f in ipairs({ panel, miniFrame }) do
-        if f then
-            f:SetFrameStrata(strata)
-            f:SetFrameLevel(60)
-        end
+    if panel then
+        panel:SetFrameStrata(strata)
+        panel:SetFrameLevel(60)
     end
+    if miniFrame then ns.Mini.SetAppearance(strata, DB.miniScale) end
     -- the marker bar holds secure buttons: its layer changes out of combat only
     if markFrame and ns.MarkSafe then
         ns.MarkSafe(function() markFrame:SetFrameStrata(strata); markFrame:SetFrameLevel(60) end)
@@ -1969,7 +2023,7 @@ end
 -- the mini bar has a size of its own (it is small by nature)
 function ns.SetMiniScale(v)
     DB.miniScale = math.max(0.6, math.min(2.0, v))
-    if miniFrame then miniFrame:SetScale(DB.miniScale) end
+    if miniFrame then ns.Mini.SetAppearance(DB.onTop and "HIGH" or "MEDIUM", DB.miniScale) end
     if not DB.markScale and markFrame and ns.MarkSafe then ns.MarkSafe(function() markFrame:SetScale(DB.miniScale) end) end
 end
 
@@ -2082,7 +2136,7 @@ local function BuildMarkBar()
     end)
     grip:SetScript("OnEnter", function(self)
         ShowTip(self, T("Raid Markers"), T("Raid marker bar. Drag it by this end. Click an icon: it goes on your target; click it again or right-click: it comes off.")
-            .. "\n|cffd4a34c" .. T("Drop it at the mini bar's edge: it snaps on and moves with it. Drag it away: it stands on its own.") .. "|r")
+            .. "\n|cffd4a34c" .. T("Drop it at any edge of the mini bar: it snaps on, turns with the bar and moves with it. Drag it away: it stands on its own.") .. "|r")
     end)
     grip:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 
@@ -2475,7 +2529,8 @@ function ns.ResetPos()
         miniFrame:ClearAllPoints()
         miniFrame:SetPoint("CENTER", UIParent, "CENTER", 0, -180)
         DB.miniPos = nil
-        if ns.Mini and ns.Mini.SavePos then ns.Mini.SavePos() end
+        ns.Mini.SavePos()
+        ns.Mini.ResetFavourites()
     end
     PrintT("position reset to the center.")
 end
@@ -2605,6 +2660,15 @@ SlashCmdList.FBP = function(msg)
         end
     elseif verb == "settings" or verb == "options" or verb == "config" then
         ns.ToggleSettings()
+    elseif verb == "keys" or verb == "macros" then
+        ns.Shortcuts.Open()
+    elseif verb == "run" then
+        local id = msg:match("^%S+%s+(.+)$")
+        if id and PIN_REGISTRY[id] then ns.Mini.Run(id) end
+    elseif verb == "order" then
+        ns.Shortcuts.Run(arg)
+    elseif verb == "hire" then
+        ns.Manager.OpenSection("recruit")
     elseif verb == "mini" then
         ns.SetMode("mini")
     elseif verb == "full" then
@@ -2613,6 +2677,8 @@ SlashCmdList.FBP = function(msg)
         ns.SetMinimapShown(DB.minimapHide)
     elseif verb == "bots" or verb == "window" then
         ns.Manager.Toggle()
+    elseif verb == "create" or verb == "new" or verb == "creator" then
+        if ns.Creator then ns.Creator.Toggle() end
     elseif verb == "help" then
         PrintT("ForeverBots Panel %s — six tabs: ORDERS (combat, position, regroup, stance), UTILITY (loot, vendor, quests, info, dungeon finder), GROUP (formation, spacing, distance, positions), TANKS (tank / raid icons, crowd control), BOT (whisper orders to your targeted bot) and TEAM (add, call and save bots, the bot window). Language, size, mini bar and Discord: the gear icon or the minimap button.", VERSION)
         PrintT("/fbp — show/hide;  /fbp settings;  /fbp mini | full;  /fbp minimap;  /fbp lock | unlock;  /fbp collapse;  /fbp bots — bot window;  /fbp reset;  /fbp scale 0.6-1.5;  /fbp echo on|off;  /fbp lang <code>.")

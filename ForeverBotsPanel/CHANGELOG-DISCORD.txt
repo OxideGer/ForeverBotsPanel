@@ -1,20 +1,35 @@
-🎛️ **ForeverBots Panel v2.9.0 – Clearer Commands, Complete Guides**
+🏕️ **ForeverBots Panel v2.11.0 – ForeverBots Remote**
 
-Getting started and commanding your bot squad just got easier. This update brings the panel's documentation up to speed and polishes two everyday commands. ⚔️
+Manage your bots' bags, gear, crafts and camp right from the panel. ⚔️
+Needs a server that runs **ForeverBots Remote**. The server checks every action.
 
-**🛒 Sell Junk, Now Consistent**
-• The vendor command is now labelled **Sell Junk** across the main panel, mini bar and Bot Window.
-• Updated translations and tooltips make it clearer what the command does.
-• Existing mini-bar favourites using the old label migrate automatically.
+**🎒 Inventory** (new tab in the Bot Window)
+• Bags, worn gear, bank and keys, with search and filter.
+• Move, split, equip, **Give** (to you or a group bot) and **Enchant**. The piece never leaves the bot.
 
-**🏃 Flee Gets Its Icon Back**
-• Updated the mini-bar Flee icon asset to fix its flat-colour appearance.
+**🛡️ Equipment** (sidebar)
+• Every bot of yours, alts too, with item level and durability. Their bags are one click away.
 
-**🌍 Guides for Everyone**
-• Added translated READMEs and full user guides for all supported client languages.
-• Separate editions cover English (US/UK) and Spanish (Spain/Mexico).
-• Guides explain installation, every panel tab, bot and group quests, the mini bar, raid markers, settings and slash commands.
-• In-game server commands remain in the format PlayerbotV2 expects.
+**⚒️ Professions** (sidebar)
+• Recipes and what each bot can craft now. See who has the reagents.
+• **Plan** shows what's missing; **Craft** places the order.
 
-📦 Replace the `ForeverBotsPanel` folder in `Interface\AddOns` and restart the game or run `/reload`.
-Feedback and screenshots are welcome! 💬
+**🔥 Camp** (sidebar)
+• **Camp Manager**: which bot can place what. **Place It Here** sends one to you.
+• **Supplies**: plan the materials, then **Buy** or **Buy + Gather**.
+• **Adventure**: 9 checks per bot. **Prepare for Adventure** sends them to repair and shop.
+
+**🧬 ForeverBots Creator**
+• New **6. Professions**: pick **Primary 1** and **Primary 2** yourself, or leave them on **Automatic (by class)**.
+• Every bot still gets the secondary professions (Cooking, Fishing, First Aid on Classic).
+
+**✨ Polish**
+• Real gaming terms in every language (Upgrade, Sidegrade, iLvl ...).
+• Every label fits its button: long ones shrink a size instead of being cut.
+• Mini bar: the raid marker bar snaps to **all four edges**, flat or upright, and turns with the bar.
+• Inventory: **Let Go** is now **Deselect**, **Worn** is now **Equipped**.
+
+**🌍 All languages**: every new text is translated.
+
+📦 Replace the `ForeverBotsPanel` folder in `Interface\AddOns`, then `/reload`.
+Feedback is welcome! 💬
