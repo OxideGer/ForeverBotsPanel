@@ -1,7 +1,7 @@
 ForeverBots Panel — Changelog
 =============================
 
-v2.11.0
+v2.12.0-beta
 -------
 DEUTSCH
 
@@ -74,6 +74,14 @@ ENGLISH
     same). "Worn" is now "Equipped". The search box and buttons got more room.
   * Equipment: the sort button is the short "iLvl". Camp: "Buy", "Buy + Gather" and "Stop" are spread anew so every
     text reads in full.
+  * New sidebar "All Bots" (under My Bots): your bots logged in as bots in your party or raid. Left, what they carry,
+    one line per item, with the copies the server keeps back and why. Right, the orders your server offers: "Sell All"
+    (pick up to 32 items with "Select Items"), "Distribute Gear" and "Share Quest Items". Each one shows a preview
+    first (who, what, how many, gold, warnings for better-than-grey, soulbound and bind-on-equip items); "Confirm" runs
+    exactly that preview, "Stop" ends a running order, progress updates live. Needs a server with the matching
+    ForeverBots modules switched on; without them the buttons stay hidden.
+  * Inventory: "Sell" for the picked stack (amount 1 to the stack, or "Full Stack"), with a preview and a confirmation.
+    The bot walks to a vendor and sells exactly that. Shown only when the server offers it.
 
 v2.10.1
 -------

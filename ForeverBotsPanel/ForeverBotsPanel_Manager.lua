@@ -2836,6 +2836,20 @@ end
 -- the window is open (the creator asks for the roster again after a new bot)
 function M.IsShown() return win ~= nil and win:IsShown() end
 
+function M.OpenInventory(checkOnly)
+    if not (pages.inventory and ns.InventoryPage and ns.Remote and ns.Remote.Inventory
+        and ns.Net and ns.Net.Ready()) then
+        return false
+    end
+    if checkOnly then return true end
+    if not win then Build() end
+    ShowSection("bots")
+    if not win:IsShown() then win:Show() end
+    ShowTab("inventory")
+    if win.Raise then win:Raise() end
+    return true
+end
+
 -- opens the window on one section (the panel's Group Quests button)
 function M.OpenSection(key)
     if not (ns.Net and ns.Net.Ready()) then return M.Toggle() end

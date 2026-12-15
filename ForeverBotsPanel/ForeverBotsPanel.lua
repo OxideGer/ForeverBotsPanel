@@ -1,4 +1,4 @@
--- ForeverBots Panel — movable bot orders panel, v2.11.0 (formerly FBPanelEN).
+-- ForeverBots Panel — movable bot orders panel, v2.12.0-beta (formerly FBPanelEN).
 -- Companion addon for ForeverBots on WoW Forever servers (PlayerbotV2).
 -- Credits: Tempritscher
 --
@@ -35,7 +35,7 @@ local ADDON_NAME, ns = ...
 ns = ns or {}
 
 local PREFIX  = "FBOTS"          -- same prefix as ForeverBots (ForeverBots.lua:300)
-local VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(ADDON_NAME, "Version") or "2.11.0"   -- from the .toc, so every window shows the same
+local VERSION = (C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata)(ADDON_NAME, "Version") or "2.12.0-beta"   -- from the .toc, so every window shows the same
 ns.VERSION = VERSION
 local CREDITS = "Tempritscher"
 
@@ -73,7 +73,7 @@ local VIOLET = { 0.690, 0.560, 0.920 }
 local TEAL   = { 0.330, 0.750, 0.800 }
 local GREY   = { 0.620, 0.650, 0.720 }
 local DISCORD = { 0.345, 0.396, 0.949 }
-local DISCORD_URL = "https://discord.gg/QJBM6tR3E4"
+local DISCORD_URL = "https://discord.gg/XQQFeCHJJR"
 local DISCORD_TIP = "Join the project Discord. A window opens with the invite link: press Ctrl+C to copy it, then paste it into your browser."
 local LANG_TIP = "Choose the language of the panel. Only the panel's text changes: the orders sent to the server stay in English."
 
@@ -2686,4 +2686,10 @@ SlashCmdList.FBP = function(msg)
     else
         Toggle()
     end
+end
+
+-- Optional entry point for ForeverCore Inventory. The readiness check leaves the UI alone.
+function ForeverBotsPanel_OpenInventory(checkOnly)
+    if not (DB and ns.Manager and ns.Manager.OpenInventory) then return false end
+    return ns.Manager.OpenInventory(checkOnly)
 end

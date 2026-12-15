@@ -1,4 +1,4 @@
-🏕️ **ForeverBots Panel v2.11.0 – ForeverBots Remote**
+🏕️ **ForeverBots Panel v2.12.0-beta – ForeverBots Remote**
 
 Manage your bots' bags, gear, crafts and camp right from the panel. ⚔️
 Needs a server that runs **ForeverBots Remote**. The server checks every action.
@@ -29,7 +29,13 @@ Needs a server that runs **ForeverBots Remote**. The server checks every action.
 • Mini bar: the raid marker bar snaps to **all four edges**, flat or upright, and turns with the bar.
 • Inventory: **Let Go** is now **Deselect**, **Worn** is now **Equipped**.
 
+**👥 All Bots** (sidebar)
+• Everything your group bots carry, in one list.
+• **Sell All**, **Distribute Gear** and **Share Quest Items**: always a preview first, then **Confirm**.
+• **Sell** a single stack (or part of it) from the Inventory tab.
+• Needs the matching modules on the server.
+
 **🌍 All languages**: every new text is translated.
 
 📦 Replace the `ForeverBotsPanel` folder in `Interface\AddOns`, then `/reload`.
-Feedback is welcome! 💬
+Beta: report issues in 🐛・beta-bug-reports.
