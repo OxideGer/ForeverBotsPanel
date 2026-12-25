@@ -1,6 +1,6 @@
 ForeverBots Panel — User Guide
 ==============================
-Version 2.12.0-beta4 · WoW Forever / PlayerbotV2
+Version 2.12.0-beta5 · WoW Forever / PlayerbotV2
 
 1. OPENING AND MOVING THE PANEL
 ------------------------------
@@ -118,18 +118,20 @@ sends every bot with a yellow mark to the repair and trade vendors of this map a
 buys of your last supply plan. The last answer and progress lines show under the tabs; finished steps also appear in the
 chat.
 
-ALL BOTS (sidebar, under My Bots) — needs the ForeverBots modules on the server. "All Bots" are your bots logged in as
-bots in your party or raid; your own characters played as bots are in the list too (Distribute Gear
-and Share Quest Items leave them alone); never players or other players' bots. Left: what they carry, one line per item, with
-how many the server keeps back and why (quest need, upgrade, locked ...). Select Items, then click lines (up to 32) for
-Sell All, Give to Me (the bots come one after the other and trade) or Mail to Me (30 copper per stack, paid by the bot).
-Amount sets how many of each item you get, empty means all. Distribute Gear gives spare gear to the worst equipped bot that can really use it; Share Quest Items hands
-quest items a bot has beyond its own quests to bots that still need them. Every order shows a preview first (who, what,
-how many, gold, and a warning for better-than-grey, soulbound and bind-on-equip items); Confirm runs exactly that
-preview within 60 seconds, Discard drops it, Stop ends a running order. In the Inventory tab, Sell sells the picked
-stack or part of it (Full Stack, or type the amount) after a preview: the bot walks to a vendor.
+RAID INVENTORY (sidebar, under My Bots) — needs the ForeverBots modules on the server. It holds what your bots logged in as
+bots in your party or raid carry; your own characters played as bots are in it too (Distribute Gear and Share Quest Items
+leave them alone); never players or other players' bots. Left: all bots or a single one. Right: one square per item, like the
+Inventory page of My Bots; the tooltip shows who carries it and what the server keeps back and why. Click items to pick them
+(up to 32), right-click unpicks, shift-click links. Trade: the bots go to the receiver one after the other and open a trade.
+Mail: 30 copper per stack, paid by the bot. The receiver is you, or the name you type or pick with Choose: another player or one
+of your bots. For a trade a player must be in your group or near you; mail reaches any character of your faction. Amount sets
+how many of each item go, empty means all. Sell sends the bots to a vendor. Distribute Gear gives spare gear to the worst
+equipped bot that can really use it; Share Quest Items hands quest items a bot has beyond its own quests to bots that still
+need them. Every order shows a preview first (who, what, how many, gold, and a warning for better-than-grey, soulbound and
+bind-on-equip items); Confirm runs exactly that preview within 60 seconds, Discard drops it, Stop ends a running order, Back to
+Items shows the bags again. In the Inventory tab of My Bots, Sell sells the picked stack or part of it after a preview.
 
-GO LOOT (All Bots, UTILITY tab, mini bar) — Go Loot sends every bot to a corpse of its own around you, once. Go Loot on keeps
+GO LOOT (Raid Inventory, UTILITY tab, mini bar) — Go Loot sends every bot to a corpse of its own around you, once. Go Loot on keeps
 it going after each fight until you switch it off or log out. What a bot takes follows the group's loot rules. Also
 /fbp goloot, /fbp goloot on and /fbp goloot off. It waits until nobody in the group fights.
 
@@ -138,7 +140,7 @@ click a result; Ctrl-click tries it on yourself, right-click on the slot takes t
 bot's class can wear are offered, the level does not matter. Gear and stats stay, and the look stays when the bot gets new
 gear. Your own characters played as bots keep their own transmog.
 
-GUILD ORDERS (sidebar) — pick a bot of your guild or group, an item (shift-click a link into the field or type its number) and
+GUILD ORDERS (sidebar) — pick a bot of your guild or group, an item (shift-click it anywhere, drag it into the field or type its name) and
 the amount. The bot takes it from its bags, gathers, hunts or makes it and mails it to you, however long that takes. A bot of
 your group leaves the group for it; it comes back when it is done, when you cancel, or when it dies. Order Log shows what
 happened. Take In brings a bot of another guild into yours (so does /ginvite); a guild master refuses and whispers you why.

@@ -1,6 +1,22 @@
 ForeverBots Panel — Changelog
 =============================
 
+v2.12.0-beta5
+-------
+ENGLISH
+
+  * "All Bots" is now "Raid Inventory" and looks like the Inventory page of My Bots: one square per item, search, filter and
+    tooltips. On the left, show the bags of all bots or of a single one.
+  * Trade or mail the picked items to another player or one of your bots, not only to yourself: type a name or use "Choose".
+    Mail reaches any character of your faction; for a trade the player must be in your group or near you.
+  * A preview takes the place of the bags; "Back to Items" shows them again while the orders go on.
+  * Guild Orders: shift-click on an item works again, items can be dragged into the field, and a typed name is enough (the bot
+    looks it up). "Send Order" says what is still missing, and the log shows when and why a bot refuses.
+  * Shift-click links an item in chat again in My Bots, Professions and the Raid Inventory.
+  * Sending to others and picking a single bot need the matching server version; an older one keeps the old choices.
+  * Translations reviewed: one form of address in French and Russian, consistent terms in German, translated dungeon names
+    (those without a known official name stay English), and the new pages are now in the guides of all languages.
+
 v2.12.0-beta4
 -------
 ENGLISH

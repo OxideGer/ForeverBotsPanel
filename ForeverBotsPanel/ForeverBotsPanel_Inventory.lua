@@ -648,7 +648,7 @@ function Refresh(bot)
 end
 
 -- for the add-on's own checks (tools/check_remote.lua)
-ns.InventoryPage = { state = inv, Cells = Cells, FilterOf = FilterOf, RequiredSlots = REQUIRED_SLOTS }
+ns.InventoryPage = { state = inv, Cells = Cells, FilterOf = FilterOf, FILTERS = FILTERS, FILTER_LABEL = FILTER_LABEL, RequiredSlots = REQUIRED_SLOTS }
 
 -- The equipment overview temporarily hosts the roster's inventory controls.
 function ns.InventoryPage.Host(frame)

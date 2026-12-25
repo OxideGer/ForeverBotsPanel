@@ -1,3 +1,12 @@
+# 🎒 ForeverBots Panel 2.12.0-beta5
+
+🎒 **Raid Inventory**: "All Bots" has a new name and now looks like a real bag. Show all bots at once or just one.
+🤝 **Send it to anyone**: trade or mail picked items to another player or one of your bots, not only to yourself.
+📜 **Guild Orders**: shift-click works again. Drag an item in or just type its name, and the log tells you why a bot refuses.
+🌍 **Translations**: reviewed in all nine languages, now with dungeon names.
+
+Needs the matching server version for sending to others.
+
 # 🎒 ForeverBots Panel 2.12.0-beta4
 
 💀 **Go Loot**: every bot runs to its own corpse. Once, or after every fight until you log out.

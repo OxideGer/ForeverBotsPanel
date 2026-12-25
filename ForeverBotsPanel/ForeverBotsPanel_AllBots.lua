@@ -1,18 +1,22 @@
--- ForeverBots Panel: All Bots (ForeverBots Remote, group orders: GROUP_* in ForeverBotsPanel_Remote.lua).
+-- ForeverBots Panel: Raid Inventory (ForeverBots Remote, group orders: GROUP_* in ForeverBotsPanel_Remote.lua; section key "allbots").
 --
--- "All Bots" are your own bots logged in as bots in your current party or raid (all subgroups), your other characters played as
--- bots too (Distribute Gear and Share Quest Items leave those out); never players, your own character or other players' bots. Left: what they carry in their bags, one line per item (GROUP_INV_REQ). "Select Items"
--- picks lines for "Sell All", "Give to Me" (trade) and "Mail to Me". Right: the orders the server offers (GROUP_CAPS: Sell All, Distribute Gear, Share Quest Items),
--- first as a preview of exactly what would happen (GROUP_PLAN), then, after "Confirm", the run with its progress (GROUP_STATUS,
+-- The bags of your own bots logged in as bots in your current party or raid (all subgroups), your other characters played as bots too
+-- (Distribute Gear and Share Quest Items leave those out); never players, your own character or other players' bots. Left: the bots, all
+-- of them or one. Right: what they carry (GROUP_INV_REQ), one square per item as on My Bots' Inventory page; clicks pick items for
+-- "Trade" and "Mail" (to you, another player or a bot) and "Sell". Every order the server offers (GROUP_CAPS) shows first as a preview
+-- of exactly what would happen (GROUP_PLAN), in place of the bags, then, after "Confirm", the run with its progress (GROUP_STATUS,
 -- EVENT_PUSH group). The server checks everything again when it runs; a preview lives 60 seconds and runs once.
 
 local ADDON, ns = ...
 local K = ns.Manager and ns.Manager.Kit
-if not (K and ns.Remote and ns.Manager.AddSection) then return end
+if not (K and ns.Remote and ns.Manager.AddSection and ns.InventoryPage) then return end
 local R = ns.Remote
 local T, I = K.T, K.I
 
-local ROW_H, LIST_TOP, RIGHT_TOP = 26, 130, 140
+local ROW_H = 26
+local SLOT_SIZE, SLOT_STEP, COLS, ROWS = 30, 32, 15, 9   -- the grid of My Bots' Inventory page, three rows more
+local PLAN_TOP = 40
+local FILTERS, FILTER_LABEL = ns.InventoryPage.FILTERS, ns.InventoryPage.FILTER_LABEL
 local FLAG_NOT_GREY, FLAG_SOULBOUND, FLAG_BOE = 1, 2, 4
 
 local ACTION_LABEL = { SELL_ALL = "Sell All", SELL_ONE = "Sell", GEAR_SHARE = "Distribute Gear", QUEST_SHARE = "Share Quest Items",
@@ -30,6 +34,7 @@ local REASON = {
     dead = "dead", combat = "in combat", flight = "on a flight", timeout = "took too long", vendor = "no vendor near",
     amount = "wrong amount", nothing = "nothing to do", nomail = "cannot be mailed", mails = "too many mails at once",
     postage = "the bot cannot pay the postage", yourroom = "no room in your bags", declined = "you did not accept the trade",
+    tooffline = "the receiver is offline", notaccepted = "the trade was not accepted",
 }
 function ns.GroupReason(code)
     code = tostring(code or "")
@@ -42,14 +47,13 @@ function ns.GroupReason(code)
     return key and T(key) or code
 end
 
-local ab = { search = "", amount = 0, caps = nil, inv = nil, fail = nil, asking = false, select = false, picked = {}, leftOff = 0,
-             plan = nil, planAt = 0, planFail = nil, planning = false, status = nil, statusId = 0, rightOff = 0, msg = nil, msgColor = nil }
+local ab = { search = "", filter = "all", amount = 0, to = "", bot = nil, caps = nil, inv = nil, fail = nil, asking = false, picked = {},
+             offset = 0, leftOff = 0, plan = nil, planAt = 0, planTo = nil, planFail = nil, planning = false, status = nil, statusId = 0,
+             rightOff = 0, msg = nil, msgColor = nil }
 
 local function UI() return K.UI() end
 local function Frame() local w = K.Win(); return w and w.full and w.full.allbots end
 local function LeftW() return K.FULL_W - K.PANE_W - 12 end
-local function LeftRows() return math.floor((K.FULL_H - LIST_TOP - 18) / ROW_H) end
-local function RightRows() return math.floor((K.FULL_H - RIGHT_TOP - 40) / ROW_H) end
 
 local function ItemName(entry)
     local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(entry)
@@ -70,11 +74,21 @@ local function PickedIds()
     return ids
 end
 
--- Get Items: the picked items, "amount" of each (0 = all), by trade or by mail
+local function Can(action) return ab.caps and ab.caps.state == "ok" and ab.caps.actions[action] or false end
+-- one bot's things only, and another receiver than you: the server must know both
+local function CanSend() return Can("SEND_ITEMS") end
+local function Receiver() return CanSend() and ab.to or "" end
+
+-- Get Items: the picked items, "amount" of each (0 = all), by trade or by mail, for whom, from which bot (0 = all)
 local function GetArgs(mode)
     local parts = {}
     for _, e in ipairs(PickedIds()) do parts[#parts + 1] = ab.amount > 0 and (e .. ":" .. ab.amount) or tostring(e) end
-    return { table.concat(parts, ","), mode }
+    local args = { table.concat(parts, ","), mode }
+    if CanSend() then
+        args[3] = ab.to ~= "" and ab.to or (UnitName("player"))
+        args[4] = ab.bot or 0
+    end
+    return args
 end
 
 local function Request()
@@ -90,11 +104,13 @@ local function Request()
     R.GroupInventory(function(d, why)
         ab.asking = false
         if d then ab.inv, ab.fail = d, nil else ab.fail = why end
-        -- a picked item no bot carries any more is no longer picked
         if ab.inv then
-            local have = {}
+            -- a picked item no bot carries any more is no longer picked, a bot that left is no longer shown
+            local have, here = {}, false
             for _, it in ipairs(ab.inv.items) do have[it.entry] = true end
             for entry in pairs(ab.picked) do if not have[entry] then ab.picked[entry] = nil end end
+            for _, b in ipairs(ab.inv.bots) do here = here or b.bot == ab.bot end
+            if not here then ab.bot = nil end
         end
         Refresh()
     end)
@@ -212,194 +228,320 @@ local function SetRow(r, entry, quality, name, sub, right, on, tip)
     r:Show()
 end
 
----------------------------------------------------------------------------------------------------- build
-local function Build(p)
-    local th = UI().THEME
-    local lw = LeftW()
-
-    -- left: what the group bots carry
-    local left = CreateFrame("Frame", nil, p)
-    left:SetPoint("TOPLEFT", p, "TOPLEFT", 0, 0)
-    left:SetSize(lw, K.FULL_H)
-    K.Section(left, 0, "IN YOUR GROUP BOTS' BAGS", th.gold)
-    local hw = math.floor((lw - 4) / 2)
-    p.selectBtn = K.IconButton(left, hw, 22, "Select Items", th.gold, I .. "INV_Misc_Note_01",
-        "Click lines to pick them, up to 32 different items. Then sell them or have them brought to you.", function()
-            ab.select = not ab.select
-            Refresh()
-        end)
-    p.selectBtn.isSegment = true
-    p.selectBtn:SetPoint("TOPLEFT", left, "TOPLEFT", 0, -20)
-    p.clearBtn = K.Button(left, lw - hw - 4, 22, "Clear", th.gold, "Unpicks every line.", function()
-        ab.picked = {}
-        Refresh()
-    end)
-    p.clearBtn:SetPoint("TOPLEFT", p.selectBtn, "TOPRIGHT", 4, 0)
-    p.sellAll = K.IconButton(left, lw, 22, "Sell All", UI().AMBER, I .. "INV_Misc_Coin_02",
-        "A preview of selling every free copy of the picked items on all your group bots. Nothing is sold without your OK.",
-        function()
-            local ids = PickedIds()
-            if #ids == 0 then return end
-            local parts = {}
-            for _, e in ipairs(ids) do parts[#parts + 1] = tostring(e) end
-            Preview("SELL_ALL", { table.concat(parts, ",") })
-        end)
-    p.sellAll:SetPoint("TOPLEFT", left, "TOPLEFT", 0, -46)
-    p.give = K.IconButton(left, hw, 22, "Give to Me", UI().GREEN, I .. "INV_Misc_Bag_08",
-        "A preview: the bots come to you one after the other and open a trade with the picked items. You accept each trade.",
-        function() if #PickedIds() > 0 then Preview("GET_ITEMS", GetArgs("trade")) end end)
-    p.give:SetPoint("TOPLEFT", left, "TOPLEFT", 0, -72)
-    p.mail = K.IconButton(left, lw - hw - 4, 22, "Mail to Me", UI().TEAL, I .. "INV_Letter_15",
-        "A preview: the bots mail you the picked items from where they stand. Each stack costs the bot 30 copper.",
-        function() if #PickedIds() > 0 then Preview("GET_ITEMS", GetArgs("mail")) end end)
-    p.mail:SetPoint("TOPLEFT", p.give, "TOPRIGHT", 4, 0)
-    local function Input(w, x, letters, hint, onText)
-        local box = K.Box(left, th.bg)
-        box:SetSize(w, 22)
-        box:SetPoint("TOPLEFT", left, "TOPLEFT", x, -98)
-        local eb = CreateFrame("EditBox", nil, box)
-        eb:SetPoint("TOPLEFT", 6, 0)
-        eb:SetPoint("BOTTOMRIGHT", -6, 0)
-        eb:SetFontObject("ChatFontNormal")
-        eb:SetAutoFocus(false)
-        eb:SetMaxLetters(letters)
-        local ph = K.Static(UI().NewText(box, 10, th.muted), hint)
-        ph:SetPoint("LEFT", box, "LEFT", 7, 0)
-        eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-        eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-        eb:SetScript("OnEditFocusGained", function() UI().SetTex(box.bd, th.gold) end)
-        eb:SetScript("OnEditFocusLost", function() UI().SetTex(box.bd, th.border) end)
-        eb:SetScript("OnTextChanged", function(self)
-            local text = strtrim(self:GetText() or "")
-            ph:SetShown(self:GetText() == "")
-            onText(text)
-            Refresh()
-        end)
-        box.eb = eb
-        return box
-    end
-    local aw = 74
-    p.search = Input(lw - aw - 4, 0, 30, "Search item", function(text) ab.search = text; ab.leftOff = 0 end)
-    p.amount = Input(aw, lw - aw, 5, "Amount", function(text) ab.amount = math.floor(tonumber(text) or 0) end)
-    p.amount.eb:SetNumeric(true)
-    p.amount.eb:SetScript("OnEnter", function(self)
-        UI().ShowTip(self, T("Amount"), T("How many of each picked item come to you. Empty: all of them."), th.gold)
-    end)
-    p.amount.eb:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
-    left:EnableMouseWheel(true)
-    left:SetScript("OnMouseWheel", function(_, delta) ab.leftOff = math.max(0, ab.leftOff - delta); Refresh() end)
-    p.items = {}
-    for i = 1, LeftRows() do
-        local r = MakeRow(left, lw)
-        r.name:SetWidth(lw - 80)   -- only "x<count>" stands on the right here
-        r.sub:SetWidth(lw - 80)
-        r.right:SetWidth(44)
-        r:SetPoint("TOPLEFT", left, "TOPLEFT", 0, -LIST_TOP - (i - 1) * ROW_H)
-        r:SetScript("OnClick", function(self)
-            if not (ab.select and self.entry) then return end
-            local n = #PickedIds()
-            if ab.picked[self.entry] then ab.picked[self.entry] = nil
-            elseif n < (ab.caps and ab.caps.maxIds or R.GROUP_MAX_IDS) then ab.picked[self.entry] = true
-            else Say(R.AnswerText("toomany"), UI().THEME.bad) end
-            Refresh()
-        end)
-        p.items[i] = r
-    end
-    p.leftNote = UI().NewText(left, 10, th.muted)
-    p.leftNote:SetPoint("TOPLEFT", left, "TOPLEFT", 0, -LIST_TOP - 4)
-    p.leftNote:SetWidth(lw)
-    p.leftNote:SetJustifyH("LEFT")
-    p.leftCount = UI().NewText(left, 9, th.muted)
-    p.leftCount:SetPoint("BOTTOMLEFT", left, "BOTTOMLEFT", 0, 0)
-
-    local line = UI().Tex(p, "ARTWORK", th.border)
-    line:SetWidth(1)
-    line:SetPoint("TOPLEFT", left, "TOPRIGHT", 5, 0)
-    line:SetPoint("BOTTOMLEFT", left, "BOTTOMRIGHT", 5, 0)
-
-    -- right: orders, preview, progress
-    local right = CreateFrame("Frame", nil, p)
-    right:SetPoint("TOPLEFT", left, "TOPRIGHT", 12, 0)
-    right:SetSize(K.PANE_W, K.FULL_H)
-    K.Section(right, 0, "ORDERS FOR ALL BOTS", th.gold)
-    p.botsPill = K.Pill(right)
-    p.botsPill:SetPoint("TOPLEFT", right, "TOPLEFT", 0, -22)
-    local bw = math.floor((K.PANE_W - 4) / 2)
-    p.gear = K.IconButton(right, bw, 26, "Distribute Gear", UI().GREEN, I .. "INV_Chest_Chain_04",
-        "A preview: spare gear in your bots' bags goes to the worst equipped bot that can really use it, one piece after the other.",
-        function() Preview("GEAR_SHARE", {}) end)
-    p.gear:SetPoint("TOPLEFT", right, "TOPLEFT", 0, -46)
-    p.quest = K.IconButton(right, K.PANE_W - bw - 4, 26, "Share Quest Items", UI().TEAL, I .. "INV_Misc_Note_02",
-        "A preview: quest items one bot has beyond its own quests go to bots that still need them.", function()
-            Preview("QUEST_SHARE", {})
-        end)
-    p.quest:SetPoint("TOPLEFT", p.gear, "TOPRIGHT", 4, 0)
-    p.loot = K.IconButton(right, bw, 26, "Go Loot", UI().GREEN, I .. "INV_Misc_Bag_10",
-        "Once: each bot runs to a corpse of its own around you and takes what the group's loot rules let it take.",
-        function() R.GoLoot("once") end)
-    p.loot:SetPoint("TOPLEFT", p.gear, "BOTTOMLEFT", 0, -4)
-    p.lootOn = K.IconButton(right, K.PANE_W - bw - 4, 26, "Go Loot: off", UI().TEAL, I .. "INV_Misc_Bag_08",
-        "Keeps it on: your bots loot every corpse around you after each fight, until you switch it off or log out.",
-        function() R.GoLoot("toggle") end)
-    p.lootOn:SetPoint("TOPLEFT", p.loot, "TOPRIGHT", 4, 0)
-    p.lootOn.isSegment = true
-    p.head = UI().NewText(right, 10, th.text)
-    p.head:SetPoint("TOPLEFT", right, "TOPLEFT", 0, -110)
-    p.head:SetWidth(K.PANE_W)
-    p.head:SetJustifyH("LEFT")
-    p.head:SetWordWrap(false)
-    p.warn = UI().NewText(right, 9, UI().AMBER)
-    p.warn:SetPoint("TOPLEFT", p.head, "BOTTOMLEFT", 0, -3)
-    p.warn:SetWidth(K.PANE_W)
-    p.warn:SetJustifyH("LEFT")
-    p.warn:SetWordWrap(false)
-    right:EnableMouseWheel(true)
-    right:SetScript("OnMouseWheel", function(_, delta) ab.rightOff = math.max(0, ab.rightOff - delta); Refresh() end)
-    p.lines = {}
-    for i = 1, RightRows() do
-        local r = MakeRow(right, K.PANE_W)
-        r:SetPoint("TOPLEFT", right, "TOPLEFT", 0, -RIGHT_TOP - (i - 1) * ROW_H)
-        p.lines[i] = r
-    end
-    p.msg = UI().NewText(right, 9, th.muted)
-    p.msg:SetPoint("BOTTOMLEFT", right, "BOTTOMLEFT", 0, 34)
-    p.msg:SetWidth(K.PANE_W)
-    p.msg:SetJustifyH("LEFT")
-    p.msg:SetWordWrap(false)
-    local cw = math.floor((K.PANE_W - 4) / 2)
-    p.confirm = K.IconButton(right, cw, 28, "Confirm", UI().GREEN, I .. "Spell_ChargePositive",
-        "Runs exactly this preview. The server checks every line again first.", Confirm)
-    p.confirm:SetPoint("BOTTOMLEFT", right, "BOTTOMLEFT", 0, 0)
-    p.discard = K.IconButton(right, K.PANE_W - cw - 4, 28, "Discard", UI().GREY, I .. "Spell_ChargeNegative",
-        "Drops the preview; nothing happens.", function()
-            ab.plan, ab.planFail = nil, nil
-            Say(nil)
-            Refresh()
-        end)
-    p.discard:SetPoint("BOTTOMLEFT", p.confirm, "BOTTOMRIGHT", 4, 0)
-    p.stop = K.IconButton(right, K.PANE_W - cw - 4, 28, "Stop", UI().AMBER, I .. "Spell_Holy_Silence",
-        "Stops the running orders. What is done stays done; the rest of the items stay where they are.", Stop)
-    p.stop:SetPoint("BOTTOMLEFT", p.confirm, "BOTTOMRIGHT", 4, 0)
-end
-
----------------------------------------------------------------------------------------------------- refresh
+---------------------------------------------------------------------------------------------------- the items
+-- What the grid shows: one square per item, of all bots or of the one picked on the left ("have": how many of it that is).
 local function ItemsView()
-    local list = {}
-    local want = ab.search:lower()
+    local list, want = {}, ab.search:lower()
     for _, it in ipairs(ab.inv and ab.inv.items or {}) do
-        if want == "" or ItemName(it.entry):lower():find(want, 1, true) then list[#list + 1] = it end
+        local have = it.total
+        if ab.bot then
+            have = 0
+            for _, h in ipairs(it.perBot) do if h.bot == ab.bot then have = have + h.count end end
+        end
+        if have > 0 and (ab.filter == "all" or ns.InventoryPage.FilterOf(it.entry) == ab.filter)
+            and (want == "" or ItemName(it.entry):lower():find(want, 1, true)) then
+            list[#list + 1] = { it = it, have = have, name = ItemName(it.entry) }
+        end
     end
     table.sort(list, function(a, b)
-        if (a.quality or 0) ~= (b.quality or 0) then return (a.quality or 0) > (b.quality or 0) end
-        return ItemName(a.entry) < ItemName(b.entry)
+        if (a.it.quality or 0) ~= (b.it.quality or 0) then return (a.it.quality or 0) > (b.it.quality or 0) end
+        if a.name ~= b.name then return a.name < b.name end
+        return a.it.entry < b.it.entry
     end)
     return list
 end
 
+local function Unpick(entry)
+    ab.picked[entry] = nil
+    Refresh()
+end
+local function ClickCell(cell, button)
+    if not cell then return end
+    local entry = cell.it.entry
+    if button == "RightButton" then return Unpick(entry) end
+    if K.LinkToChat({ entry = entry }) then return end
+    if ab.picked[entry] then return Unpick(entry) end
+    if #PickedIds() < (ab.caps and ab.caps.maxIds or R.GROUP_MAX_IDS) then
+        ab.picked[entry] = true
+        Say(nil)
+    else Say(R.AnswerText("toomany"), UI().THEME.bad) end
+    Refresh()
+end
+
+local function Tooltip(btn)
+    local cell = btn.cell
+    if not cell then return end
+    local it = cell.it
+    GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
+    if not pcall(GameTooltip.SetHyperlink, GameTooltip, K.ItemString(it.entry)) then GameTooltip:SetText(cell.name) end
+    local who = {}
+    for _, h in ipairs(it.perBot) do who[#who + 1] = BotName(h.bot) .. " x" .. h.count end
+    GameTooltip:AddLine(T("Carried by: %s"):format(table.concat(who, ", ")), 0.6, 0.8, 1, true)
+    local free = {}
+    if Can("GET_ITEMS") then free[#free + 1] = T("%d for you"):format(it.givable or 0) end
+    if Can("SELL_ALL") then free[#free + 1] = T("%d free to sell"):format(it.sellable) end
+    if #free > 0 then GameTooltip:AddLine(table.concat(free, "  ·  "), 0.6, 0.8, 1, true) end
+    local reasons = {}
+    for code in pairs(it.reasons) do reasons[#reasons + 1] = ns.GroupReason(code) end
+    table.sort(reasons)
+    if #reasons > 0 then GameTooltip:AddLine(T("Kept back: %s"):format(table.concat(reasons, ", ")), 0.9, 0.7, 0.5, true) end
+    GameTooltip:AddLine(T("Click: pick or unpick. Right-click: unpick. Shift-click: link in chat."), 0.5, 1, 0.5, true)
+    GameTooltip:Show()
+end
+
+-- who may get the items: you, the players and the bots of your group
+local function ReceiverMenu(owner, eb)
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+    MenuUtil.CreateContextMenu(owner, function(_, root)
+        root:CreateTitle(T("Give to"))
+        root:CreateButton(T("Me"), function() eb:SetText("") end)
+        local raid = IsInRaid and IsInRaid()
+        for i = 1, raid and 40 or 4 do
+            local unit = (raid and "raid" or "party") .. i
+            if UnitExists(unit) and not UnitIsUnit(unit, "player") then
+                local name = UnitName(unit)
+                if name then root:CreateButton(name, function() eb:SetText(name) end) end
+            end
+        end
+    end)
+end
+
+---------------------------------------------------------------------------------------------------- build
+local function Input(parent, w, letters, hint, onText)
+    local th = UI().THEME
+    local box = K.Box(parent, th.bg)
+    box:SetSize(w, 22)
+    local eb = CreateFrame("EditBox", nil, box)
+    eb:SetPoint("TOPLEFT", 6, 0)
+    eb:SetPoint("BOTTOMRIGHT", -6, 0)
+    eb:SetFontObject("ChatFontNormal")
+    eb:SetAutoFocus(false)
+    eb:SetMaxLetters(letters)
+    local ph = K.Static(UI().NewText(box, 10, th.muted), hint)
+    ph:SetPoint("LEFT", box, "LEFT", 7, 0)
+    eb:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    eb:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    eb:SetScript("OnEditFocusGained", function() UI().SetTex(box.bd, th.gold) end)
+    eb:SetScript("OnEditFocusLost", function() UI().SetTex(box.bd, th.border) end)
+    eb:SetScript("OnTextChanged", function(self)
+        ph:SetShown(self:GetText() == "")
+        onText(strtrim(self:GetText() or ""))
+        Refresh()
+    end)
+    box.eb = eb
+    return box
+end
+local function BoxTip(box, title, text)
+    box.eb:SetScript("OnEnter", function(self) UI().ShowTip(self, T(title), T(text), UI().THEME.gold) end)
+    box.eb:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+end
+
+local function BuildLeft(p)
+    local th, lw = UI().THEME, LeftW()
+    local left = CreateFrame("Frame", nil, p)
+    left:SetPoint("TOPLEFT", p, "TOPLEFT", 0, 0)
+    left:SetSize(lw, K.FULL_H)
+    p.left = left
+    K.Section(left, 0, "RAID BOTS", th.gold)
+    p.bots = {}
+    for i = 1, math.floor((K.FULL_H - 20 - 128) / ROW_H) do
+        local r = MakeRow(left, lw)
+        r.name:SetWidth(lw - 40)
+        r.sub:SetWidth(lw - 40)
+        r.right:Hide()
+        r:SetPoint("TOPLEFT", left, "TOPLEFT", 0, -20 - (i - 1) * ROW_H)
+        r:SetScript("OnClick", function(self)
+            if ab.bot == self.bot then return end
+            ab.bot, ab.picked, ab.offset = self.bot, {}, 0
+            Refresh()
+        end)
+        p.bots[i] = r
+    end
+    left:EnableMouseWheel(true)
+    left:SetScript("OnMouseWheel", function(_, d) ab.leftOff = math.max(0, ab.leftOff - d); Refresh() end)
+    local s = K.Section(left, -(K.FULL_H - 122), "FOR ALL BOTS", th.gold)
+    p.allHead = s
+    local function Order(i, key, color, icon, tip, fn)
+        local b = K.IconButton(left, lw, 22, key, color, I .. icon, tip, fn)
+        b:SetPoint("BOTTOMLEFT", left, "BOTTOMLEFT", 0, (4 - i) * 25)
+        return b
+    end
+    p.gear = Order(1, "Distribute Gear", UI().GREEN, "INV_Chest_Chain_04",
+        "A preview: spare gear in your bots' bags goes to the worst equipped bot that can really use it, one piece after the other.",
+        function() Preview("GEAR_SHARE", {}) end)
+    p.quest = Order(2, "Share Quest Items", UI().TEAL, "INV_Misc_Note_02",
+        "A preview: quest items one bot has beyond its own quests go to bots that still need them.",
+        function() Preview("QUEST_SHARE", {}) end)
+    p.loot = Order(3, "Go Loot", UI().GREEN, "INV_Misc_Bag_10",
+        "Once: each bot runs to a corpse of its own around you and takes what the group's loot rules let it take.",
+        function() R.GoLoot("once") end)
+    p.lootOn = Order(4, "Go Loot: off", UI().TEAL, "INV_Misc_Bag_08",
+        "Keeps it on: your bots loot every corpse around you after each fight, until you switch it off or log out.",
+        function() R.GoLoot("toggle") end)
+    p.lootOn.isSegment = true
+end
+
+-- the bags: as My Bots' Inventory page, one square per item of all bots
+local function BuildItems(p, pane)
+    local th, W = UI().THEME, K.PANE_W
+    p.search = Input(pane, 210, 30, "Search item", function(text) ab.search = text; ab.offset = 0 end)
+    p.search:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, 0)
+    p.filterBtn = K.Button(pane, W - 210 - 4, 22, FILTER_LABEL.all, th.gold, "Which items the grid shows. Click: the next kind.", function()
+        local i = 1
+        for k, f in ipairs(FILTERS) do if f == ab.filter then i = k end end
+        ab.filter = FILTERS[i % #FILTERS + 1]
+        ab.offset = 0
+        K.SetLabel(p.filterBtn, FILTER_LABEL[ab.filter])
+        Refresh()
+    end)
+    p.filterBtn:SetPoint("LEFT", p.search, "RIGHT", 4, 0)
+
+    local tw = math.floor((W - 12) / 3)
+    p.tBots = K.Tile(pane, tw, "Bots", th.gold, I .. "INV_Misc_GroupNeedMore")
+    p.tBots:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -28)
+    p.tFree = K.Tile(pane, tw, "Free slots", UI().TEAL, I .. "INV_Misc_Bag_08")
+    p.tFree:SetPoint("TOPLEFT", p.tBots, "TOPRIGHT", 6, 0)
+    p.tItems = K.Tile(pane, W - 2 * (tw + 6), "Different items", UI().VIOLET, I .. "INV_Misc_Spyglass_02")
+    p.tItems:SetPoint("TOPLEFT", p.tFree, "TOPRIGHT", 6, 0)
+
+    local area = CreateFrame("Frame", nil, pane)
+    area:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -68)
+    area:SetSize(COLS * SLOT_STEP, ROWS * SLOT_STEP)
+    area:EnableMouseWheel(true)
+    area:SetScript("OnMouseWheel", function(_, delta) ab.offset = math.max(0, ab.offset - delta); Refresh() end)
+    p.cells = {}
+    for i = 1, COLS * ROWS do
+        local b = K.Slot(area, SLOT_SIZE)
+        b:SetPoint("TOPLEFT", area, "TOPLEFT", ((i - 1) % COLS) * SLOT_STEP, -math.floor((i - 1) / COLS) * SLOT_STEP)
+        b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        b.pick = UI().Tex(b, "OVERLAY", th.gold, 0.35)
+        b.pick:SetPoint("TOPLEFT", 2, -2)
+        b.pick:SetPoint("BOTTOMRIGHT", -2, 2)
+        b.pick:Hide()
+        b:SetScript("OnEnter", function(self) self.hl:Show(); Tooltip(self) end)
+        b:SetScript("OnLeave", function(self) self.hl:Hide(); GameTooltip:Hide() end)
+        b:SetScript("OnClick", function(self, button) ClickCell(self.cell, button) end)
+        p.cells[i] = b
+    end
+    p.note = UI().NewText(pane, 10, th.muted)
+    p.note:SetPoint("TOPLEFT", area, "TOPLEFT", 0, -4)
+    p.note:SetWidth(W)
+    p.note:SetJustifyH("LEFT")
+    p.scroll = UI().NewText(pane, 9, th.muted)
+    p.scroll:SetPoint("TOPRIGHT", area, "BOTTOMRIGHT", -2, -2)
+
+    p.selLine = UI().NewText(pane, 10, th.text)
+    p.selLine:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 78)
+    p.selLine:SetWidth(W - 90)
+    p.selLine:SetJustifyH("LEFT")
+    p.selLine:SetWordWrap(false)
+    p.msgLine = UI().NewText(pane, 9, th.muted)
+    p.msgLine:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 63)
+    p.msgLine:SetWidth(W)
+    p.msgLine:SetJustifyH("LEFT")
+    p.msgLine:SetWordWrap(false)
+
+    p.to = Input(pane, W - 90 - 90 - 8, 48, "To: me, or a player's name", function(text) ab.to = text end)
+    p.to:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 34)
+    BoxTip(p.to, "Give to", "Who gets the items: you (empty), another player or one of your bots.")
+    p.choose = K.Button(pane, 90, 22, "Choose", th.gold, "Who gets the items: you (empty), another player or one of your bots.",
+        function(self) ReceiverMenu(self or p.choose, p.to.eb) end)
+    p.choose:SetPoint("LEFT", p.to, "RIGHT", 4, 0)
+    p.amount = Input(pane, 90, 5, "Amount", function(text) ab.amount = math.floor(tonumber(text) or 0) end)
+    p.amount:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 34)
+    p.amount.eb:SetNumeric(true)
+    BoxTip(p.amount, "Amount", "How many of each picked item change hands. Empty: all of them.")
+
+    local bw = math.floor((W - 3 * 4) / 4)
+    p.give = K.IconButton(pane, bw, 28, "Trade", UI().GREEN, I .. "INV_Misc_Bag_08",
+        "A preview: the bots go to the receiver one after the other and open a trade. The receiver must be in your group or near you.",
+        function() if #PickedIds() > 0 then ab.planTo = Receiver(); Preview("GET_ITEMS", GetArgs("trade")) end end)
+    p.mail = K.IconButton(pane, bw, 28, "Mail", UI().TEAL, I .. "INV_Letter_15",
+        "A preview: the bots mail the picked items to the receiver from where they stand. Each stack costs the bot 30 copper.",
+        function() if #PickedIds() > 0 then ab.planTo = Receiver(); Preview("GET_ITEMS", GetArgs("mail")) end end)
+    p.sellAll = K.IconButton(pane, bw, 28, "Sell", UI().AMBER, I .. "INV_Misc_Coin_02",
+        "A preview of selling every free copy of the picked items. Nothing is sold without your OK.", function()
+            local ids = PickedIds()
+            if #ids == 0 then return end
+            local parts = {}
+            for _, e in ipairs(ids) do parts[#parts + 1] = tostring(e) end
+            Preview("SELL_ALL", { table.concat(parts, ","), CanSend() and ab.bot or nil })
+        end)
+    p.clearBtn = K.IconButton(pane, W - 3 * (bw + 4), 28, "Deselect", UI().GREY, I .. "Spell_ChargeNegative", "Unpicks everything.", function()
+        ab.picked = {}
+        Refresh()
+    end)
+    for i, b in ipairs({ p.give, p.mail, p.sellAll, p.clearBtn }) do b:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", (i - 1) * (bw + 4), 0) end
+end
+
+-- the preview of an order and its progress, in place of the bags
+local function BuildPlan(p, pane)
+    local th, W = UI().THEME, K.PANE_W
+    p.head = UI().NewText(pane, 10, th.text)
+    p.head:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -4)
+    p.head:SetWidth(W)
+    p.head:SetJustifyH("LEFT")
+    p.head:SetWordWrap(false)
+    p.warn = UI().NewText(pane, 9, UI().AMBER)
+    p.warn:SetPoint("TOPLEFT", p.head, "BOTTOMLEFT", 0, -3)
+    p.warn:SetWidth(W)
+    p.warn:SetJustifyH("LEFT")
+    p.warn:SetWordWrap(false)
+    pane:EnableMouseWheel(true)
+    pane:SetScript("OnMouseWheel", function(_, delta) ab.rightOff = math.max(0, ab.rightOff - delta); Refresh() end)
+    p.lines = {}
+    for i = 1, math.floor((K.FULL_H - PLAN_TOP - 52) / ROW_H) do
+        local r = MakeRow(pane, W)
+        r:SetPoint("TOPLEFT", pane, "TOPLEFT", 0, -PLAN_TOP - (i - 1) * ROW_H)
+        p.lines[i] = r
+    end
+    p.msg = UI().NewText(pane, 9, th.muted)
+    p.msg:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 34)
+    p.msg:SetWidth(W)
+    p.msg:SetJustifyH("LEFT")
+    p.msg:SetWordWrap(false)
+    local cw = math.floor((W - 4) / 2)
+    p.confirm = K.IconButton(pane, cw, 28, "Confirm", UI().GREEN, I .. "Spell_ChargePositive",
+        "Runs exactly this preview. The server checks every line again first.", Confirm)
+    p.confirm:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 0)
+    p.stop = K.IconButton(pane, cw, 28, "Stop", UI().AMBER, I .. "Spell_Holy_Silence",
+        "Stops the running orders. What is done stays done; the rest of the items stay where they are.", Stop)
+    p.stop:SetPoint("BOTTOMLEFT", pane, "BOTTOMLEFT", 0, 0)
+    local function Leave()
+        ab.plan, ab.planFail, ab.status, ab.rightOff = nil, nil, nil, 0
+        Say(nil)
+        Refresh()
+    end
+    p.discard = K.IconButton(pane, W - cw - 4, 28, "Discard", UI().GREY, I .. "Spell_ChargeNegative", "Drops the preview; nothing happens.", Leave)
+    p.discard:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 0)
+    p.back = K.IconButton(pane, W - cw - 4, 28, "Back to Items", UI().GREY, I .. "INV_Misc_Bag_10_Blue",
+        "Shows the items again. Orders that still run go on.", Leave)
+    p.back:SetPoint("BOTTOMRIGHT", pane, "BOTTOMRIGHT", 0, 0)
+end
+
+local function Build(p)
+    BuildLeft(p)
+    local line = UI().Tex(p, "ARTWORK", UI().THEME.border)
+    line:SetWidth(1)
+    line:SetPoint("TOPLEFT", p.left, "TOPRIGHT", 5, 0)
+    line:SetPoint("BOTTOMLEFT", p.left, "BOTTOMRIGHT", 5, 0)
+    local function Pane()
+        local f = CreateFrame("Frame", nil, p)
+        f:SetPoint("TOPLEFT", p.left, "TOPRIGHT", 12, 0)
+        f:SetSize(K.PANE_W, K.FULL_H)
+        return f
+    end
+    p.itemsPane, p.planPane = Pane(), Pane()
+    BuildItems(p, p.itemsPane)
+    BuildPlan(p, p.planPane)
+    p.planPane:Hide()
+end
+
+---------------------------------------------------------------------------------------------------- refresh
 local function PlanLineRow(l, action)
     local name = ItemName(l.entry)
     local who = BotName(l.bot)
-    if action == "GET_ITEMS" then who = l.run and (who .. " -> " .. T("Me")) or who
+    if action == "GET_ITEMS" then who = l.run and (who .. " -> " .. ((ab.planTo or "") ~= "" and ab.planTo or T("Me"))) or who
     elseif l.target and l.target ~= 0 then who = who .. " -> " .. BotName(l.target) end
     local sub, right = who, ""
     if not l.run then
@@ -419,76 +561,30 @@ local function PlanLineRow(l, action)
     return name .. ((l.count or 0) > 1 and (" x" .. l.count) or ""), sub, right
 end
 
-function Refresh()
-    local p = Frame()
-    if not p or ns.Manager.section ~= "allbots" then return end
+local function RefreshLeft(p)
     local th = UI().THEME
-    local caps = ab.caps
-    local can = caps and caps.state == "ok" and caps.actions or {}
-
-    -- left
-    p.selectBtn.active = ab.select
-    UI().Paint(p.selectBtn)
-    local nPicked = #PickedIds()
-    p.clearBtn:SetShown(ab.select)
-    K.Enable(p.clearBtn, nPicked > 0)
-    p.sellAll:SetShown(can.SELL_ALL and true or false)
-    K.Enable(p.sellAll, nPicked > 0 and not ab.planning)
-    K.SetLabel(p.sellAll, nPicked > 0 and T("Sell All (%d)"):format(nPicked) or "Sell All")
-    local get = can.GET_ITEMS and true or false
-    p.selectBtn:SetShown(get or (can.SELL_ALL and true or false))
-    p.give:SetShown(get)
-    p.mail:SetShown(get)
-    p.amount:SetShown(get)
-    K.Enable(p.give, nPicked > 0 and not ab.planning)
-    K.Enable(p.mail, nPicked > 0 and not ab.planning)
-    local list = ItemsView()
-    local rows = LeftRows()
-    local max = math.max(0, #list - rows)
-    if ab.leftOff > max then ab.leftOff = max end
-    for i, r in ipairs(p.items) do
-        local it = list[i + ab.leftOff]
-        r.entry = it and it.entry or nil
-        if it then
-            local reasons = {}
-            for code in pairs(it.reasons) do reasons[#reasons + 1] = ns.GroupReason(code) end
-            table.sort(reasons)
-            local sub = T("%d on %d bots"):format(it.total, it.holders)
-            local free = {}   -- in the tooltip: the row is too narrow for it
-            if get then free[#free + 1] = T("%d for you"):format(it.givable or 0) end
-            if can.SELL_ALL then free[#free + 1] = T("%d free to sell"):format(it.sellable) end
-            local who = {}
-            for _, h in ipairs(it.perBot) do who[#who + 1] = BotName(h.bot) .. " x" .. h.count end
-            local text = T("Carried by: %s"):format(table.concat(who, ", "))
-            if #free > 0 then text = text .. "\n" .. table.concat(free, "  ·  ") end
-            if #reasons > 0 then text = text .. "\n" .. T("Kept back: %s"):format(table.concat(reasons, ", ")) end
-            local tip = { ItemName(it.entry), text }
-            SetRow(r, it.entry, it.quality, ItemName(it.entry), sub, "x" .. it.total, ab.select and ab.picked[it.entry], tip)
-        else
-            r:Hide()
-        end
+    local bots = ab.inv and ab.inv.bots or {}
+    ab.leftOff = math.min(ab.leftOff, math.max(0, #bots + 1 - #p.bots))
+    for i, r in ipairs(p.bots) do
+        local n = i + ab.leftOff - 1   -- 0: all of them
+        local b = bots[n]
+        if n == 0 then
+            SetRow(r, nil, nil, T("All bots"), T("%d in your group"):format(#bots), "", ab.bot == nil)
+            r.bot = nil
+            r.icon:SetTexture(I .. "INV_Misc_GroupNeedMore")
+            r.icon:SetTexCoord(0, 1, 0, 1)
+            r.icon:Show()
+        elseif b then
+            SetRow(r, nil, nil, b.name, T("Level %d"):format(b.level or 0) .. "  ·  " .. T("%d free slots"):format(b.free or 0), "", ab.bot == b.bot)
+            r.bot = b.bot
+            K.SetClassTex(r.icon, b.class)
+            local c = K.ClassColor(b.class) or th.text
+            r.name:SetTextColor(c[1], c[2], c[3])
+        else r:Hide() end
     end
-    local note
-    if not ab.inv then
-        note = ab.fail and R.AnswerText(ab.fail) or T("Asking the server...")
-    elseif #(ab.inv.bots or {}) == 0 then
-        note = R.AnswerText("nogroup")
-    elseif #list == 0 then
-        note = T("Nothing here.")
-    end
-    p.leftNote:SetText(note or "")
-    p.leftNote:SetShown(note ~= nil)
-    p.leftCount:SetText(#list > rows and ((ab.leftOff + 1) .. "-" .. math.min(#list, ab.leftOff + rows) .. " / " .. #list) or tostring(#list))
-
-    -- right: what the server offers
-    if caps and caps.state == "ok" then
-        p.botsPill:Set(T("All Bots: %d in your group"):format(caps.bots), caps.bots > 0 and th.ok or th.bad)
-    else
-        p.botsPill:Set(caps and R.AnswerText(caps.state) or T("Asking the server..."), th.bad)
-    end
-    p.gear:SetShown(can.GEAR_SHARE and true or false)
-    p.quest:SetShown(can.QUEST_SHARE and true or false)
-    local loot = can.GO_LOOT and true or false
+    p.gear:SetShown(Can("GEAR_SHARE") and true or false)
+    p.quest:SetShown(Can("QUEST_SHARE") and true or false)
+    local loot = Can("GO_LOOT") and true or false
     p.loot:SetShown(loot)
     p.lootOn:SetShown(loot)
     p.lootOn.active = R.goLoot.on
@@ -496,13 +592,68 @@ function Refresh()
     UI().Paint(p.lootOn)
     K.Enable(p.gear, not ab.planning)
     K.Enable(p.quest, not ab.planning)
+end
 
+local function RefreshItems(p)
+    local th = UI().THEME
+    local bots, free = ab.inv and ab.inv.bots or {}, 0
+    for _, b in ipairs(bots) do if not ab.bot or b.bot == ab.bot then free = free + (b.free or 0) end end
+    local list = ItemsView()
+    p.tBots.value:SetText(ab.inv and (ab.bot and BotName(ab.bot) or tostring(#bots)) or "-")
+    p.tFree.value:SetText(ab.inv and tostring(free) or "-")
+    p.tItems.value:SetText(ab.inv and tostring(#list) or "-")
+    local maxOffset = math.max(0, math.ceil(#list / COLS) - ROWS)
+    if ab.offset > maxOffset then ab.offset = maxOffset end
+    for i, b in ipairs(p.cells) do
+        local cell = list[i + ab.offset * COLS]
+        b.cell = cell
+        if cell then
+            K.SetSlot(b, { entry = cell.it.entry, quality = cell.it.quality, count = cell.have })
+            b.pick:SetShown(ab.picked[cell.it.entry] and true or false)
+            b:Show()
+        else b:Hide() end
+    end
+    p.scroll:SetText(maxOffset > 0 and T("Scroll for more") or "")
+    local note
+    if ab.caps and ab.caps.state ~= "ok" then note = R.AnswerText(ab.caps.state)
+    elseif not ab.inv then note = ab.fail and R.AnswerText(ab.fail) or T("Asking the server...")
+    elseif #bots == 0 then note = R.AnswerText("nogroup")
+    elseif #list == 0 then note = (ab.search ~= "" or ab.filter ~= "all") and T("No item matches.") or T("Nothing here.") end
+    p.note:SetText(note or "")
+    p.note:SetShown(note ~= nil)
+
+    local ids = PickedIds()
+    local text
+    if #ids == 1 then
+        local q
+        for _, it in ipairs(ab.inv and ab.inv.items or {}) do if it.entry == ids[1] then q = it.quality end end
+        text = K.Hex(K.QualityColor(q) or th.text) .. ItemName(ids[1]) .. "|r"
+    elseif #ids > 1 then text = T("%d items picked"):format(#ids)
+    else text = T("Click items to pick them, up to %d."):format(ab.caps and ab.caps.maxIds or R.GROUP_MAX_IDS) end
+    p.selLine:SetText(text)
+    local get, sell, send = Can("GET_ITEMS") and true or false, Can("SELL_ALL") and true or false, CanSend() and true or false
+    -- a server that does not know single bots would take the items from all of them
+    local ready = #ids > 0 and not ab.planning and (ab.bot == nil or send)
+    p.give:SetShown(get)
+    p.mail:SetShown(get)
+    p.amount:SetShown(get)
+    p.to:SetShown(send)
+    p.choose:SetShown(send and MenuUtil ~= nil and MenuUtil.CreateContextMenu ~= nil)
+    p.sellAll:SetShown(sell)
+    K.Enable(p.give, ready)
+    K.Enable(p.mail, ready)
+    K.Enable(p.sellAll, ready)
+    K.Enable(p.clearBtn, #ids > 0)
+end
+
+local function RefreshPlan(p)
     local shown, head, warn = {}, "", ""
     local plan, st = ab.plan, ab.status
+    local runs = 0
     if plan then
         local now = GetTime and GetTime() or 0
         local left = math.max(0, math.floor((plan.validMs or 0) / 1000 - (now - ab.planAt)))
-        local runs, copper, nGrey, nBound, nBoe = 0, 0, 0, 0, 0
+        local copper, nGrey, nBound, nBoe = 0, 0, 0, 0
         for _, l in ipairs(plan.lines) do
             if l.run then
                 runs = runs + 1
@@ -534,29 +685,37 @@ function Refresh()
         end
         head = T("%s: %s, %d of %d done"):format(T(ACTION_LABEL[st.action] or st.action or "?"), T(st.job or "?"), done, #(st.tasks or {}))
         if copper > 0 then head = head .. "  ·  " .. K.Money(copper) end
-    else
-        head = T("Pick an order above: you see a preview first.")
     end
     p.head:SetText(head)
     p.warn:SetText(warn)
-    local rrows = RightRows()
-    local rmax = math.max(0, #shown - rrows)
-    if ab.rightOff > rmax then ab.rightOff = rmax end
+    ab.rightOff = math.min(ab.rightOff, math.max(0, #shown - #p.lines))
     for i, r in ipairs(p.lines) do
         local s = shown[i + ab.rightOff]
-        if s then SetRow(r, s.entry, nil, s[1], s[2], s[3], false, nil); r.name:SetTextColor(s.run and 1 or 0.6, s.run and 1 or 0.6, s.run and 1 or 0.6)
+        if s then
+            SetRow(r, s.entry, nil, s[1], s[2], s[3], false, nil)
+            local g = s.run and 1 or 0.6
+            r.name:SetTextColor(g, g, g)
         else r:Hide() end
     end
-    local c = ab.msgColor or th.muted
-    p.msg:SetText(ab.msg or "")
-    p.msg:SetTextColor(c[1], c[2], c[3])
     p.confirm:SetShown(plan ~= nil)
     p.discard:SetShown(plan ~= nil)
+    p.back:SetShown(plan == nil)
     p.stop:SetShown(plan == nil and st ~= nil and st.job == "running")
-    if plan then
-        local runs = 0
-        for _, l in ipairs(plan.lines) do if l.run then runs = runs + 1 end end
-        K.Enable(p.confirm, runs > 0)
+    K.Enable(p.confirm, runs > 0)
+end
+
+function Refresh()
+    local p = Frame()
+    if not p or ns.Manager.section ~= "allbots" or not p.cells then return end
+    local planning = ab.plan ~= nil or ab.status ~= nil
+    p.itemsPane:SetShown(not planning)
+    p.planPane:SetShown(planning)
+    RefreshLeft(p)
+    if planning then RefreshPlan(p) else RefreshItems(p) end
+    local c = ab.msgColor or UI().THEME.muted
+    for _, fs in ipairs({ p.msgLine, p.msg }) do
+        fs:SetText(ab.msg or "")
+        fs:SetTextColor(c[1], c[2], c[3])
     end
 end
 
@@ -570,5 +729,5 @@ ns.Manager.AddSection("allbots", {
         Request()
         if ab.status and ab.status.job == "running" then RequestStatus() end
     end,
-}, "All Bots", I .. "INV_Misc_GroupNeedMore",
-    "Your bots logged in as bots in your party or raid: what they carry, Give to Me, Mail to Me, Sell All, Distribute Gear, Share Quest Items.")
+}, "Raid Inventory", I .. "INV_Misc_Bag_10_Blue",
+    "What all bots of your group or raid carry, in one bag: trade, mail or sell it. Also Distribute Gear, Share Quest Items and Go Loot.")

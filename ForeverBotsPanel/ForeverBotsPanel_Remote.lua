@@ -55,6 +55,11 @@ R.ANSWER = {
     full = "Too many orders at once: wait until one is done.",
     combat = "Someone in the group is still fighting.",
     nothing = "No corpse near you has anything for your bots.",
+    noname = "There is no character of that name.",
+    faction = "That character belongs to the other faction.",
+    tooffline = "That player is not online.",
+    notmine = "That bot is not yours or not in your group.",
+    notnear = "For a trade the player must be in your group or near you. Mail works everywhere.",
 }
 function R.AnswerText(code, detail)
     local key = R.ANSWER[code or ""]

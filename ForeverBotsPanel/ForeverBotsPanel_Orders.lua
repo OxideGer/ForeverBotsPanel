@@ -24,12 +24,14 @@ local EVENT = {
     taken = "takes the order", resumed = "goes on with the order", left = "leaves the group and sets off", spot = "tries another place",
     progress = "is making progress", died = "died and comes back", mailed = "is done and mailed it to you", failed = "gave the order up",
     cancelled = "order cancelled", called = "was called back, order over", returned = "is back in your group",
-    lost = "did not get back to you", joined = "joined your guild",
+    lost = "did not get back to you", refused = "does not take the order", joined = "joined your guild",
 }
 local WHY = { bags = "had it in its bags", craft = "makes it itself", mail = "the mail failed", map = "had to leave the continent",
-              source = "found no more of it", time = "took too long" }
+              source = "found no more of it", time = "took too long",
+              unknown = "does not know this item", bound = "soulbound", owned = "belongs to another player",
+              not_guild = "only takes orders from its guild or group", in_group = "is busy with its group", busy = "already works for someone else" }
 local STATE = { work = "working", mail = "mailing", wait = "waits: bot or you offline", back = "on its way back" }
-local BAD = { died = true, failed = true, lost = true }
+local BAD = { died = true, failed = true, lost = true, refused = true }
 
 local od = { caps = nil, bots = {}, orders = {}, log = {}, fail = nil, picked = nil, item = nil, itemText = "", count = 20, leftOff = 0, rightOff = 0,
              view = "orders" }
@@ -124,7 +126,7 @@ local function Act(mtype, args, okText)
 end
 
 -- a new line of the log: the lists again, at most once in two seconds, and one line in the chat for what the player waits for
-local lastAsk, TELL = 0, { left = true, died = true, mailed = true, failed = true, returned = true, lost = true }
+local lastAsk, TELL = 0, { left = true, died = true, mailed = true, failed = true, returned = true, lost = true, refused = true }
 local function EventText(event, item, have, want)
     local text = T(EVENT[event] or event)
     if item > 0 then text = text .. ": " .. ItemName(item) .. " " .. have .. "/" .. want end
@@ -240,7 +242,7 @@ local function Build(p)
     right:SetPoint("TOPLEFT", left, "TOPRIGHT", 12, 0)
     right:SetSize(K.PANE_W, K.FULL_H)
     K.Section(right, 0, "NEW ORDER", th.gold)
-    p.item = Input(right, K.PANE_W - 74 - 124 - 8, 200, "Item: shift-click it here, or its number", function(t) od.itemText = t; od.item = ParseItem(t) end)
+    p.item = Input(right, K.PANE_W - 74 - 124 - 8, 400, "Item: shift-click, drag or name", function(t) od.itemText = t; od.item = ParseItem(t) end)
     p.item:SetPoint("TOPLEFT", right, "TOPLEFT", 0, -20)
     p.count = Input(right, 74, 4, "Amount", function(t) od.count = math.floor(tonumber(t) or 0) end)
     p.count:SetPoint("LEFT", p.item, "RIGHT", 4, 0)
@@ -248,7 +250,13 @@ local function Build(p)
     p.send = K.IconButton(right, 124, 24, "Send Order", UI().GREEN, I .. "INV_Misc_Note_01",
         "The picked bot gets the item: from its bags, by gathering, hunting or making it. It mails it to you. A bot of your group leaves the group for it and comes back when it is done or dies.",
         function()
-            if od.picked and od.item then Act("ORDER_NEW", { od.picked, od.item, math.max(1, od.count) }, "The bot has your order: it whispers you what it does.") end
+            local name = (od.itemText or ""):gsub("|", "")
+            name = strtrim(name)
+            if not od.picked then Say(T("Pick a bot on the left first."), UI().THEME.bad); Refresh(); return end
+            if not od.item and name == "" then Say(T("Name an item first: shift-click one, drag it here or type its name."), UI().THEME.bad); Refresh(); return end
+            local args = { od.picked, od.item or 0, math.max(1, od.count) }
+            if not od.item then args[4] = name end   -- the bot looks the name up
+            Act("ORDER_NEW", args, "The bot has your order: it whispers you what it does.")
         end)
     p.send:SetPoint("LEFT", p.count, "RIGHT", 4, 0)
     p.forText = UI().NewText(right, 9, th.muted)
@@ -285,12 +293,7 @@ local function Build(p)
     p.msg:SetWordWrap(false)
     p.count.eb:SetText("20")
 
-    -- shift-click on an item puts its link into the item field while that has the focus
-    if hooksecurefunc and ChatEdit_InsertLink then
-        hooksecurefunc("ChatEdit_InsertLink", function(link)
-            if link and p.item.eb.HasFocus and p.item.eb:HasFocus() then p.item.eb:SetText(link) end
-        end)
-    end
+    K.LinkField(p.item.eb)   -- shift-click an item anywhere, or drag it here
 end
 
 ---------------------------------------------------------------------------------------------------- refresh
@@ -337,8 +340,8 @@ function Refresh()
     p.leftNote:SetText(note)
     p.guild:SetText(on and (od.caps.guild ~= "" and T("Your guild: %s"):format(od.caps.guild) or T("You are not in a guild.")) or "")
     K.Enable(p.recruit, on and od.caps.invite and (od.recruit or "") ~= "")
-    K.Enable(p.send, on and od.picked ~= nil and od.item ~= nil and od.count > 0)
-    local item = od.item and ItemName(od.item) or (od.itemText ~= "" and T("Item not known: use a link or its number.")) or T("no item yet")
+    K.Enable(p.send, on)   -- a click says what is still missing
+    local item = od.item and ItemName(od.item) or (od.itemText ~= "" and (od.itemText .. " (" .. T("the bot looks this name up") .. ")")) or T("no item yet")
     p.forText:SetText((pickedBot and pickedBot.name or T("no bot picked")) .. "  ·  " .. item ..
         (on and "  ·  " .. T("at most %d"):format(od.caps.max) or ""))
 
