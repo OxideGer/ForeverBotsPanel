@@ -1,6 +1,6 @@
 ForeverBots Panel — User Guide
 ==============================
-Version 2.12.0-beta · WoW Forever / PlayerbotV2
+Version 2.11.1 · WoW Forever / PlayerbotV2
 
 1. OPENING AND MOVING THE PANEL
 ------------------------------
@@ -73,12 +73,13 @@ to switch horizontal/vertical layout. Key bindings are under Key Bindings → Ad
 The raid marker bar assigns one of eight raid icons to your target. Click an icon again or right-click it to clear; the X button
 clears the target's mark. Raid rules allow only the leader and assistants to set marks. Set it to off, with mini bar or always
 in settings, or use /fbp marks.
+/fbp marks group hides the bar while you are alone.
 
 6. USEFUL CHAT COMMANDS
 ----------------------
 /fbp · /fbp bots · /fbp settings · /fbp mini · /fbp full · /fbp collapse
 /fbp lock | unlock · /fbp scale 0.6-1.5 · /fbp miniscale 0.6-2.0
-/fbp marks off|mini|always · /fbp minimap · /fbp echo on|off
+/fbp marks off|mini|always|group · /fbp minimap · /fbp echo on|off
 /fbp lang en|gb|de|es|mx|fr|it|br|ru|ko|cn|tw · /fbp reset · /fbp help
 
 The panel saves its layout and selected language. If an order is refused or does not behave as expected, check that you have
@@ -116,12 +117,3 @@ bag room, tools, camp): green is fine, yellow the bot fetches it itself, red onl
 sends every bot with a yellow mark to the repair and trade vendors of this map and back; With plan purchases adds the
 buys of your last supply plan. The last answer and progress lines show under the tabs; finished steps also appear in the
 chat.
-
-ALL BOTS (sidebar, under My Bots) — needs the ForeverBots modules on the server. "All Bots" are your bots logged in as
-bots in your party or raid; never players, other players' bots or alts. Left: what they carry, one line per item, with
-how many the server keeps back and why (quest need, upgrade, locked ...). Select Items, then click lines (up to 32) for
-Sell All. Distribute Gear gives spare gear to the worst equipped bot that can really use it; Share Quest Items hands
-quest items a bot has beyond its own quests to bots that still need them. Every order shows a preview first (who, what,
-how many, gold, and a warning for better-than-grey, soulbound and bind-on-equip items); Confirm runs exactly that
-preview within 60 seconds, Discard drops it, Stop ends a running order. In the Inventory tab, Sell sells the picked
-stack or part of it (Full Stack, or type the amount) after a preview: the bot walks to a vendor.
