@@ -1,20 +1,62 @@
-# 🤖 ForeverBots Panel 2.11.1
+# 🎒 ForeverBots Panel 2.12.0-beta4
 
-A small update that clears up the Mini Bar, based on your feedback. Big thanks to AveenZero! 💛
+💀 **Go Loot**: every bot runs to its own corpse. Once, or after every fight until you log out.
+👗 **Transmog**: give a bot a fixed look, slot by slot. Right in the Creator too. Its real gear and stats stay.
+📜 **Guild Orders**: "Bring me 20 Copper Ore." A bot of your guild or group sets off, gets it and mails it to you. The log shows how it is going.
+🏰 **Take In**: bots of other guilds can join yours.
 
-🎯 **Raid markers only when you need them**
-New setting **Markers only in a group**: the marker bar hides while you play alone and comes back when you join a group. Turn it on in the settings or with /fbp marks group.
+Needs a server that has these features switched on.
 
-🚫 **Clearer "remove mark" button**
-The x looked like it closes the bar. It is now a crossed-out mark with its own spot next to the icons.
+# 🎒 ForeverBots Panel 2.12.0-beta3
 
-🟨 **Back to the full panel**
-The button on the Mini Bar is bigger and framed in gold, so you can't miss it.
+**One inventory for all your bots**
+Everything your group or raid bots carry, in one searchable list. Hover an item to see which bot has it.
 
-❗ **See what asks first**
-A small **!** marks buttons like Delete Target and Abandon All that open a confirmation before anything happens.
+🤝 **Give to Me**: the bots walk up one after the other and trade you what you picked.
+📬 **Mail to Me**: they send it by mail instead, wherever they are.
+💰 **Sell All**: pick items and let the bots sell them at a vendor.
+👀 Every order shows a preview first. Quest items a bot still needs stay with it.
 
-🔧 **Fixed**
-The profession icons in the ForeverBots Creator show up again.
+Needs a server that has these features switched on.
 
-🌍 The new texts are available in all panel languages. Spotted an odd translation? Let us know!
+🏕️ **ForeverBots Panel v2.12.0-beta – ForeverBots Remote**
+
+Manage your bots' bags, gear, crafts and camp right from the panel. ⚔️
+Needs a server that runs **ForeverBots Remote**. The server checks every action.
+
+**🎒 Inventory** (new tab in the Bot Window)
+• Bags, worn gear, bank and keys, with search and filter.
+• Move, split, equip, **Give** (to you or a group bot) and **Enchant**. The piece never leaves the bot.
+
+**🛡️ Equipment** (sidebar)
+• Every bot of yours, alts too, with item level and durability. Their bags are one click away.
+
+**⚒️ Professions** (sidebar)
+• Recipes and what each bot can craft now. See who has the reagents.
+• **Plan** shows what's missing; **Craft** places the order.
+
+**🔥 Camp** (sidebar)
+• **Camp Manager**: which bot can place what. **Place It Here** sends one to you.
+• **Supplies**: plan the materials, then **Buy** or **Buy + Gather**.
+• **Adventure**: 9 checks per bot. **Prepare for Adventure** sends them to repair and shop.
+
+**🧬 ForeverBots Creator**
+• New **6. Professions**: pick **Primary 1** and **Primary 2** yourself, or leave them on **Automatic (by class)**.
+• Every bot still gets the secondary professions (Cooking, Fishing, First Aid on Classic).
+
+**✨ Polish**
+• Real gaming terms in every language (Upgrade, Sidegrade, iLvl ...).
+• Every label fits its button: long ones shrink a size instead of being cut.
+• Mini bar: the raid marker bar snaps to **all four edges**, flat or upright, and turns with the bar.
+• Inventory: **Let Go** is now **Deselect**, **Worn** is now **Equipped**.
+
+**👥 All Bots** (sidebar)
+• Everything your group bots carry, in one list.
+• **Sell All**, **Distribute Gear** and **Share Quest Items**: always a preview first, then **Confirm**.
+• **Sell** a single stack (or part of it) from the Inventory tab.
+• Needs the matching modules on the server.
+
+**🌍 All languages**: every new text is translated.
+
+📦 Replace the `ForeverBotsPanel` folder in `Interface\AddOns`, then `/reload`.
+Beta: report issues in 🐛・beta-bug-reports.

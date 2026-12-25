@@ -2508,10 +2508,11 @@ local function Build()
     sline:SetPoint("TOPLEFT", side, "TOPRIGHT", 0, 0)
     sline:SetPoint("BOTTOMLEFT", side, "BOTTOMRIGHT", 0, 0)
     f.nav = {}
+    local pitch = math.min(42, math.floor((H - HEAD_H - FOOT_H - 66) / #NAV))   -- all of them above the New Bot button
     for i, def in ipairs(NAV) do
         local n = CreateFrame("Button", nil, side)
-        n:SetSize(SIDE_W - 13, 38)
-        n:SetPoint("TOPLEFT", side, "TOPLEFT", 6, -10 - (i - 1) * 42)
+        n:SetSize(SIDE_W - 13, pitch - 4)
+        n:SetPoint("TOPLEFT", side, "TOPLEFT", 6, -10 - (i - 1) * pitch)
         n.key = def.key
         n.bg = UI.Tex(n, "BACKGROUND", th.btn)
         n.bg:SetAllPoints()
@@ -2838,6 +2839,20 @@ end
 
 -- the window is open (the creator asks for the roster again after a new bot)
 function M.IsShown() return win ~= nil and win:IsShown() end
+
+function M.OpenInventory(checkOnly)
+    if not (pages.inventory and ns.InventoryPage and ns.Remote and ns.Remote.Inventory
+        and ns.Net and ns.Net.Ready()) then
+        return false
+    end
+    if checkOnly then return true end
+    if not win then Build() end
+    ShowSection("bots")
+    if not win:IsShown() then win:Show() end
+    ShowTab("inventory")
+    if win.Raise then win:Raise() end
+    return true
+end
 
 -- opens the window on one section (the panel's Group Quests button)
 function M.OpenSection(key)

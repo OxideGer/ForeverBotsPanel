@@ -1,6 +1,6 @@
 ForeverBots Panel — Guía de uso
 ===============================
-Versión 2.11.1 · WoW Forever / PlayerbotV2
+Versión 2.12.0-beta4 · WoW Forever / PlayerbotV2
 
 1. ABRIR Y MOVER EL PANEL
 -------------------------
@@ -121,3 +121,13 @@ pociones de sanación y maná, vendas, espacio en bolsas, herramientas, campamen
 bot, rojo solo lo puedes resolver tú. Preparar aventura envía a cada bot con marca amarilla a los vendedores de
 reparación y comercio de este mapa y de vuelta; Con compras del plan añade las compras de tu último plan de suministros.
 La última respuesta y el progreso aparecen bajo las pestañas; los pasos terminados también salen en el chat.
+
+TODOS LOS BOTS (barra lateral, bajo Mis bots) — necesita los módulos de ForeverBots en el servidor. «Todos los bots» son
+tus bots conectados como bots en tu grupo o banda; nunca jugadores, bots ajenos ni alters. Izquierda: lo que llevan, una
+línea por objeto, con cuántos guarda el servidor y por qué (misión, mejora, cerrado ...). Con «Elegir objetos» y clic en
+líneas (hasta 32) eliges para «Vender todo». «Repartir equipo» da el equipo sobrante al bot peor equipado que de verdad
+pueda usarlo; «Compartir objetos de misión» da los objetos de misión que a un bot le sobran a los bots que aún los
+necesitan. Cada orden muestra antes una vista previa (quién, qué, cuántos, oro y un aviso para objetos mejores que gris,
+ligados y que se ligan al equiparse); «Confirmar» ejecuta exactamente esa vista previa en 60 segundos, «Descartar» la
+quita, «Parar» detiene una orden en curso. En la pestaña Inventario, «Vender» vende la pila elegida o parte de ella
+(«Pila entera» o escribe la cantidad) tras una vista previa: el bot va a un vendedor.
