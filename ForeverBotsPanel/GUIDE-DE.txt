@@ -1,6 +1,6 @@
 ForeverBots Panel — Anleitung
 =============================
-Version 2.12.0-beta5 · WoW Forever / PlayerbotV2
+Version 2.12.0-beta6 · WoW Forever / PlayerbotV2
 
 1. PANEL ÖFFNEN UND VERSCHIEBEN
 -------------------------------
@@ -156,3 +156,5 @@ Post, egal wie lange es dauert. Ein Bot deiner Gruppe verlässt sie dafür; er k
 abbrichst oder wenn er stirbt. Das Auftragsprotokoll zeigt, was passiert ist. „Aufnehmen“ holt einen Bot aus einer anderen
 Gilde in deine (wie /ginvite); ein Gildenmeister lehnt ab und flüstert dir den Grund. Ohne Gilde erstellt ein Spielleiter eine
 mit: .guild create "Name". Auch mit /fbp orders.
+Wenn der Server es erlaubt, besorgt der Bot auch alle Materialien für ein Rezept, das er kennt, stellt zuerst die Zwischenprodukte
+her und kauft nur im Notfall Fehlendes im Auktionshaus. Das Auftragsprotokoll zeigt jeden Schritt.

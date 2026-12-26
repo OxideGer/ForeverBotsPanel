@@ -1,6 +1,6 @@
 ForeverBots Panel — Guia do usuário
 ====================================
-Versão 2.12.0-beta5 · WoW Forever / PlayerbotV2
+Versão 2.12.0-beta6 · WoW Forever / PlayerbotV2
 
 ABRIR E CONFIGURAR
 ------------------
@@ -119,3 +119,5 @@ PEDIDOS (barra lateral) — escolha um bot da sua guilda ou grupo, um item (Shif
 quantidade. O bot tira das bolsas, coleta, caça ou cria e envia a você pelo correio. Um bot do seu grupo sai dele para
 isso e volta quando termina, se você cancelar ou se ele morrer. O Registro mostra o que aconteceu. Acolher traz para a
 sua guilda um bot de outra; um mestre de guilda recusa. Também: /fbp orders.
+Se o servidor permitir, o bot também consegue todos os materiais de uma receita que conhece, fabrica primeiro as partes e só em
+último caso compra o que falta na casa de leilões. O registro mostra cada etapa.

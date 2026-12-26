@@ -1,6 +1,6 @@
 ForeverBots Panel — User Guide
 ==============================
-Version 2.12.0-beta5 · WoW Forever / PlayerbotV2
+Version 2.12.0-beta6 · WoW Forever / PlayerbotV2
 
 1. OPENING AND MOVING THE PANEL
 ------------------------------
@@ -145,3 +145,5 @@ the amount. The bot takes it from its bags, gathers, hunts or makes it and mails
 your group leaves the group for it; it comes back when it is done, when you cancel, or when it dies. Order Log shows what
 happened. Take In brings a bot of another guild into yours (so does /ginvite); a guild master refuses and whispers you why.
 Without a guild, a game master makes one with: .guild create "Name". Also /fbp orders.
+If the server allows it, the bot also gets every material for a recipe it knows, makes the parts first and buys what is
+still missing at the auction house as a last resort. Order Log shows each step.

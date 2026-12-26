@@ -1,6 +1,6 @@
 ForeverBots Panel — Guía de uso
 ==============================
-Versión 2.12.0-beta5 · WoW Forever / PlayerbotV2
+Versión 2.12.0-beta6 · WoW Forever / PlayerbotV2
 
 ABRIR Y CONFIGURAR
 ------------------
@@ -121,3 +121,5 @@ ENCARGOS (barra lateral) — elige un bot de tu hermandad o grupo, un objeto (Ma
 y la cantidad. El bot lo saca de sus bolsas, lo recolecta, lo caza o lo fabrica y te lo envía por correo. Un bot de tu
 grupo lo deja para eso y vuelve cuando termina, si cancelas o si muere. El Registro muestra lo que ha pasado. Acoger
 trae a tu hermandad un bot de otra; un maestro de hermandad se niega. También: /fbp orders.
+Si el servidor lo permite, el bot también consigue todos los materiales de una receta que conoce, fabrica primero las piezas y,
+solo como último recurso, compra lo que falta en la casa de subastas. El registro muestra cada paso.

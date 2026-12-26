@@ -12649,6 +12649,24 @@ do
     end
 end
 
+-- v2.12.0-beta6: the steps of a guild order that makes its item from parts.
+do
+    local V = {
+        ["gets a part"] = { deDE = "besorgt ein Material", esES = "consigue un material", frFR = "va chercher un composant", itIT = "si procura un materiale", ptBR = "está obtendo um material", ruRU = "добывает материал", koKR = "재료를 구하는 중", zhCN = "正在获取材料", zhTW = "正在取得材料" },
+        ["buys a part from a vendor"] = { deDE = "kauft ein Material beim Händler", esES = "compra un material a un vendedor", frFR = "achète un composant à un marchand", itIT = "compra un materiale da un mercante", ptBR = "compra um material de um vendedor", ruRU = "покупает материал у торговца", koKR = "상인에게서 재료를 삽니다", zhCN = "向商人购买材料", zhTW = "向商人購買材料" },
+        ["is crafting"] = { deDE = "stellt etwas her", esES = "fabrica algo", frFR = "fabrique quelque chose", itIT = "crea qualcosa", ptBR = "está fabricando algo", ruRU = "изготавливает предмет", koKR = "제작 중", zhCN = "正在制作", zhTW = "正在製作" },
+        ["buys a part at the auction house"] = { deDE = "kauft ein Material im Auktionshaus", esES = "compra un material en la casa de subastas", frFR = "achète un composant à l'hôtel des ventes", itIT = "compra un materiale alla casa d'aste", ptBR = "compra um material na casa de leilões", ruRU = "покупает материал на аукционе", koKR = "경매장에서 재료를 삽니다", zhCN = "在拍卖行购买材料", zhTW = "在拍賣場購買材料" },
+        ["takes a part from the mailbox"] = { deDE = "holt ein Material aus dem Briefkasten", esES = "recoge un material del buzón", frFR = "récupère un composant dans la boîte aux lettres", itIT = "ritira un materiale dalla cassetta postale", ptBR = "pega um material na caixa de correio", ruRU = "забирает материал из почтового ящика", koKR = "우체통에서 재료를 꺼냅니다", zhCN = "从邮箱取出材料", zhTW = "從郵箱取出材料" },
+        ["got stuck making it"] = { deDE = "kam beim Herstellen nicht weiter", esES = "se atascó al fabricarlo", frFR = "est resté bloqué pendant la fabrication", itIT = "si è bloccato durante la creazione", ptBR = "travou ao fabricar", ruRU = "не смог изготовить", koKR = "제작 도중 막혔습니다", zhCN = "制作时卡住了", zhTW = "製作時卡住了" },
+    }
+    for key, t in pairs(V) do
+        for code, v in pairs(t) do
+            local tbl = FBP_LOCALES[code]
+            if tbl and tbl[key] == nil then tbl[key] = v end
+        end
+    end
+end
+
 -- v2.12.0-beta5, language pass. Corrections first (they replace the texts above), then the dungeon names. German names are
 -- the ones of the game (LFGDungeons.db2). A dungeon without a sure official name stays English.
 do

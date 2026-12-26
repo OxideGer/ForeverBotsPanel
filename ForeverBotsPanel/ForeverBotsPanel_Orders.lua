@@ -24,10 +24,12 @@ local EVENT = {
     taken = "takes the order", resumed = "goes on with the order", left = "leaves the group and sets off", spot = "tries another place",
     progress = "is making progress", died = "died and comes back", mailed = "is done and mailed it to you", failed = "gave the order up",
     cancelled = "order cancelled", called = "was called back, order over", returned = "is back in your group",
+    fetch = "gets a part", buy = "buys a part from a vendor", make = "is crafting", auction = "buys a part at the auction house",
+    pickup = "takes a part from the mailbox",
     lost = "did not get back to you", refused = "does not take the order", joined = "joined your guild",
 }
 local WHY = { bags = "had it in its bags", craft = "makes it itself", mail = "the mail failed", map = "had to leave the continent",
-              source = "found no more of it", time = "took too long",
+              source = "found no more of it", stuck = "got stuck making it", time = "took too long",
               unknown = "does not know this item", bound = "soulbound", owned = "belongs to another player",
               not_guild = "only takes orders from its guild or group", in_group = "is busy with its group", busy = "already works for someone else" }
 local STATE = { work = "working", mail = "mailing", wait = "waits: bot or you offline", back = "on its way back" }

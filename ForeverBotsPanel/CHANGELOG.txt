@@ -1,6 +1,15 @@
 ForeverBots Panel — Changelog
 =============================
 
+v2.12.0-beta6
+-------
+ENGLISH
+
+  * Guild Orders: when the server allows it, a bot now gets every material for a recipe it knows, makes the parts first and
+    then the item. The auction house is only used for parts it can get in no other way.
+  * The order log shows each step: which part the bot gets, buys or crafts, and where.
+  * Needs the matching server version with the feature switched on; nothing changes on an older one.
+
 v2.12.0-beta5
 -------
 ENGLISH
