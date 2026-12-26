@@ -1,0 +1,77 @@
+# ForeverBots Panel: what changed in each version
+
+Newest first. Every version has its own branch `ForeverBotsPanel-beta/<version>`, 2.12.0-beta2 and -beta3 excepted. The text for players is in
+[CHANGELOG.txt](ForeverBotsPanel/CHANGELOG.txt); this page adds the reasons, the files and what the server needs.
+
+A page whose server feature is missing or switched off says so, stays hidden or is greyed out. Switches are in `playerbot.conf`.
+
+## 2.12.0-beta11
+**Guild Orders: the item list by rank**
+- Tabs Apprentice, Journeyman, Expert, Artisan and All, opened at Apprentice. Before, one long list without ranks.
+- Finished items on the left, materials on the right, each with its number of hits. Two requests per page, one for each column.
+- Every line shows rank and skill of the recipe and the level needed to use the item.
+- Herbalism and Skinning make nothing: their materials fill both columns. Skinning has no rank tabs.
+- **Files:** `ForeverBotsPanel_Orders.lua`, `ForeverBotsPanel_Locales.lua`
+- **Server:** item lists version 2 (last field of `ORDER_CAPS_RESP`). With another version "Choose Item" is greyed out.
+
+## 2.12.0-beta10
+**Guild Orders: choose the item from a list**
+- New tab "Choose Item": the professions as icons, what they make and what they need. A click puts the item into the order, so nobody depends
+  on shift-click.
+- With a bot picked, the list marks what this bot can already make.
+- The magnifying glass searches all items by a part of the name, from two letters on. It asks half a second after the last key.
+- **Files:** `ForeverBotsPanel_Orders.lua`, `ForeverBotsPanel_Professions.lua` (names and icons), all guides
+- **Server:** `ORDER_ITEMS_REQ`, item lists version 1
+
+## 2.12.0-beta9
+**Go Loot in one place**
+- The Raid Inventory had the same two buttons as the Utility tab. They are gone there, and the list of bots uses the room.
+- Fixed: after a `/reload` the on/off button could switch on what was on already. It now asks the server first.
+- **Files:** `ForeverBotsPanel_AllBots.lua`
+- **Confirmed in game:** Go Loot once and on/off
+
+## 2.12.0-beta8
+**Guild Orders: the way to the mailbox**
+- The list and the log show "on the way to the mailbox", and when no mailbox can be reached.
+- **Server:** the version that mails at a mailbox. Nothing changes on an older one.
+
+## 2.12.0-beta7
+**Transmog for your own characters played as bots**
+- A clear message when the server has it switched off, instead of an error.
+- **Server:** `Playerbot.Remote.Wardrobe.AltBots.Enable = 1`
+
+## 2.12.0-beta6
+**Guild Orders: parts first**
+- The log shows every step: which part the bot gets, buys or crafts, and where.
+- **Server:** `Playerbot.GuildOrders.CraftParts = 1`, and `AuctionMaxGold` above 0 for the auction house
+
+## 2.12.0-beta5
+**Raid Inventory, and corrections after the first game test**
+- "All Bots" is now "Raid Inventory" and looks like the inventory of My Bots, for all bots or a single one.
+- Trade or mail to another player or bot, not only to yourself.
+- Fixed: shift-click on an item, in Guild Orders and for links in chat. Items can be dragged into the field, or typed by name.
+- "Send Order" says what is missing; the log shows why a bot refused.
+- Translations reviewed in all languages, not by native speakers.
+- **Server:** the version with `GET_ITEMS` receivers. An older one keeps the old choices.
+- **Confirmed in game:** trade and mail
+
+## 2.12.0-beta4
+**Go Loot, Transmog and Guild Orders**
+- Go Loot in All Bots, the Utility tab, the mini bar and as `/fbp goloot [on | off]`.
+- Transmog: a new tab in My Bots and a button in the ForeverBots Creator, with an item search.
+- Guild Orders: a new page in the side bar with running orders, a log and "Take In" for bots of other guilds. Also `/fbp orders`.
+- **New files:** `ForeverBotsPanel_Wardrobe.lua`, `ForeverBotsPanel_Orders.lua`
+- **Server:** `Playerbot.Remote.GoLoot.Enable`, `Playerbot.Remote.Wardrobe.Enable`, `Playerbot.GuildOrders.Enable = 1`
+
+## 2.12.0-beta3 (not kept as a branch)
+**All Bots: Give to Me and Mail to Me**
+- Pick items from the bags of all group bots and get them by trade or mail, with a preview.
+- Search box; the tooltip shows which bot carries how many.
+- **Server:** `Playerbot.Remote.GetItems.Enable = 1`
+
+## 2.12.0-beta and older
+See [CHANGELOG.txt](ForeverBotsPanel/CHANGELOG.txt). 2.12.0-beta brought ForeverBots Remote: inventory, equipment, professions and camp.
+
+## How each version is tested
+Lua syntax check and load tests outside the game: beta4 to beta7 in eleven client languages, since beta8 in twelve. "Confirmed in game" is named
+above; everything else still waits for the game test.

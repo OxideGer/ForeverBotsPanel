@@ -4,6 +4,8 @@ World of Warcraft add-on: the control panel for the player bots of ForeverCore (
 
 **Install:** copy the folder `ForeverBotsPanel` into `Interface/AddOns`. Guides in several languages are inside it, and so is `CHANGELOG.txt`.
 
+**What changed in each version:** [CHANGES.md](CHANGES.md), with reasons, files and what the server needs.
+
 ## Branches
 
 | Branch | Holds |
