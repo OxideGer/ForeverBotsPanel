@@ -1,6 +1,6 @@
 ForeverBots Panel — User Guide
 ==============================
-Version 2.12.0-beta6 · WoW Forever / PlayerbotV2
+Version 2.12.0-beta7 · WoW Forever / PlayerbotV2
 
 1. OPENING AND MOVING THE PANEL
 ------------------------------
@@ -138,7 +138,7 @@ it going after each fight until you switch it off or log out. What a bot takes f
 TRANSMOG (tab in My Bots, and a button in the Creator) — gives a bot a fixed look. Pick a slot, type part of an item name and
 click a result; Ctrl-click tries it on yourself, right-click on the slot takes the look off, All own gear clears every slot. Only items the
 bot's class can wear are offered, the level does not matter. Gear and stats stay, and the look stays when the bot gets new
-gear. Your own characters played as bots keep their own transmog.
+gear. If the server allows it, this also works for your own characters while they play as bots; their own outfits stay unchanged.
 
 GUILD ORDERS (sidebar) — pick a bot of your guild or group, an item (shift-click it anywhere, drag it into the field or type its name) and
 the amount. The bot takes it from its bags, gathers, hunts or makes it and mails it to you, however long that takes. A bot of

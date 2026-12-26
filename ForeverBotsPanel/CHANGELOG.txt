@@ -1,6 +1,15 @@
 ForeverBots Panel — Changelog
 =============================
 
+v2.12.0-beta7
+-------
+ENGLISH
+
+  * Transmog: also for your own characters while they play as bots, when the server allows it. The look only shows while the
+    character is a bot; the outfits you made for it are not changed.
+  * A clear message when the server has this switched off.
+  * Needs the matching server version with Playerbot.Remote.Wardrobe.AltBots.Enable = 1.
+
 v2.12.0-beta6
 -------
 ENGLISH

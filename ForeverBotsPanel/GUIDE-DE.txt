@@ -1,6 +1,6 @@
 ForeverBots Panel — Anleitung
 =============================
-Version 2.12.0-beta6 · WoW Forever / PlayerbotV2
+Version 2.12.0-beta7 · WoW Forever / PlayerbotV2
 
 1. PANEL ÖFFNEN UND VERSCHIEBEN
 -------------------------------
@@ -147,8 +147,8 @@ mehr kämpft.
 TRANSMOG (Reiter in „Meine Bots“ und Knopf im Creator) – gibt einem Bot ein festes Aussehen. Wähle einen Platz, tippe einen
 Teil des Itemnamens und klicke ein Ergebnis an. Strg-Klick probiert es an dir selbst an, Rechtsklick auf den Platz entfernt
 das Aussehen, „Alles eigene“ leert alle Plätze. Angeboten wird nur, was die Klasse tragen kann; die Stufe ist egal.
-Ausrüstung und Werte bleiben, und das Aussehen bleibt auch bei neuer Ausrüstung. Deine eigenen, als Bot gespielten
-Charaktere behalten ihr eigenes Transmog.
+Ausrüstung und Werte bleiben, und das Aussehen bleibt auch bei neuer Ausrüstung. Erlaubt es der Server, geht das
+auch bei deinen eigenen Charakteren, solange sie als Bot laufen; ihre eigenen Outfits bleiben unverändert.
 
 GILDENAUFTRÄGE (Seitenleiste) – wähle einen Bot deiner Gilde oder Gruppe, einen Gegenstand (Shift-Klick,
 ins Feld ziehen oder Namen eintippen) und die Anzahl. Der Bot nimmt ihn aus seinen Taschen, sammelt, jagt oder stellt ihn her und schickt ihn dir per

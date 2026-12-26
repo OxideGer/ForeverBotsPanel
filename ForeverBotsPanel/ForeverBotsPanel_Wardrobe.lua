@@ -11,7 +11,7 @@ if not (K and ns.Remote and ns.Manager.AddPage) then return end
 local R = ns.Remote
 local T, I = K.T, K.I
 for _, m in ipairs({ "LOOK_CAPS_RESP", "LOOK_FIND_RESP", "LOOK_GET_RESP", "LOOK_SET_RESP" }) do ns.Net.ANSWERS[m] = true end
-R.ANSWER.own = "Your own characters keep their own transmog: companions only."
+R.ANSWER.own = "Transmog for your own characters is switched off on this server."
 R.ANSWER.unfit = "This class cannot wear that item in this slot."
 
 local W = {}

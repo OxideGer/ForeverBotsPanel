@@ -1,3 +1,10 @@
+# 🎒 ForeverBots Panel 2.12.0-beta7
+
+👗 **Transmog for your alts**: your own characters can now get a fixed look while they play as bots.
+🔒 **Your outfits are safe**: log in yourself and the character wears its own outfit again.
+
+Needs a server that has this feature switched on.
+
 # 🎒 ForeverBots Panel 2.12.0-beta6
 
 🔨 **Guild Orders from scratch**: the bot gathers the ore, smelts the bars and crafts the item. All from one order.
