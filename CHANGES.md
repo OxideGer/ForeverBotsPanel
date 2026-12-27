@@ -5,6 +5,20 @@ Newest first. Every version has its own branch `ForeverBotsPanel-beta/<version>`
 
 A page whose server feature is missing or switched off says so, stays hidden or is greyed out. Switches are in `playerbot.conf`.
 
+## 2.12.0-beta13
+**Two pages fewer**
+- "Professions" is a tab of "Guild Orders" now ("Recipes"). Both showed what bots can make; one click puts a recipe into the order.
+- "Saved" is a filter of "My Bots". It showed the same window with a shorter list.
+- Enchanting shows materials a vendor nearby sells in orange. The bot buys them first.
+- Fixed: a click on a missing recipe material gave a Lua error.
+- **Files:** `ForeverBotsPanel_Manager.lua`, `_Orders.lua`, `_Professions.lua`, `_Enchant.lua`, `_Locales.lua`
+- **Server:** `Playerbot.Enchanter.BuyReagents` for buying. Older servers work, without the orange materials.
+
+## 2.12.0-beta12
+**Fishing, enchanting, guild bank**
+- Page "Enchanting", "Fish Here" and "Stop Fishing" in the UTILITY tab, "By Mail" or "Guild Bank" for orders and the Raid Inventory.
+- **Server:** see section 13 of FEATURES.md in the PlayerbotV2 repo.
+
 ## 2.12.0-beta11
 **Guild Orders: the item list by rank**
 - Tabs Apprentice, Journeyman, Expert, Artisan and All, opened at Apprentice. Before, one long list without ranks.
