@@ -1,35 +1,194 @@
+<div align="center">
+
 # ForeverBots Panel
+
+**Build your party. Call the pulls. Gear up for the next run.**
 
 ![ForeverBots Panel – A party leader directs a tank, healer and mage in battle](assets/forever-bots-panel.png)
 
-World of Warcraft add-on: the control panel for the player bots of ForeverCore (server module PlayerbotV2).
+**WoW Forever** · **ForeverCore / PlayerbotV2** · **12 localizations**
 
-## Which version do I need?
+[**Download Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip)  ·  [Install](#installation)  ·  [Explore the panel](#your-first-dungeon)  ·  [Beta features](#beta-features)  ·  [Version history](CHANGES.md)
 
-| Your server | Take |
-|---|---|
-| The ForeverCore package of the launcher (0.1.42 to 0.1.45.2) | the branch [ForeverBotsPanel-stable](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) (2.11.2): the 2.11.0 of the package with a fix |
-| A test server with the newer server parts | the main line `ForeverBotsPanel-dev` |
+</div>
 
-**The main line is a beta.** Many of its new features need server parts that are in no ForeverCore release yet, and the server owner has to switch
-them on. Without them, those pages are hidden, greyed out or say so. Some features are still being tested in game.
+Your tank is ready. Your healer is out of water. One bot still needs the quest, and the upgrade for your warrior is sitting in someone else's bags.
 
-**Install:** copy the folder `ForeverBotsPanel` into `Interface/AddOns`. Guides in several languages are inside it, and so is `CHANGELOG.txt`.
+**ForeverBots Panel** is a World of Warcraft addon that puts your whole party within reach. Find the missing quest, send your healer for supplies, hand over the upgrade and let your tank lead the next pull. Once the fight starts, keep your favorite orders on a compact bar and the rest of the screen clear.
 
-**Playing with the launcher?** Replacing the folder in the game is enough: the launcher keeps a panel that is newer than its own.
+## Choose your version
 
-**What changed in each version:** [CHANGES.md](CHANGES.md), with reasons, files and what the server needs.
+| If you play on… | Get this build |
+| --- | --- |
+| The ForeverCore launcher package **0.1.42 through 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · The bundled 2.11.0 panel with a fix for premature request timeouts. |
+| A test server with the matching PlayerbotV2 updates | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Try Raid Inventory, Guild Orders, Enchanting and more. |
 
-## Branches
+> [!IMPORTANT]
+> **This repository opens on the beta branch.** For the launcher versions above, use **Download Stable** at the top. The panel needs a compatible PlayerbotV2 server. Installing the addon alone cannot enable server features.
 
-| Branch | Holds |
-|---|---|
-| `ForeverBotsPanel-dev` | the main line, always the newest version (**beta**) |
-| `ForeverBotsPanel-stable` | the stable version: the one in the ForeverCore package of the launcher, plus fixes |
-| `ForeverBotsPanel-beta/<version>` | exactly that version, for example `ForeverBotsPanel-beta/2.12.0-beta7` |
+## Installation
 
-The panel is edited in the server module; every new version is copied here. Versions 2.12.0-beta2 and 2.12.0-beta3, and most versions before
-2.11.0, were not kept.
+1. Download your build above and extract the ZIP.
+2. Open the extracted folder. Copy the **inner** `ForeverBotsPanel` folder into your game's `Interface/AddOns` directory. Replace the previous addon folder if you're updating.
+3. Check that the file is at `Interface/AddOns/ForeverBotsPanel/ForeverBotsPanel.toc`.
+4. Start the game, enable **ForeverBots Panel** in the AddOns list and type **`/fbp`**.
+
+The launcher keeps an installed panel that's newer than its bundled copy.
+
+## Your first dungeon
+
+### 👥 Build a team you'll want to call back
+
+Open **TEAM** and pick a class, role and gear setup. Bring in a healer for a duo, fill the remaining party slots or use **Raid Ready** for a larger group. Once you find a lineup you like, use **Save Group** and bring it back next time with **Call Saved**.
+
+Open **TEAM → Bot Window** or type `/fbp bots`. Search **My Bots** to inspect a character's gear, bags, quests, class options and specialization. Under **Alts**, you can bring an available character from your own account along as a bot, subject to server limits. Characters already being played by someone stay under that player's control.
+
+**Try this before you queue:** choose **Equip Upgrades** to put better items from your bots' bags to use. **Regear All** rerolls their equipment, so save that button for when you actually want a fresh set.
+
+### 📜 Get everyone on the same quest
+
+**Group Quests** lines up your quest log with each bot's progress. You'll see who still needs the quest before the party leaves the quest giver.
+
+| 🟢 Complete | 🟡 In progress | 🔴 Missing |
+| --- | --- | --- |
+| Ready to turn in | Still working on objectives | Quest absent from this bot's log |
+
+Share or accept a quest, use a quest item, or turn in completed quests. **Turn In All** warns you when someone still has work to do. In **UTILITY**, use **Dungeon Finder** to choose a dungeon and role, fill missing roles and queue.
+
+### ⚔️ Take the lead or give it to your tank
+
+Let the tank set the pace with **Dungeon Lead**. Pause before a tricky pack, position the group and resume when you're ready. Prefer to call each pull yourself? Use **Pull Back** to bring enemies toward your party and **Ignore Target** to leave a selected mob alone.
+
+| Tab | What you can do mid-run |
+| --- | --- |
+| **ORDERS** | Switch between Defensive, Aggressive and Passive. Call everyone **To Me**, hold a position, retreat, rally or release after a wipe. |
+| **GROUP** | Choose a formation, spacing and follow distance. Use **Positions** to place selected roles at your feet or at your target. Bots return to their spots after combat. |
+| **TANKS** | Assign the Main Tank, raid icons and crowd control duties. Allow individual CC types and set **Boss Tactics** such as **Adds First**, **Boss First**, **No AoE** or **Tank Here** for supported encounters. |
+| **BOT** | Target one of your group bots to adjust interrupts, AoE, healer focus, pet behavior, stealth or gathering without changing the rest of the party. |
+| **UTILITY** | Manage loot, repair gear, sell junk or send a nearby bot to interact with an altar, brazier, lever or orb. |
+| **TEAM** | Call saved bots, fill a vacant role or open the Bot Window to check an individual character. |
+
+### ⭐ Put your best calls under your fingertips
+
+Type **`/fbp mini`** and right-click an order to pin it. Start with **Pull Back**, **Hold**, **To Me** and **Resume**. You can keep up to **12 favorites** and reach the rest through five flyouts covering combat, movement, tactics, quests and team management.
+
+- **Shift-click the minimap button** to swap between the full panel and mini bar. Right-click it for settings.
+- **Right-click the mini bar grip** to switch between horizontal and vertical layouts. Scale and lock the panel to fit your UI.
+- **Mark your target** with one of eight raid icons. In a raid, only the leader and assistants can place marks.
+- **Bind your controls** under *Key Bindings → AddOns → ForeverBots Panel*. Hover over a button for help and, where available, the exact command.
+
+## Between runs
+
+The following tools use **ForeverBots Remote**. Your server needs to support it. You can manage bots from your own account while they're logged in as bots. Offline saved bots are read-only.
+
+### 🎒 Find the upgrade hiding in someone's bags
+
+Sort **Equipment** by item level to spot a character who needs help, or by durability to see who needs a blacksmith. Select a bot to open its bags alongside the roster.
+
+In **Inventory**, search **Bags**, **Worn**, **Bank** and **Keys**. Compare an item with the equipped piece, split a stack, swap slots or equip an upgrade. Use **Give** to trade with your character or another bot in the group. For bank transfers, the bot needs to be near a banker.
+
+### 🔨 Turn scattered materials into finished gear
+
+In Stable, open **Professions**, select a crafter and filter by **Craftable now**. Pick a recipe and quantity, then click a reagent to find out which bot has it. **Plan** shows shortages and possible suppliers. Use **Give** to hand over the materials, then **Craft** to start the job.
+
+In the beta, you'll find the recipe list under **Guild Orders → Recipes**.
+
+### 🏕️ Make camp and prepare for the next adventure
+
+| Camp tab | What happens |
+| --- | --- |
+| **Camp Manager** | See who can place each camp feature, how far away they are and which reagents they're missing. Stand where you want it and choose **Place It Here**. |
+| **Supplies** | Choose camp features, sets and reserves. Set spending and stack limits, then review the material sources and prices. **Buy + Gather** lets bots collect nearby resources on the way to vendors. |
+| **Adventure** | Check repairs, food, drinks, healing potions, mana potions, bandages, bag space, tools and camp supplies across the group. |
+
+**Prepare for Adventure** sends bots with yellow warnings to repair and trade vendors on the current map and brings them back. Green means they're ready. Red tells you where you need to step in.
+
+## Beta features
+
+**Available on Dev with matching server modules and settings.** Some features are still being tested in game. Your server owner controls which ones are available. Unsupported controls may be hidden, disabled or show an explanation.
+
+### 💰 Raid Inventory · See the whole haul
+
+Open **Raid Inventory** after a run and see what your own bots in the party or raid are carrying, including your alts playing as bots. Hover over a stack to see who has it and what the server is reserving for that character.
+
+- Pick up to **32 items** and preview the quantities, recipients and costs before confirming a trade, mail delivery or vendor sale.
+- **Distribute Gear** gives spare equipment to the worst-equipped eligible bot that can use it. **Share Quest Items** passes surplus quest items to bots still working on the quest. Both actions skip your alts.
+- **Guild Bank** deposits selected items through guild bots near a vault. The guild needs a bank tab and the bot needs permission to use it.
+
+For the next pull, switch on **Go Loot**. Once the group is out of combat, bots loot nearby corpses according to the group's loot rules. Run it once or keep it active after each fight.
+
+### 📦 Guild Orders · Follow an item from recipe to mailbox
+
+Open **`/fbp orders`**, choose a bot from your guild or group, then drag an item into the order or search by name. Browse by profession and rank, check the required skill and see what the selected bot already knows how to make.
+
+Order a finished item and follow the **Order Log** as the bot gathers, hunts, buys materials or crafts intermediate parts. With full sourcing enabled, it can even check the auction house as a last resort. Choose delivery **By Mail** or to the **Guild Bank**.
+
+A party bot leaves the group while it works and returns when the order finishes, you cancel it or the bot dies. Send your crafter out before you need them in the dungeon.
+
+### ✨ Enchanting · Put your enchanter to work
+
+Use **`/fbp enchant`** to select a bot and an enchant. Place your gear in the trade window's **Will not be traded** slot. The bot uses its materials and the item stays yours.
+
+**Disenchant My Items** returns the resulting materials to you. **Collect & Disenchant** gathers green or better items nobody can use from across the group. Review the list before confirming. The enchanter keeps the resulting materials.
+
+> [!WARNING]
+> Disenchanting permanently destroys the selected items.
+
+### 🎣 Fish Here · Take a break by the water
+
+Stand at a fishing spot and try **`/fbp fish 20`**. Bots with Fishing and a pole cast until the catch target is reached, you move away, call them back or choose **Stop Fishing**.
+
+### 🧥 Transmog · Give your team a signature look
+
+Open **My Bots → Transmog**, pick a slot and search by item name. Ctrl-click a result to preview it on yourself. Your bot keeps the look through gear upgrades without changing its stats. Servers can separately allow this for alts playing as bots while preserving their own outfits.
+
+## Quick reference
+
+| Command | Action |
+| --- | --- |
+| `/fbp` | Show or hide the panel |
+| `/fbp bots` | Open the Bot Window |
+| `/fbp mini` · `/fbp full` | Switch layouts |
+| `/fbp marks group` | Hide the marker bar while solo |
+| `/fbp settings` | Adjust language, scale, visibility and layout |
+| `/fbp help` | Show command help |
+
+<details>
+<summary><strong>Having trouble with an order?</strong></summary>
+
+- **One bot isn't responding?** For **BOT** actions, target your own bot in the group first. Most group orders affect your bots in the current party or raid.
+- **A command appeared in chat?** Most orders travel quietly through the addon channel. If the client places a command in the chat box, press Enter to send it.
+- **A page is missing?** Check your server's PlayerbotV2 version and enabled features. A newer panel cannot supply a missing server module.
+
+</details>
+
+## Guides for all 12 localizations
+
+Choose your language in **Settings** or type `/fbp lang` followed by the code below. These links open the Dev guides. Your download includes the guides for your exact build.
+
+| Language | Code | Language | Code |
+| --- | --- | --- | --- |
+| [English (US)](ForeverBotsPanel/GUIDE-EN.txt) | `en` | [English (UK)](ForeverBotsPanel/GUIDE-EN-GB.txt) | `gb` |
+| [Deutsch](ForeverBotsPanel/GUIDE-DE.txt) | `de` | [Français](ForeverBotsPanel/GUIDE-FR.txt) | `fr` |
+| [Español](ForeverBotsPanel/GUIDE-ES.txt) | `es` | [Español (México)](ForeverBotsPanel/GUIDE-ES-MX.txt) | `mx` |
+| [Italiano](ForeverBotsPanel/GUIDE-IT.txt) | `it` | [Português (Brasil)](ForeverBotsPanel/GUIDE-PT-BR.txt) | `br` |
+| [Русский](ForeverBotsPanel/GUIDE-RU.txt) | `ru` | [한국어](ForeverBotsPanel/GUIDE-KO.txt) | `ko` |
+| [简体中文](ForeverBotsPanel/GUIDE-ZH-CN.txt) | `cn` | [繁體中文](ForeverBotsPanel/GUIDE-ZH-TW.txt) | `tw` |
+
+## Version history
+
+Read the [player changelog](ForeverBotsPanel/CHANGELOG.txt) for release highlights or [CHANGES.md](CHANGES.md) for implementation details and server requirements.
+
+<details>
+<summary><strong>Branches and archived builds</strong></summary>
+
+Development takes place in the server module. New panel versions are copied here.
+
+- `ForeverBotsPanel-dev` tracks the latest beta.
+- `ForeverBotsPanel-stable` tracks the launcher build plus fixes.
+- `ForeverBotsPanel-beta/<version>` preserves individual snapshots. Versions 2.12.0-beta2 and 2.12.0-beta3 and most builds before 2.11.0 were not archived.
+
+</details>
 
 ## Copyright and license
 
