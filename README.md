@@ -8,7 +8,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 localizations**
 
-[**Download Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip)  ·  [Install](#installation)  ·  [Explore the panel](#your-first-dungeon)  ·  [Beta features](#beta-features)  ·  [Version history](CHANGES.md)
+[**Download Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip)  ·  [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki) · [Install](#installation)  ·  [Explore the panel](#your-first-dungeon)  ·  [Beta features](#beta-features)  ·  [Version history](CHANGES.md)
 
 </div>
 
@@ -39,7 +39,7 @@ The launcher keeps an installed panel that's newer than its bundled copy.
 
 ### 👥 Build a team you'll want to call back
 
-Open **TEAM** and pick a class, role and gear setup. Bring in a healer for a duo, fill the remaining party slots or use **Raid Ready** for a larger group. Once you find a lineup you like, use **Save Group** and bring it back next time with **Call Saved**.
+Open **TEAM → Bot Recruitment** (`/fbp hire`) and pick a class, role and gear setup. Bring in a healer for a duo, fill the remaining party slots or use **Raid Ready** for a larger group. Once you find a lineup you like, use **Save Group** and bring it back next time with **Call Saved**.
 
 Open **TEAM → Bot Window** or type `/fbp bots`. Search **My Bots** to inspect a character's gear, bags, quests, class options and specialization. Under **Alts**, you can bring an available character from your own account along as a bot, subject to server limits. Characters already being played by someone stay under that player's control.
 
