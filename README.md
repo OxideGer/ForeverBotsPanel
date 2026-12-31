@@ -27,6 +27,16 @@ them on. Without them, those pages are hidden, greyed out or say so. Some featur
 The panel is edited in the server module; every new version is copied here. Versions 2.12.0-beta2 and 2.12.0-beta3, and most versions before
 2.11.0, were not kept.
 
-## License
+## Copyright and license
 
-[GPL-2.0](LICENSE). Parts are ported from the ForeverBots add-on by Karrz (GPL-2.0); the source files name them.
+Copyright (C) 2026 Tempritscher (OxideGer)
+
+Parts are ported from the ForeverBots add-on by Karrz (GPL-2.0) and stay under their own copyright; the source files name them.
+
+Licensed under the [GNU General Public License, version 2](LICENSE). You may use, change and share this add-on. If you share it, changed or not:
+
+- keep the copyright notices and the license,
+- say clearly what you changed,
+- make the complete source code available under the same license.
+
+Passing this code off as your own or putting it into a closed-source project is not allowed.
