@@ -1,5 +1,7 @@
 # ForeverBots Panel
 
+![ForeverBots Panel – A party leader directs a tank, healer and mage in battle](assets/forever-bots-panel.png)
+
 World of Warcraft add-on: the control panel for the player bots of ForeverCore (server module PlayerbotV2).
 
 ## Which version do I need?
