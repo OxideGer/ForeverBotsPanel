@@ -2,12 +2,16 @@
 
 World of Warcraft add-on: the control panel for the player bots of ForeverCore (server module PlayerbotV2).
 
-**This branch is version 2.11.2:** the version of the ForeverCore package (2.11.0) with one fix for requests that timed out before they were sent. It
-runs on the same servers. 2.11.1 was never released and is not part of it.
+**This branch is the stable version: 2.11.2.** It is the version of the ForeverCore package (2.11.0, in 0.1.42 to 0.1.45.2) with one fix: requests no
+longer time out before they are sent. It runs on the same servers.
 
 **Install by hand:** copy the folder `ForeverBotsPanel` into `Interface/AddOns`. Guides are inside it.
 
 **What changed in each version:** [CHANGELOG.txt](ForeverBotsPanel/CHANGELOG.txt)
+
+**Playing with the launcher?** Replacing the folder in the game is enough: the launcher keeps a panel that is newer than its own.
+
+Newer versions are on the main line `ForeverBotsPanel-dev`. They are a beta and need newer server parts.
 
 ## Copyright and license
 
