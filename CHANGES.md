@@ -5,6 +5,22 @@ Newest first. Every version has its own branch `ForeverBotsPanel-beta/<version>`
 
 A page whose server feature is missing or switched off says so, stays hidden or is greyed out. Switches are in `playerbot.conf`.
 
+## 2.12.0-beta15
+**Requests no longer time out before they are sent**
+- The answer timer (6 seconds) started when a request was queued. While the game throttles add-on messages, a window reported "timeout" before
+  anything was sent, and the request still went out later. The timer now starts when the last part is sent.
+- A request that waits about 30 seconds is dropped unsent, so a second click cannot run an action twice.
+- Reported by moriaty1228-crypto: https://github.com/Karrz1/Karrz-playerbots-wow-forever/issues/82
+- All source files carry the copyright notice.
+- **Files:** `ForeverBotsPanel_Net.lua`
+- **Server:** nothing new
+
+## 2.11.2
+**The same fix for the version in the ForeverCore package**
+- Based on 2.11.0, without the changes of 2.11.1.
+- **Files:** `ForeverBotsPanel_Net.lua`
+- **Server:** nothing new
+
 ## 2.12.0-beta14
 **Collect & Disenchant**
 - Page "Enchanting": new button "Collect & Disenchant". The bots of the group, your own characters among them, bring the picked bot the green
