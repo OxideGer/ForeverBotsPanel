@@ -5,6 +5,15 @@ Newest first. Every version has its own branch `ForeverBotsPanel-beta/<version>`
 
 A page whose server feature is missing or switched off says so, stays hidden or is greyed out. Switches are in `playerbot.conf`.
 
+## 2.12.0-beta14
+**Collect & Disenchant**
+- Page "Enchanting": new button "Collect & Disenchant". The bots of the group, your own characters among them, bring the picked bot the green
+  and better items nobody can use. You confirm the list first. Items taken apart are gone for good, the bot keeps the materials.
+- Raid Inventory: a refused order says why in plain words, for example that the guild has no bank tab yet.
+- Items the game refuses to take apart are reported and stay whole.
+- **Files:** `ForeverBotsPanel_Enchant.lua`, `_AllBots.lua`, `_Remote.lua`, `_Locales.lua`
+- **Server:** `Playerbot.Enchanter.Service = 1` and `Playerbot.Enchanter.Collect = 1`
+
 ## 2.12.0-beta13
 **Two pages fewer**
 - "Professions" is a tab of "Guild Orders" now ("Recipes"). Both showed what bots can make; one click puts a recipe into the order.
@@ -17,7 +26,8 @@ A page whose server feature is missing or switched off says so, stays hidden or 
 ## 2.12.0-beta12
 **Fishing, enchanting, guild bank**
 - Page "Enchanting", "Fish Here" and "Stop Fishing" in the UTILITY tab, "By Mail" or "Guild Bank" for orders and the Raid Inventory.
-- **Server:** see section 13 of FEATURES.md in the PlayerbotV2 repo.
+- **Server:** `Playerbot.Enchanter.Service` for Enchanting, `Playerbot.Remote.FishHere.Enable` for Fish Here, `Playerbot.GuildOrders.GuildBank`
+  for the guild bank.
 
 ## 2.12.0-beta11
 **Guild Orders: the item list by rank**
