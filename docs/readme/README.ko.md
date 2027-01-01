@@ -27,7 +27,7 @@
 | 플레이 환경 | 권장 빌드 |
 | --- | --- |
 | ForeverCore 런처 패키지 **0.1.42부터 0.1.45.2까지** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · 동봉된 2.11.0 패널에서 요청 시간이 너무 일찍 만료되는 문제를 수정했습니다. |
-| 해당 PlayerbotV2 업데이트가 적용된 테스트 서버 | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · 공격대 인벤토리, 길드 주문, 마법부여 등을 사용해 보세요. |
+| 해당 PlayerbotV2 업데이트가 적용된 테스트 서버 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · 공격대 인벤토리, 길드 주문, 마법부여 등을 사용해 보세요. |
 
 > [!IMPORTANT]
 > **이 저장소는 베타 브랜치가 기본입니다.** 위 런처 버전이라면 상단의 **Stable 다운로드**를 사용하세요. 호환되는 PlayerbotV2 서버가 필요합니다. 애드온만 설치해서는 서버 기능이 활성화되지 않습니다.

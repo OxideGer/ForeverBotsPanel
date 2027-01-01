@@ -27,7 +27,7 @@
 | Где вы играете | Какую сборку скачать |
 | --- | --- |
 | Пакет ForeverCore из лаунчера **от 0.1.42 до 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · Та же панель 2.11.0 из комплекта с исправлением преждевременного истечения времени ожидания запросов. |
-| Тестовый сервер с соответствующими обновлениями PlayerbotV2 | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Попробуйте рейдовый инвентарь, заказы, наложение чар и другие новинки. |
+| Тестовый сервер с соответствующими обновлениями PlayerbotV2 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Попробуйте рейдовый инвентарь, заказы, наложение чар и другие новинки. |
 
 > [!IMPORTANT]
 > **По умолчанию репозиторий открывается на бета-ветке.** Для указанных версий лаунчера нажмите **Скачать Stable** вверху страницы. Нужен совместимый сервер PlayerbotV2. Установка аддона сама по себе не включает серверные функции.

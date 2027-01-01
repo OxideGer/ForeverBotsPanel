@@ -27,7 +27,7 @@ Le tank est prêt. Le soigneur n’a plus d’eau. Un bot n’a pas encore pris 
 | Votre environnement | Version recommandée |
 | --- | --- |
 | Lanceur ForeverCore **de 0.1.42 à 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · Le panneau 2.11.0 fourni, avec un correctif des délais de réponse prématurés. |
-| Serveur de test avec les mises à jour PlayerbotV2 correspondantes | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Essayez l’inventaire de raid, les commandes de guilde, l’enchantement et bien plus. |
+| Serveur de test avec les mises à jour PlayerbotV2 correspondantes | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Essayez l’inventaire de raid, les commandes de guilde, l’enchantement et bien plus. |
 
 > [!IMPORTANT]
 > **Ce dépôt s’ouvre sur la branche bêta.** Pour les versions du lanceur ci-dessus, cliquez sur **Télécharger Stable** en haut de page. Le panneau nécessite un serveur PlayerbotV2 compatible. L’installation de l’extension seule ne peut pas activer les fonctions du serveur.

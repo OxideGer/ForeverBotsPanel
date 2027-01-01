@@ -5,6 +5,21 @@ Newest first. Every version has its own branch `ForeverBotsPanel-beta/<version>`
 
 A page whose server feature is missing or switched off says so, stays hidden or is greyed out. Switches are in `playerbot.conf`.
 
+## 2.12.0-beta17
+**Fish Here shows the real answer**
+- `GROUP_FISH_RESP` was missing in the list of answers the panel accepts, so every request ended in "No answer from the server".
+- **Files:** `ForeverBotsPanel_Remote.lua`
+- **Server:** nothing new
+
+## 2.12.0-beta16
+**Delete items no vendor buys**
+- Raid Inventory and My Bots' Inventory page destroy picked items for good, after the same preview as a sale. Rare and better items need the
+  game's own word typed in.
+- Kept: what an open quest needs, the hearthstone, filled bags, worn gear and, in Raid Inventory, what a bot of the group would wear.
+- New filter "Cannot be sold".
+- **Files:** `ForeverBotsPanel_Inventory.lua`, `_AllBots.lua`, `_Locales.lua`
+- **Server:** `Playerbot.Remote.Delete.Enable` (default 0). Every deletion is logged.
+
 ## 2.12.0-beta15
 **Requests no longer time out before they are sent**
 - The answer timer (6 seconds) started when a request was queued. While the game throttles add-on messages, a window reported "timeout" before

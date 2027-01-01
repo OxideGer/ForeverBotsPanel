@@ -27,7 +27,7 @@ Mit **ForeverBots Panel** steuerst du deine ganze Gruppe in World of Warcraft. F
 | Wo spielst du? | Passende Version |
 | --- | --- |
 | ForeverCore-Launcher-Paket **0.1.42 bis 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · Das mitgelieferte Panel 2.11.0 mit einer Korrektur für vorzeitige Zeitüberschreitungen bei Anfragen. |
-| Testserver mit den passenden PlayerbotV2-Updates | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Probiere Raid-Inventar, Gildenaufträge, Verzauberkunst und mehr aus. |
+| Testserver mit den passenden PlayerbotV2-Updates | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Probiere Raid-Inventar, Gildenaufträge, Verzauberkunst und mehr aus. |
 
 > [!IMPORTANT]
 > **Dieses Repository öffnet sich auf dem Beta-Branch.** Nutze für die oben genannten Launcher-Versionen den Link **Stable herunterladen** ganz oben. Das Panel benötigt einen kompatiblen PlayerbotV2-Server. Die Installation des Addons allein kann keine Serverfunktionen aktivieren.

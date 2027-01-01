@@ -27,7 +27,7 @@ El tanque está listo. El sanador se ha quedado sin agua. A un bot aún le falta
 | Si juegas en… | Descarga esta versión |
 | --- | --- |
 | Paquete del launcher de ForeverCore **de 0.1.42 a 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · El panel 2.11.0 del paquete con una corrección para las solicitudes que caducaban antes de tiempo. |
-| Servidor de pruebas con las actualizaciones correspondientes de PlayerbotV2 | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Prueba Inventario de banda, Pedidos de hermandad, Encantamiento y mucho más. |
+| Servidor de pruebas con las actualizaciones correspondientes de PlayerbotV2 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Prueba Inventario de banda, Pedidos de hermandad, Encantamiento y mucho más. |
 
 > [!IMPORTANT]
 > **Este repositorio se abre en la rama beta.** Para las versiones del launcher anteriores, usa **Descarga Stable** en la parte superior. El panel necesita un servidor PlayerbotV2 compatible. Instalar el addon por sí solo no activa funciones del servidor.

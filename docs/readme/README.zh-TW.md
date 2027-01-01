@@ -27,7 +27,7 @@
 | 你的遊戲環境 | 推薦版本 |
 | --- | --- |
 | ForeverCore 啟動器軟體包 **0.1.42 至 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · 在附帶的 2.11.0 面板基礎上修復了過早判定請求超時的問題。 |
-| 已安裝對應 PlayerbotV2 更新的測試服 | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · 體驗團隊庫存、公會訂單、附魔等功能。 |
+| 已安裝對應 PlayerbotV2 更新的測試服 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · 體驗團隊庫存、公會訂單、附魔等功能。 |
 
 > [!IMPORTANT]
 > **本倉庫預設開啟測試版分支。** 使用上述啟動器版本時，請點選頂部的**下載 Stable**。面板需要相容的 PlayerbotV2 伺服器。僅安裝插件無法啟用服務端功能。

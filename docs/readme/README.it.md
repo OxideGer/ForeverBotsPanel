@@ -27,7 +27,7 @@ Il difensore è pronto. Il guaritore ha finito l'acqua. A un bot manca ancora la
 | Se giochi su… | Scegli questa versione |
 | --- | --- |
 | Pacchetto del launcher di ForeverCore **dalla 0.1.42 alla 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · Il pannello 2.11.0 incluso nel pacchetto con una correzione per le richieste che scadevano troppo presto. |
-| Server di prova con gli aggiornamenti PlayerbotV2 corrispondenti | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Prova Inventario incursione, Ordini di gilda, Incantamento e altro. |
+| Server di prova con gli aggiornamenti PlayerbotV2 corrispondenti | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Prova Inventario incursione, Ordini di gilda, Incantamento e altro. |
 
 > [!IMPORTANT]
 > **Questo repository si apre sul ramo beta.** Per le versioni del launcher indicate sopra, usa **Scarica Stable** in alto. Serve un server PlayerbotV2 compatibile. Installare il componente da solo non attiva le funzioni del server.

@@ -26,7 +26,7 @@ Your tank is ready. Your healer is out of water. One bot still needs the quest, 
 | If you play on… | Get this build |
 | --- | --- |
 | The ForeverCore launcher package **0.1.42 through 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · The bundled 2.11.0 panel with a fix for premature request timeouts. |
-| A test server with the matching PlayerbotV2 updates | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Try Raid Inventory, Guild Orders, Enchanting and more. |
+| A test server with the matching PlayerbotV2 updates | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Try Raid Inventory, Guild Orders, Enchanting and more. |
 
 > [!IMPORTANT]
 > **This repository opens on the beta branch.** For the launcher versions above, use **Download Stable** at the top. The panel needs a compatible PlayerbotV2 server. Installing the addon alone cannot enable server features.

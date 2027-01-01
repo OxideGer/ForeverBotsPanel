@@ -27,7 +27,7 @@ O **ForeverBots Panel** é um addon de World of Warcraft que coloca o grupo inte
 | Onde você joga | Versão indicada |
 | --- | --- |
 | Pacote do inicializador do ForeverCore **0.1.42 a 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · O painel 2.11.0 incluído no pacote com uma correção para solicitações que expiravam cedo demais. |
-| Servidor de teste com as atualizações correspondentes do PlayerbotV2 | [**Dev 2.12.0-beta15**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Experimente o inventário de raide, encomendas de guilda, encantamento e mais. |
+| Servidor de teste com as atualizações correspondentes do PlayerbotV2 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Experimente o inventário de raide, encomendas de guilda, encantamento e mais. |
 
 > [!IMPORTANT]
 > **Este repositório abre na branch beta.** Para as versões do inicializador acima, use **Baixar Stable** no topo. O painel precisa de um servidor PlayerbotV2 compatível. Instalar o addon sozinho não ativa recursos do servidor.
