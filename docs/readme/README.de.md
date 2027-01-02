@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 Sprachversionen**
 
-[**Stable 2.11.2 herunterladen**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip)  ·  [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/DE-Home) · [Installation](#doc-installation)  ·  [Panel entdecken](#doc-your-first-dungeon)  ·  [Beta-Funktionen](#doc-beta-features)  ·  [Versionsverlauf](../../CHANGES.md)
+[**Stable 2.12.0 herunterladen**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip)  ·  [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/DE-Home) · [Installation](#doc-installation)  ·  [Panel entdecken](#doc-your-first-dungeon)  ·  [2.12.0](#doc-2120)  ·  [Versionsverlauf](../../CHANGES.md)
 
 </div>
 
@@ -26,11 +26,11 @@ Mit **ForeverBots Panel** steuerst du deine ganze Gruppe in World of Warcraft. F
 
 | Wo spielst du? | Passende Version |
 | --- | --- |
-| ForeverCore-Launcher-Paket **0.1.42 bis 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · Das mitgelieferte Panel 2.11.0 mit einer Korrektur für vorzeitige Zeitüberschreitungen bei Anfragen. |
-| Testserver mit den passenden PlayerbotV2-Updates | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Probiere Raid-Inventar, Gildenaufträge, Verzauberkunst und mehr aus. |
+| ForeverCore-Launcher-Paket **0.1.42 bis 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · Das mitgelieferte Panel 2.11.0 mit einer Korrektur für vorzeitige Zeitüberschreitungen bei Anfragen. |
+| Testserver mit den passenden PlayerbotV2-Updates | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · Probiere Raid-Inventar, Gildenaufträge, Verzauberkunst und mehr aus. |
 
 > [!IMPORTANT]
-> **Dieses Repository öffnet sich auf dem Beta-Branch.** Nutze für die oben genannten Launcher-Versionen den Link **Stable herunterladen** ganz oben. Das Panel benötigt einen kompatiblen PlayerbotV2-Server. Die Installation des Addons allein kann keine Serverfunktionen aktivieren.
+> **0.1.42 – 0.1.45.2 → 2.11.2** · Das Panel benötigt einen kompatiblen PlayerbotV2-Server. Die Installation des Addons allein kann keine Serverfunktionen aktivieren.
 
 <a name="doc-installation"></a>
 ## Installation
@@ -98,9 +98,9 @@ Durchsuche im **Inventar** die Bereiche **Taschen**, **Angelegt**, **Bank** und 
 
 ### 🔨 Verstreute Materialien zu Ausrüstung verarbeiten
 
-Öffne in Stable **Berufe**, wähle einen Handwerker und filtere nach **Jetzt herstellbar**. Wähle Rezept und Menge und klicke auf ein Reagenz, um den Bot zu finden, der es hat. **Plan** zeigt Fehlmengen und mögliche Lieferanten. Übergib die Materialien mit **Geben** und starte mit **Herstellen**.
+Öffne in 2.11.2 **Berufe**, wähle einen Handwerker und filtere nach **Jetzt herstellbar**. Wähle Rezept und Menge und klicke auf ein Reagenz, um den Bot zu finden, der es hat. **Plan** zeigt Fehlmengen und mögliche Lieferanten. Übergib die Materialien mit **Geben** und starte mit **Herstellen**.
 
-In der Beta findest du die Rezeptliste unter **Gildenaufträge → Rezepte**.
+**2.12.0** → **Gildenaufträge → Rezepte**
 
 ### 🏕️ Camp aufschlagen und das nächste Abenteuer vorbereiten
 
@@ -112,10 +112,10 @@ In der Beta findest du die Rezeptliste unter **Gildenaufträge → Rezepte**.
 
 **Abenteuer vorbereiten** schickt Bots mit gelben Warnungen zu Reparatur- und Warenhändlern auf der aktuellen Karte und holt sie zurück. Grün bedeutet einsatzbereit. Rot zeigt, wo du selbst eingreifen musst.
 
-<a name="doc-beta-features"></a>
-## Beta-Funktionen
+<a name="doc-2120"></a>
+## 2.12.0
 
-**In Dev mit passenden Servermodulen und Einstellungen verfügbar.** Einige Funktionen werden noch im Spiel getestet. Der Serverbetreiber legt fest, was verfügbar ist. Nicht unterstützte Elemente können ausgeblendet oder gesperrt sein oder eine Erklärung anzeigen.
+**In Stable mit passenden Servermodulen und Einstellungen verfügbar.** Einige Funktionen werden noch im Spiel getestet. Der Serverbetreiber legt fest, was verfügbar ist. Nicht unterstützte Elemente können ausgeblendet oder gesperrt sein oder eine Erklärung anzeigen.
 
 ### 💰 Raid-Inventar · Die gesamte Beute im Blick
 
@@ -197,8 +197,8 @@ Die wichtigsten Neuerungen findest du im [Changelog für Spieler](../../ForeverB
 
 Die Entwicklung findet im Servermodul statt. Neue Panel-Versionen werden hierher kopiert.
 
-- `ForeverBotsPanel-dev` enthält die neueste Beta.
-- `ForeverBotsPanel-stable` enthält den Launcher-Stand mit Korrekturen.
+- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
+- `ForeverBotsPanel-stable` → **Stable 2.12.0**
 - `ForeverBotsPanel-beta/<version>` bewahrt einzelne Entwicklungsstände auf. Die Versionen 2.12.0-beta2 und 2.12.0-beta3 sowie die meisten Versionen vor 2.11.0 wurden nicht archiviert.
 
 </details>
@@ -218,4 +218,4 @@ Es gilt die [GNU General Public License, Version 2](../../LICENSE). Du darfst di
 
 Du darfst diesen Code weder als deinen eigenen ausgeben noch in ein Closed-Source-Projekt übernehmen.
 
-<!-- translated-from: 23b0fcf6e7f3aba23abf91908891bfad6e597feb531f5f98db627bd5b09ba514 -->
+<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->

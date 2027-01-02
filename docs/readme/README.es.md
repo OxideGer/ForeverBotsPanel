@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 localizaciones**
 
-[**Descarga Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/ES-Home) · [Instalación](#doc-installation) · [Explora el panel](#doc-your-first-dungeon) · [Funciones beta](#doc-beta-features) · [Historial de versiones](../../CHANGES.md)
+[**Descarga Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/ES-Home) · [Instalación](#doc-installation) · [Explora el panel](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [Historial de versiones](../../CHANGES.md)
 
 </div>
 
@@ -26,11 +26,11 @@ El tanque está listo. El sanador se ha quedado sin agua. A un bot aún le falta
 
 | Si juegas en… | Descarga esta versión |
 | --- | --- |
-| Paquete del launcher de ForeverCore **de 0.1.42 a 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · El panel 2.11.0 del paquete con una corrección para las solicitudes que caducaban antes de tiempo. |
-| Servidor de pruebas con las actualizaciones correspondientes de PlayerbotV2 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Prueba Inventario de banda, Pedidos de hermandad, Encantamiento y mucho más. |
+| Paquete del launcher de ForeverCore **de 0.1.42 a 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · El panel 2.11.0 del paquete con una corrección para las solicitudes que caducaban antes de tiempo. |
+| Servidor de pruebas con las actualizaciones correspondientes de PlayerbotV2 | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · Prueba Inventario de banda, Pedidos de hermandad, Encantamiento y mucho más. |
 
 > [!IMPORTANT]
-> **Este repositorio se abre en la rama beta.** Para las versiones del launcher anteriores, usa **Descarga Stable** en la parte superior. El panel necesita un servidor PlayerbotV2 compatible. Instalar el addon por sí solo no activa funciones del servidor.
+> **0.1.42 – 0.1.45.2 → 2.11.2** · El panel necesita un servidor PlayerbotV2 compatible. Instalar el addon por sí solo no activa funciones del servidor.
 
 <a name="doc-installation"></a>
 ## Instalación
@@ -98,9 +98,9 @@ En **Inventario** busca en **Bolsas**, **Equipado**, **Banco** y **Llaves**. Com
 
 ### 🔨 Convierte los materiales dispersos en equipo
 
-En Stable abre **Profesiones**, elige a un artesano y filtra por **Se puede crear ahora**. Selecciona receta y cantidad y pulsa un componente para averiguar quién lo tiene. **Planificar** muestra lo que falta y posibles proveedores. Usa **Dar** para pasar los materiales y después **Crear** para comenzar.
+En 2.11.2 abre **Profesiones**, elige a un artesano y filtra por **Se puede crear ahora**. Selecciona receta y cantidad y pulsa un componente para averiguar quién lo tiene. **Planificar** muestra lo que falta y posibles proveedores. Usa **Dar** para pasar los materiales y después **Crear** para comenzar.
 
-En la beta la lista de recetas está en **Pedidos de hermandad → Recetas**.
+**2.12.0** → **Pedidos de hermandad → Recetas**
 
 ### 🏕️ Monta el campamento y prepara la próxima aventura
 
@@ -112,10 +112,10 @@ En la beta la lista de recetas está en **Pedidos de hermandad → Recetas**.
 
 **Preparar la aventura** envía a los bots con avisos amarillos a reparadores y vendedores del mapa actual y los trae de vuelta. El verde indica que están listos. El rojo indica dónde debes intervenir.
 
-<a name="doc-beta-features"></a>
-## Funciones beta
+<a name="doc-2120"></a>
+## 2.12.0
 
-**Disponibles en Dev con los módulos y ajustes correspondientes del servidor.** Algunas funciones siguen en pruebas dentro del juego. El administrador decide cuáles están disponibles. Los controles no compatibles pueden ocultarse, aparecer desactivados o mostrar una explicación.
+**Disponibles en Stable con los módulos y ajustes correspondientes del servidor.** Algunas funciones siguen en pruebas dentro del juego. El administrador decide cuáles están disponibles. Los controles no compatibles pueden ocultarse, aparecer desactivados o mostrar una explicación.
 
 ### 💰 Inventario de banda · Todo el botín de un vistazo
 
@@ -197,8 +197,8 @@ Lee el [registro de cambios para jugadores](../../ForeverBotsPanel/CHANGELOG.txt
 
 El desarrollo se realiza en el módulo del servidor. Las nuevas versiones del panel se copian aquí.
 
-- `ForeverBotsPanel-dev` sigue la beta más reciente.
-- `ForeverBotsPanel-stable` sigue la versión del launcher con sus correcciones.
+- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
+- `ForeverBotsPanel-stable` → **Stable 2.12.0**
 - `ForeverBotsPanel-beta/<version>` conserva versiones individuales. No se archivaron 2.12.0-beta2, 2.12.0-beta3 ni la mayoría de versiones anteriores a 2.11.0.
 
 </details>
@@ -218,4 +218,4 @@ Distribuido bajo la [Licencia Pública General de GNU, versión 2](../../LICENSE
 
 No está permitido presentar este código como propio ni integrarlo en un proyecto de código cerrado.
 
-<!-- translated-from: 23b0fcf6e7f3aba23abf91908891bfad6e597feb531f5f98db627bd5b09ba514 -->
+<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->

@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 localizations**
 
-[**Download Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip)  ·  [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki) · [Install](#installation)  ·  [Explore the panel](#your-first-dungeon)  ·  [Beta features](#beta-features)  ·  [Version history](CHANGES.md)
+[**Download Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip)  ·  [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki) · [Install](#installation)  ·  [Explore the panel](#your-first-dungeon)  ·  [2.12.0](#2120)  ·  [Version history](CHANGES.md)
 
 </div>
 
@@ -25,11 +25,11 @@ Your tank is ready. Your healer is out of water. One bot still needs the quest, 
 
 | If you play on… | Get this build |
 | --- | --- |
-| The ForeverCore launcher package **0.1.42 through 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · The bundled 2.11.0 panel with a fix for premature request timeouts. |
-| A test server with the matching PlayerbotV2 updates | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Try Raid Inventory, Guild Orders, Enchanting and more. |
+| The ForeverCore launcher package **0.1.42 through 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · The bundled 2.11.0 panel with a fix for premature request timeouts. |
+| A test server with the matching PlayerbotV2 updates | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · Try Raid Inventory, Guild Orders, Enchanting and more. |
 
 > [!IMPORTANT]
-> **This repository opens on the beta branch.** For the launcher versions above, use **Download Stable** at the top. The panel needs a compatible PlayerbotV2 server. Installing the addon alone cannot enable server features.
+> **0.1.42 – 0.1.45.2 → 2.11.2** · The panel needs a compatible PlayerbotV2 server. Installing the addon alone cannot enable server features.
 
 ## Installation
 
@@ -94,9 +94,9 @@ In **Inventory**, search **Bags**, **Worn**, **Bank** and **Keys**. Compare an i
 
 ### 🔨 Turn scattered materials into finished gear
 
-In Stable, open **Professions**, select a crafter and filter by **Craftable now**. Pick a recipe and quantity, then click a reagent to find out which bot has it. **Plan** shows shortages and possible suppliers. Use **Give** to hand over the materials, then **Craft** to start the job.
+In 2.11.2, open **Professions**, select a crafter and filter by **Craftable now**. Pick a recipe and quantity, then click a reagent to find out which bot has it. **Plan** shows shortages and possible suppliers. Use **Give** to hand over the materials, then **Craft** to start the job.
 
-In the beta, you'll find the recipe list under **Guild Orders → Recipes**.
+**2.12.0** → **Guild Orders → Recipes**
 
 ### 🏕️ Make camp and prepare for the next adventure
 
@@ -108,9 +108,9 @@ In the beta, you'll find the recipe list under **Guild Orders → Recipes**.
 
 **Prepare for Adventure** sends bots with yellow warnings to repair and trade vendors on the current map and brings them back. Green means they're ready. Red tells you where you need to step in.
 
-## Beta features
+## 2.12.0
 
-**Available on Dev with matching server modules and settings.** Some features are still being tested in game. Your server owner controls which ones are available. Unsupported controls may be hidden, disabled or show an explanation.
+**Available on Stable with matching server modules and settings.** Some features are still being tested in game. Your server owner controls which ones are available. Unsupported controls may be hidden, disabled or show an explanation.
 
 ### 💰 Raid Inventory · See the whole haul
 
@@ -189,8 +189,8 @@ Read the [player changelog](ForeverBotsPanel/CHANGELOG.txt) for release highligh
 
 Development takes place in the server module. New panel versions are copied here.
 
-- `ForeverBotsPanel-dev` tracks the latest beta.
-- `ForeverBotsPanel-stable` tracks the launcher build plus fixes.
+- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
+- `ForeverBotsPanel-stable` → **Stable 2.12.0**
 - `ForeverBotsPanel-beta/<version>` preserves individual snapshots. Versions 2.12.0-beta2 and 2.12.0-beta3 and most builds before 2.11.0 were not archived.
 
 </details>

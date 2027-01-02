@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 localizzazioni**
 
-[**Scarica Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/IT-Home) · [Installazione](#doc-installation) · [Esplora il pannello](#doc-your-first-dungeon) · [Funzioni beta](#doc-beta-features) · [Cronologia versioni](../../CHANGES.md)
+[**Scarica Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/IT-Home) · [Installazione](#doc-installation) · [Esplora il pannello](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [Cronologia versioni](../../CHANGES.md)
 
 </div>
 
@@ -26,11 +26,11 @@ Il difensore è pronto. Il guaritore ha finito l'acqua. A un bot manca ancora la
 
 | Se giochi su… | Scegli questa versione |
 | --- | --- |
-| Pacchetto del launcher di ForeverCore **dalla 0.1.42 alla 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · Il pannello 2.11.0 incluso nel pacchetto con una correzione per le richieste che scadevano troppo presto. |
-| Server di prova con gli aggiornamenti PlayerbotV2 corrispondenti | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Prova Inventario incursione, Ordini di gilda, Incantamento e altro. |
+| Pacchetto del launcher di ForeverCore **dalla 0.1.42 alla 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · Il pannello 2.11.0 incluso nel pacchetto con una correzione per le richieste che scadevano troppo presto. |
+| Server di prova con gli aggiornamenti PlayerbotV2 corrispondenti | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · Prova Inventario incursione, Ordini di gilda, Incantamento e altro. |
 
 > [!IMPORTANT]
-> **Questo repository si apre sul ramo beta.** Per le versioni del launcher indicate sopra, usa **Scarica Stable** in alto. Serve un server PlayerbotV2 compatibile. Installare il componente da solo non attiva le funzioni del server.
+> **0.1.42 – 0.1.45.2 → 2.11.2** · Serve un server PlayerbotV2 compatibile. Installare il componente da solo non attiva le funzioni del server.
 
 <a name="doc-installation"></a>
 ## Installazione
@@ -98,9 +98,9 @@ In **Inventario** cerca tra **Borse**, **Indossati**, **Banca** e **Chiavi**. Co
 
 ### 🔨 Trasforma i materiali sparsi in equipaggiamento
 
-In Stable apri **Professioni**, scegli un artigiano e filtra per **Creabili ora**. Scegli ricetta e quantità, poi clicca su un reagente per scoprire chi lo ha. **Pianifica** mostra le carenze e i possibili fornitori. Usa **Dai** per passare i materiali, poi **Crea** per iniziare.
+In 2.11.2 apri **Professioni**, scegli un artigiano e filtra per **Creabili ora**. Scegli ricetta e quantità, poi clicca su un reagente per scoprire chi lo ha. **Pianifica** mostra le carenze e i possibili fornitori. Usa **Dai** per passare i materiali, poi **Crea** per iniziare.
 
-Nella beta trovi le ricette in **Ordini di gilda → Ricette**.
+**2.12.0** → **Ordini di gilda → Ricette**
 
 ### 🏕️ Monta il campo e preparati alla prossima avventura
 
@@ -112,10 +112,10 @@ Nella beta trovi le ricette in **Ordini di gilda → Ricette**.
 
 **Preparati all'avventura** invia i bot con avvisi gialli dai riparatori e mercanti della mappa attuale e li riporta indietro. Verde significa pronto. Il rosso segnala dove devi intervenire.
 
-<a name="doc-beta-features"></a>
-## Funzioni beta
+<a name="doc-2120"></a>
+## 2.12.0
 
-**Disponibili in Dev con moduli e impostazioni server corrispondenti.** Alcune funzioni sono ancora in prova nel gioco. Il proprietario del server decide quali attivare. I controlli senza supporto possono essere nascosti, disattivati o accompagnati da una spiegazione.
+**Disponibili in Stable con moduli e impostazioni server corrispondenti.** Alcune funzioni sono ancora in prova nel gioco. Il proprietario del server decide quali attivare. I controlli senza supporto possono essere nascosti, disattivati o accompagnati da una spiegazione.
 
 ### 💰 Inventario incursione · Tutto il bottino insieme
 
@@ -197,8 +197,8 @@ Leggi il [registro per i giocatori](../../ForeverBotsPanel/CHANGELOG.txt) per le
 
 Lo sviluppo avviene nel modulo server. Le nuove versioni del pannello vengono copiate qui.
 
-- `ForeverBotsPanel-dev` segue la beta più recente.
-- `ForeverBotsPanel-stable` segue la versione del launcher con le correzioni.
+- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
+- `ForeverBotsPanel-stable` → **Stable 2.12.0**
 - `ForeverBotsPanel-beta/<version>` conserva singole versioni. La 2.12.0-beta2, la 2.12.0-beta3 e gran parte delle versioni prima della 2.11.0 non sono state archiviate.
 
 </details>
@@ -218,4 +218,4 @@ Distribuito secondo la [GNU General Public License, versione 2](../../LICENSE). 
 
 Non è consentito presentare questo codice come proprio o inserirlo in un progetto a codice chiuso.
 
-<!-- translated-from: 23b0fcf6e7f3aba23abf91908891bfad6e597feb531f5f98db627bd5b09ba514 -->
+<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->

@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12개 언어 및 지역 지원**
 
-[**Stable 2.11.2 다운로드**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 위키**](https://github.com/OxideGer/ForeverBotsPanel/wiki/KO-Home) · [설치](#doc-installation) · [패널 둘러보기](#doc-your-first-dungeon) · [베타 기능](#doc-beta-features) · [버전 기록](../../CHANGES.md)
+[**Stable 2.12.0 다운로드**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 위키**](https://github.com/OxideGer/ForeverBotsPanel/wiki/KO-Home) · [설치](#doc-installation) · [패널 둘러보기](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [버전 기록](../../CHANGES.md)
 
 </div>
 
@@ -26,11 +26,11 @@
 
 | 플레이 환경 | 권장 빌드 |
 | --- | --- |
-| ForeverCore 런처 패키지 **0.1.42부터 0.1.45.2까지** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · 동봉된 2.11.0 패널에서 요청 시간이 너무 일찍 만료되는 문제를 수정했습니다. |
-| 해당 PlayerbotV2 업데이트가 적용된 테스트 서버 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · 공격대 인벤토리, 길드 주문, 마법부여 등을 사용해 보세요. |
+| ForeverCore 런처 패키지 **0.1.42부터 0.1.45.2까지** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · 동봉된 2.11.0 패널에서 요청 시간이 너무 일찍 만료되는 문제를 수정했습니다. |
+| 해당 PlayerbotV2 업데이트가 적용된 테스트 서버 | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · 공격대 인벤토리, 길드 주문, 마법부여 등을 사용해 보세요. |
 
 > [!IMPORTANT]
-> **이 저장소는 베타 브랜치가 기본입니다.** 위 런처 버전이라면 상단의 **Stable 다운로드**를 사용하세요. 호환되는 PlayerbotV2 서버가 필요합니다. 애드온만 설치해서는 서버 기능이 활성화되지 않습니다.
+> **0.1.42 – 0.1.45.2 → 2.11.2** · 호환되는 PlayerbotV2 서버가 필요합니다. 애드온만 설치해서는 서버 기능이 활성화되지 않습니다.
 
 <a name="doc-installation"></a>
 ## 설치
@@ -98,9 +98,9 @@
 
 ### 🔨 흩어진 재료를 완성 장비로
 
-Stable에서는 **전문 기술**을 열고 제작자를 골라 **지금 제작 가능**으로 필터링하세요. 제작법과 수량을 선택한 후 재료를 클릭해 보유한 봇을 찾으세요. **계획**은 부족한 수량과 공급 후보를 보여 줍니다. **주기**로 재료를 건네고 **제작**으로 작업을 시작하세요.
+2.11.2에서는 **전문 기술**을 열고 제작자를 골라 **지금 제작 가능**으로 필터링하세요. 제작법과 수량을 선택한 후 재료를 클릭해 보유한 봇을 찾으세요. **계획**은 부족한 수량과 공급 후보를 보여 줍니다. **주기**로 재료를 건네고 **제작**으로 작업을 시작하세요.
 
-베타의 제작법 목록은 **길드 의뢰 → 제조법**에 있습니다.
+**2.12.0** → **길드 의뢰 → 제조법**
 
 ### 🏕️ 야영지를 설치하고 다음 모험 준비
 
@@ -112,10 +112,10 @@ Stable에서는 **전문 기술**을 열고 제작자를 골라 **지금 제작 
 
 **모험 준비**는 노란색 경고가 있는 봇을 현재 지도의 수리 및 거래 상인에게 보냈다가 불러옵니다. 녹색은 준비 완료, 빨간색은 직접 도움이 필요한 항목입니다.
 
-<a name="doc-beta-features"></a>
-## 베타 기능
+<a name="doc-2120"></a>
+## 2.12.0
 
-**호환 서버 모듈과 설정을 갖춘 Dev에서 사용할 수 있습니다.** 일부 기능은 아직 게임에서 시험 중입니다. 사용 여부는 운영자가 결정합니다. 미지원 기능은 숨겨지거나 비활성화되거나 설명이 표시될 수 있습니다.
+**호환 서버 모듈과 설정을 갖춘 Stable에서 사용할 수 있습니다.** 일부 기능은 아직 게임에서 시험 중입니다. 사용 여부는 운영자가 결정합니다. 미지원 기능은 숨겨지거나 비활성화되거나 설명이 표시될 수 있습니다.
 
 ### 💰 공격대 인벤토리 · 전리품 한눈에 보기
 
@@ -197,8 +197,8 @@ Stable에서는 **전문 기술**을 열고 제작자를 골라 **지금 제작 
 
 개발은 서버 모듈에서 진행하며 새 패널 버전은 이곳에 복사합니다.
 
-- `ForeverBotsPanel-dev`는 최신 베타를 추적합니다.
-- `ForeverBotsPanel-stable`은 런처 빌드에 수정 사항을 반영합니다.
+- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
+- `ForeverBotsPanel-stable` → **Stable 2.12.0**
 - `ForeverBotsPanel-beta/<version>`은 각 시점의 버전을 보존합니다. 2.12.0-beta2, 2.12.0-beta3 및 2.11.0 이전의 대부분 빌드는 보관되지 않았습니다.
 
 </details>
@@ -218,4 +218,4 @@ Copyright (C) 2026 Tempritscher (OxideGer)
 
 이 코드를 자신의 저작물로 사칭하거나 비공개 소스 프로젝트에 포함할 수 없습니다.
 
-<!-- translated-from: 23b0fcf6e7f3aba23abf91908891bfad6e597feb531f5f98db627bd5b09ba514 -->
+<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->

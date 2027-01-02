@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 種語言版本**
 
-[**下載 Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/ZH-TW-Home) · [安裝](#doc-installation) · [探索面板](#doc-your-first-dungeon) · [測試版功能](#doc-beta-features) · [版本歷史](../../CHANGES.md)
+[**下載 Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/ZH-TW-Home) · [安裝](#doc-installation) · [探索面板](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [版本歷史](../../CHANGES.md)
 
 </div>
 
@@ -26,11 +26,11 @@
 
 | 你的遊戲環境 | 推薦版本 |
 | --- | --- |
-| ForeverCore 啟動器軟體包 **0.1.42 至 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · 在附帶的 2.11.0 面板基礎上修復了過早判定請求超時的問題。 |
-| 已安裝對應 PlayerbotV2 更新的測試服 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · 體驗團隊庫存、公會訂單、附魔等功能。 |
+| ForeverCore 啟動器軟體包 **0.1.42 至 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · 在附帶的 2.11.0 面板基礎上修復了過早判定請求超時的問題。 |
+| 已安裝對應 PlayerbotV2 更新的測試服 | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · 體驗團隊庫存、公會訂單、附魔等功能。 |
 
 > [!IMPORTANT]
-> **本倉庫預設開啟測試版分支。** 使用上述啟動器版本時，請點選頂部的**下載 Stable**。面板需要相容的 PlayerbotV2 伺服器。僅安裝插件無法啟用服務端功能。
+> **0.1.42 – 0.1.45.2 → 2.11.2** · 面板需要相容的 PlayerbotV2 伺服器。僅安裝插件無法啟用服務端功能。
 
 <a name="doc-installation"></a>
 ## 安裝
@@ -98,9 +98,9 @@
 
 ### 🔨 把分散的材料做成成品
 
-Stable 中開啟**專業**，選擇工匠並按**當前可製作**篩選。選擇配方和數量，點選原料檢視誰持有它。**規劃**列出缺料和潛在供應者。用**交給**轉交材料，再按**製作**開始。
+2.11.2 中開啟**專業**，選擇工匠並按**當前可製作**篩選。選擇配方和數量，點選原料檢視誰持有它。**規劃**列出缺料和潛在供應者。用**交給**轉交材料，再按**製作**開始。
 
-測試版的配方列表位於**公會訂單 → 配方**。
+**2.12.0** → **公會訂單 → 配方**
 
 ### 🏕️ 紮營併為下一次冒險做準備
 
@@ -112,10 +112,10 @@ Stable 中開啟**專業**，選擇工匠並按**當前可製作**篩選。選�
 
 **準備冒險**派出帶黃色警告的機器人，前往當前地圖的修理商和商人處再返回。綠色表示就緒，紅色表示需要你處理。
 
-<a name="doc-beta-features"></a>
-## 測試版功能
+<a name="doc-2120"></a>
+## 2.12.0
 
-**Dev 需要匹配的伺服器模組和設定。** 部分功能仍在遊戲內測試。服主決定開放哪些功能。不受支援的控制元件可能隱藏、禁用或顯示說明。
+**Stable 需要匹配的伺服器模組和設定。** 部分功能仍在遊戲內測試。服主決定開放哪些功能。不受支援的控制元件可能隱藏、禁用或顯示說明。
 
 ### 💰 團隊庫存 · 一覽全部戰利品
 
@@ -197,8 +197,8 @@ Stable 中開啟**專業**，選擇工匠並按**當前可製作**篩選。選�
 
 開發在伺服器模組中進行。面板新版本會複製到這裡。
 
-- `ForeverBotsPanel-dev` 跟蹤最新測試版。
-- `ForeverBotsPanel-stable` 跟蹤啟動器版本及其修復。
+- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
+- `ForeverBotsPanel-stable` → **Stable 2.12.0**
 - `ForeverBotsPanel-beta/<version>` 儲存獨立版本快照。2.12.0-beta2、2.12.0-beta3 及大多數早於 2.11.0 的構建未歸檔。
 
 </details>
@@ -218,4 +218,4 @@ Copyright (C) 2026 Tempritscher (OxideGer)
 
 不得將此程式碼冒充為自己的作品，也不得將其併入閉源專案。
 
-<!-- translated-from: 23b0fcf6e7f3aba23abf91908891bfad6e597feb531f5f98db627bd5b09ba514 -->
+<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->

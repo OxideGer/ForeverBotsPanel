@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 idiomas e variantes regionais**
 
-[**Baixar Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/PT-BR-Home) · [Instalação](#doc-installation) · [Conheça o painel](#doc-your-first-dungeon) · [Recursos beta](#doc-beta-features) · [Histórico de versões](../../CHANGES.md)
+[**Baixar Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/PT-BR-Home) · [Instalação](#doc-installation) · [Conheça o painel](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [Histórico de versões](../../CHANGES.md)
 
 </div>
 
@@ -26,11 +26,11 @@ O **ForeverBots Panel** é um addon de World of Warcraft que coloca o grupo inte
 
 | Onde você joga | Versão indicada |
 | --- | --- |
-| Pacote do inicializador do ForeverCore **0.1.42 a 0.1.45.2** | [**Stable 2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/tree/ForeverBotsPanel-stable) · O painel 2.11.0 incluído no pacote com uma correção para solicitações que expiravam cedo demais. |
-| Servidor de teste com as atualizações correspondentes do PlayerbotV2 | [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip) · Experimente o inventário de raide, encomendas de guilda, encantamento e mais. |
+| Pacote do inicializador do ForeverCore **0.1.42 a 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · O painel 2.11.0 incluído no pacote com uma correção para solicitações que expiravam cedo demais. |
+| Servidor de teste com as atualizações correspondentes do PlayerbotV2 | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · Experimente o inventário de raide, encomendas de guilda, encantamento e mais. |
 
 > [!IMPORTANT]
-> **Este repositório abre na branch beta.** Para as versões do inicializador acima, use **Baixar Stable** no topo. O painel precisa de um servidor PlayerbotV2 compatível. Instalar o addon sozinho não ativa recursos do servidor.
+> **0.1.42 – 0.1.45.2 → 2.11.2** · O painel precisa de um servidor PlayerbotV2 compatível. Instalar o addon sozinho não ativa recursos do servidor.
 
 <a name="doc-installation"></a>
 ## Instalação
@@ -98,9 +98,9 @@ Em **Inventário**, pesquise **Bolsas**, **EQUIPADO**, **Banco** e **Chaves**. C
 
 ### 🔨 Transforme materiais espalhados em equipamento pronto
 
-Na Stable, abra **Profissões**, escolha um artesão e filtre por **Criável agora**. Selecione receita e quantidade, depois clique em um reagente para descobrir qual bot o tem. **Planejar** mostra faltas e possíveis fornecedores. Use **Dar** para entregar materiais e depois **Criar** para iniciar o trabalho.
+Na 2.11.2, abra **Profissões**, escolha um artesão e filtre por **Criável agora**. Selecione receita e quantidade, depois clique em um reagente para descobrir qual bot o tem. **Planejar** mostra faltas e possíveis fornecedores. Use **Dar** para entregar materiais e depois **Criar** para iniciar o trabalho.
 
-Na beta, a lista de receitas fica em **Pedidos → Receitas**.
+**2.12.0** → **Pedidos → Receitas**
 
 ### 🏕️ Acampe e prepare a próxima aventura
 
@@ -112,10 +112,10 @@ Na beta, a lista de receitas fica em **Pedidos → Receitas**.
 
 **Preparar aventura** envia bots com avisos amarelos aos reparadores e comerciantes do mapa atual e os traz de volta. Verde indica que estão prontos. Vermelho mostra onde você precisa intervir.
 
-<a name="doc-beta-features"></a>
-## Recursos beta
+<a name="doc-2120"></a>
+## 2.12.0
 
-**Disponíveis na Dev com módulos e configurações de servidor compatíveis.** Alguns recursos ainda estão em teste no jogo. O administrador controla a disponibilidade. Controles sem suporte podem ficar ocultos, desativados ou exibir uma explicação.
+**Disponíveis na Stable com módulos e configurações de servidor compatíveis.** Alguns recursos ainda estão em teste no jogo. O administrador controla a disponibilidade. Controles sem suporte podem ficar ocultos, desativados ou exibir uma explicação.
 
 ### 💰 Inventário de raide · Confira todo o saque
 
@@ -197,8 +197,8 @@ Leia o [histórico para jogadores](../../ForeverBotsPanel/CHANGELOG.txt) para os
 
 O desenvolvimento acontece no módulo do servidor. Novas versões do painel são copiadas para cá.
 
-- `ForeverBotsPanel-dev` acompanha a beta mais recente.
-- `ForeverBotsPanel-stable` acompanha a versão do inicializador com correções.
+- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
+- `ForeverBotsPanel-stable` → **Stable 2.12.0**
 - `ForeverBotsPanel-beta/<version>` preserva versões individuais. As versões 2.12.0-beta2, 2.12.0-beta3 e a maioria das anteriores à 2.11.0 não foram arquivadas.
 
 </details>
@@ -218,4 +218,4 @@ Licenciado sob a [Licença Pública Geral GNU, versão 2](../../LICENSE). Você 
 
 Não é permitido apresentar este código como seu nem incorporá-lo a um projeto de código fechado.
 
-<!-- translated-from: 23b0fcf6e7f3aba23abf91908891bfad6e597feb531f5f98db627bd5b09ba514 -->
+<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->
