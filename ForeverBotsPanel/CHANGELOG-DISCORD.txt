@@ -1,11 +1,204 @@
-# 🎒 ForeverBots Panel 2.11.2
+## 🛡️ ForeverBots Panel 2.12.0 · Stable (1/4)
+
+The features from **2.12.0-beta17** are moving to Stable! If you’re upgrading from **2.11.2**, you can now send a guild bot out for crafting supplies, follow an order all the way to the mailbox and sort the raid’s loot from one window.
+
+[**Download Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**Panel Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki)
+
+📥 **Updating the panel**
+Close WoW and extract the ZIP. Copy the inner `ForeverBotsPanel` folder into `Interface\AddOns`. The file `ForeverBotsPanel.toc` should sit directly inside that folder. If you’re switching from Dev, keep just one copy of the addon.
+
+🔌 **A quick note about server support**
+The new actions need a matching ForeverCore / PlayerbotV2 build and the relevant features enabled by your server owner. If a button is greyed out, missing or says the feature is disabled, check with your server team. Updating the addon alone won’t turn those features on.
+
+🧭 **Where did my tabs go?**
+• **All Bots** is now **Raid Inventory**.
+• **Professions** moved to **Guild Orders → Recipes**. You can put a recipe straight into an order.
+• **Saved** is now a filter in **My Bots**.
+• **Go Loot** lives in **UTILITY** and on the mini bar, leaving more room for the bot list in Raid Inventory.
+
+---
+
+## 📦 Guild Orders · From recipe to delivery (2/4)
+
+🔎 **Find an item without a chat link**
+Open `/fbp orders`, pick a bot and click **Choose Item**. Select a profession and browse **Apprentice**, **Journeyman**, **Expert**, **Artisan** or **All**. Finished items appear on the left and materials on the right. Check the recipe skill, required character level and which items your bot already knows how to make.
+
+📝 **Build your order**
+Click an item to add it, drag it into the field or shift-click a link. If you only remember part of the name, enter at least two letters in the magnifying glass search. **Send Order** tells you what’s missing if you can’t start yet.
+
+⚒️ **Follow the work**
+Need an item that takes several crafted parts? With full sourcing enabled, the bot can gather, hunt or buy materials, craft the parts and assemble the finished item. The auction house is a last resort when the server allows it. Open the **Order Log** to see what the bot is doing, where it’s going or why it declined the job.
+
+📬 **Choose a destination**
+Pick **By Mail** or **Guild Bank**. For mailbox deliveries, you can see when the bot is on its way or can’t reach a mailbox. You can still cancel until the mail goes out.
+
+⏳ **Plan around your next pull**
+A party bot leaves the group to work on an order. It returns when the job ends, you cancel it or the bot dies. Give your healer a crafting job after the dungeon!
+
+---
+
+## 🎒 Raid Inventory · Sorting the haul (3/4)
+
+💰 **Loot once or after every fight**
+Use `/fbp goloot` for a single sweep or `/fbp goloot on` to keep it running. Once combat ends, bots loot nearby corpses according to your group’s loot rules. Use `/fbp goloot off` to stop. The toggle now checks the server’s current setting after a `/reload`.
+
+🔍 **See who’s carrying what**
+Search the bags of all your group bots, including your own characters playing as bots, or select one bot on the left. Hover over an item to see how many each bot has and what’s reserved for them.
+
+🤝 **Send items to the right person**
+Select up to 32 items, enter the quantities you want and preview the transfer. Leave **Amount** empty for the full available quantity. Trade or mail items to yourself, another player or a bot. For trades, the bots come to you one at a time.
+
+🏦 **Stock the guild bank**
+Deposit selected items through guild bots near a vault. Your guild needs a bank tab and the bot needs permission to use it. If a deposit fails, the panel explains why.
+
+🗑️ **Clear out items vendors won’t buy**
+Use **Cannot be sold** in **Raid Inventory** or **My Bots → Inventory**. Review the selection before confirming. Equipped gear, filled bags, hearthstones and items needed for active quests are protected. Raid Inventory also protects gear a group bot would wear.
+
+⚠️ **Deletion is permanent.** Rare or better items require you to type the game’s confirmation word. Server owners must explicitly enable deletion.
+
+---
+
+## ✨ Enchanting, fishing and finishing touches (4/4)
+
+🪄 **Enchant your gear**
+Open `/fbp enchant`, select your enchanter and choose an enchant. Place your gear in **Will not be traded**. The bot uses its own materials and your gear stays with you. When reagent purchases are enabled, orange highlights show what the bot can buy nearby.
+
+💎 **Who gets the enchanting materials?**
+• **Disenchant My Items** returns the materials to you.
+• **Collect & Disenchant** gathers green or better gear nobody can use from your group bots, including your alts. The enchanter keeps the materials.
+
+**Review the list carefully. Disenchanting permanently destroys the gear.** Items the game refuses to disenchant stay intact.
+
+🎣 **Fish Here**
+Stand by the water and try `/fbp fish 20`. Bots with Fishing and a pole cast until the target is reached. Move away, call them back or use **Stop Fishing** in **UTILITY** to end the session early. **Fish Here** now shows the server’s reply instead of a false timeout.
+
+🧥 **Dress your team**
+Open **Transmog** in **My Bots** or the **ForeverBots Creator** and search for a look. If your server allows it, you can dress your alts too. The look only applies while they’re bots and leaves their saved outfits untouched.
+
+🔧 **Small fixes you’ll notice**
+• Enable **Markers only in a group** with `/fbp marks group`. The clear-mark button now has a red slash.
+• Look for the larger gold-framed button to reopen the full panel from the mini bar.
+• A small **!** flags actions that ask for confirmation.
+• Profession icons in the Creator display correctly again. Clicking a missing recipe material no longer triggers a Lua error.
+
+Thanks to everyone who tested the betas and reported issues! If you spot a problem, please include your panel version, server build and the steps that led to it.
+
+# 🎒 ForeverBots Panel 2.12.0-beta17
+
+🎣 **Fixed**: Fish Here said "No answer from the server" although the bots were fishing. Now you see the real answer.
+
+# 🎒 ForeverBots Panel 2.12.0-beta16
+
+🗑️ **Delete items**: get rid of what no vendor buys, for one bot or for the whole raid. No more logging in as the bot.
+🛟 **Safe**: you are always asked first. Rare and better items need the word typed, and quest items a bot still needs stay.
+🔎 **New filter "Cannot be sold"** in the Raid Inventory.
+
+Needs the matching server version.
+
+# 🎒 ForeverBots Panel 2.12.0-beta15
 
 🔧 **Fixed**: the panel said "No answer from the server" although the request had not even been sent. It now waits until the request really goes out.
 🛑 **No late actions**: a request that can't be sent within about 30 seconds is dropped, so clicking again won't run it twice.
 
 Thanks to moriaty1228-crypto for the great report!
 
-🏕️ **ForeverBots Panel v2.11.0 – ForeverBots Remote**
+# 🎒 ForeverBots Panel 2.12.0-beta14
+
+✨ **Collect & Disenchant**: one click and your bots bring the enchanter you picked every green or better item nobody can use. You check the list first, then the bot takes them apart one by one.
+🏦 **Materials to the guild bank**: the bot keeps the materials, and the Raid Inventory puts them into the guild bank.
+💬 **Clear answers**: if an order is refused, the panel tells you why.
+
+Needs the matching server version.
+
+# 🎒 ForeverBots Panel 2.12.0-beta13
+
+- **Recipes** moved into **Guild Orders**, the old Professions page is gone
+- **Saved** is now a filter in **My Bots**
+- **Enchanting:** bots can buy missing materials from a vendor nearby
+- **Fixed:** Lua error when clicking a missing recipe material
+
+# 🎒 ForeverBots Panel 2.12.0-beta12
+
+✨ **Enchanting**: a bot with Enchanting enchants your gear over a trade, or takes your items apart and brings you the materials.
+🎣 **Fish Here**: your bots fish where you stand. You choose how many.
+🏦 **Guild Bank**: guild orders and items from the Raid Inventory can go straight into the guild bank.
+🧑‍🏭 **Professions at a glance**: click a bot in Guild Orders to see what it has learned.
+
+Needs the matching server version.
+
+# 🎒 ForeverBots Panel 2.12.0-beta11
+
+📈 **Sorted by rank**: Choose Item has a tab for each rank, from Apprentice to Artisan. Finished items on the left, their materials on the right.
+🔢 **Levels**: every item shows the skill its recipe needs and the level needed to use it.
+
+Needs the matching server version.
+
+# 🎒 ForeverBots Panel 2.12.0-beta10
+
+🔎 **Choose Item**: Guild Orders now have an item list. Pick a profession, then a finished item or a material, and one click puts it into the order.
+🧵 **Who can make it**: pick a bot and the list shows what it can already craft.
+📖 **Search everything**: not in the list? Type the name, or a part of it.
+
+Needs the matching server version.
+
+# 🎒 ForeverBots Panel 2.12.0-beta9
+
+🧹 **Tidier Raid Inventory**: the double Go Loot buttons are gone. You find them in the Utility tab and on the mini bar.
+🔁 **Go Loot On/Off**: works correctly after a /reload too.
+
+# 🎒 ForeverBots Panel 2.12.0-beta8
+
+📬 **Off to the mailbox**: bots with a finished Guild Order now walk to a mailbox before they mail it to you.
+📜 **See it happen**: the list and the log show when a bot is on its way there.
+
+Needs the matching server version.
+
+# 🎒 ForeverBots Panel 2.12.0-beta7
+
+👗 **Transmog for your alts**: your own characters can now get a fixed look while they play as bots.
+🔒 **Your outfits are safe**: log in yourself and the character wears its own outfit again.
+
+Needs a server that has this feature switched on.
+
+# 🎒 ForeverBots Panel 2.12.0-beta6
+
+🔨 **Guild Orders from scratch**: the bot gathers the ore, smelts the bars and crafts the item. All from one order.
+🏦 **Auction house as a last resort**: only for parts it can get in no other way.
+📜 **Order log**: see every step, part by part.
+
+Needs a server that has this feature switched on.
+
+# 🎒 ForeverBots Panel 2.12.0-beta5
+
+🎒 **Raid Inventory**: "All Bots" has a new name and now looks like a real bag. Show all bots at once or just one.
+🤝 **Send it to anyone**: trade or mail picked items to another player or one of your bots, not only to yourself.
+📜 **Guild Orders**: shift-click works again. Drag an item in or just type its name, and the log tells you why a bot refuses.
+🌍 **Translations**: reviewed in all nine languages, now with dungeon names.
+
+Needs the matching server version for sending to others.
+
+# 🎒 ForeverBots Panel 2.12.0-beta4
+
+💀 **Go Loot**: every bot runs to its own corpse. Once, or after every fight until you log out.
+👗 **Transmog**: give a bot a fixed look, slot by slot. Right in the Creator too. Its real gear and stats stay.
+📜 **Guild Orders**: "Bring me 20 Copper Ore." A bot of your guild or group sets off, gets it and mails it to you. The log shows how it is going.
+🏰 **Take In**: bots of other guilds can join yours.
+
+Needs a server that has these features switched on.
+
+# 🎒 ForeverBots Panel 2.12.0-beta3
+
+**One inventory for all your bots**
+Everything your group or raid bots carry, in one searchable list. Hover an item to see which bot has it.
+
+🤝 **Give to Me**: the bots walk up one after the other and trade you what you picked.
+📬 **Mail to Me**: they send it by mail instead, wherever they are.
+💰 **Sell All**: pick items and let the bots sell them at a vendor.
+👀 Every order shows a preview first. Quest items a bot still needs stay with it.
+
+Needs a server that has these features switched on.
+
+🏕️ **ForeverBots Panel v2.12.0-beta – ForeverBots Remote**
 
 Manage your bots' bags, gear, crafts and camp right from the panel. ⚔️
 Needs a server that runs **ForeverBots Remote**. The server checks every action.
@@ -36,7 +229,13 @@ Needs a server that runs **ForeverBots Remote**. The server checks every action.
 • Mini bar: the raid marker bar snaps to **all four edges**, flat or upright, and turns with the bar.
 • Inventory: **Let Go** is now **Deselect**, **Worn** is now **Equipped**.
 
+**👥 All Bots** (sidebar)
+• Everything your group bots carry, in one list.
+• **Sell All**, **Distribute Gear** and **Share Quest Items**: always a preview first, then **Confirm**.
+• **Sell** a single stack (or part of it) from the Inventory tab.
+• Needs the matching modules on the server.
+
 **🌍 All languages**: every new text is translated.
 
 📦 Replace the `ForeverBotsPanel` folder in `Interface\AddOns`, then `/reload`.
-Feedback is welcome! 💬
+Beta: report issues in 🐛・beta-bug-reports.
