@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 idiomas e variantes regionais**
 
-[**Baixar Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/PT-BR-Home) · [Instalação](#doc-installation) · [Conheça o painel](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [Histórico de versões](../../CHANGES.md)
+[**Baixar Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/PT-BR-Home) · [Instalação](#doc-installation) · [Conheça o painel](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [Histórico de versões](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/CHANGES.md)
 
 </div>
 
@@ -21,16 +21,13 @@ O tanque está pronto. O curandeiro ficou sem água. Um bot ainda precisa pegar 
 
 O **ForeverBots Panel** é um addon de World of Warcraft que coloca o grupo inteiro ao seu alcance. Encontre a missão que falta, mande o curandeiro buscar suprimentos, entregue a peça melhor e deixe o tanque liderar a próxima puxada. Quando a luta começar, mantenha as ordens favoritas em uma barra compacta e o resto da tela livre.
 
-<a name="doc-choose-your-version"></a>
-## Escolha sua versão
+<a name="doc-recommended-download"></a>
+## Download recomendado
 
-| Onde você joga | Versão indicada |
-| --- | --- |
-| Pacote do inicializador do ForeverCore **0.1.42 a 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · O painel 2.11.0 incluído no pacote com uma correção para solicitações que expiravam cedo demais. |
-| Servidor de teste com as atualizações correspondentes do PlayerbotV2 | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · Experimente o inventário de raide, encomendas de guilda, encantamento e mais. |
+[**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · Experimente o inventário de raide, encomendas de guilda, encantamento e mais.
 
 > [!IMPORTANT]
-> **0.1.42 – 0.1.45.2 → 2.11.2** · O painel precisa de um servidor PlayerbotV2 compatível. Instalar o addon sozinho não ativa recursos do servidor.
+> O painel precisa de um servidor PlayerbotV2 compatível. Instalar o addon sozinho não ativa recursos do servidor.
 
 <a name="doc-installation"></a>
 ## Instalação
@@ -98,9 +95,7 @@ Em **Inventário**, pesquise **Bolsas**, **EQUIPADO**, **Banco** e **Chaves**. C
 
 ### 🔨 Transforme materiais espalhados em equipamento pronto
 
-Na 2.11.2, abra **Profissões**, escolha um artesão e filtre por **Criável agora**. Selecione receita e quantidade, depois clique em um reagente para descobrir qual bot o tem. **Planejar** mostra faltas e possíveis fornecedores. Use **Dar** para entregar materiais e depois **Criar** para iniciar o trabalho.
-
-**2.12.0** → **Pedidos → Receitas**
+Abra **Pedidos → Receitas**, escolha um artesão e filtre por **Criável agora**. Selecione receita e quantidade, depois clique em um reagente para descobrir qual bot o tem. **Planejar** mostra faltas e possíveis fornecedores. Use **Dar** para entregar materiais e depois **Criar** para iniciar o trabalho.
 
 ### 🏕️ Acampe e prepare a próxima aventura
 
@@ -176,32 +171,23 @@ Abra **Meus bots → Transmog**, escolha um espaço e pesquise pelo nome do item
 <a name="doc-guides-for-all-12-localizations"></a>
 ## Guias para os 12 idiomas e variantes
 
-Escolha o idioma em **Configurações** ou digite `/fbp lang` seguido do código abaixo. Estes links abrem os guias da Dev. O download inclui os guias da versão exata.
+Escolha o idioma em **Configurações** ou digite `/fbp lang` seguido do código abaixo. Estes links abrem os guias da Stable. O download inclui os guias da versão exata.
 
 | Idioma | Código | Idioma | Código |
 | --- | --- | --- | --- |
-| [English (US)](../../ForeverBotsPanel/GUIDE-EN.txt) | `en` | [English (UK)](../../ForeverBotsPanel/GUIDE-EN-GB.txt) | `gb` |
-| [Deutsch](../../ForeverBotsPanel/GUIDE-DE.txt) | `de` | [Français](../../ForeverBotsPanel/GUIDE-FR.txt) | `fr` |
-| [Español](../../ForeverBotsPanel/GUIDE-ES.txt) | `es` | [Español (México)](../../ForeverBotsPanel/GUIDE-ES-MX.txt) | `mx` |
-| [Italiano](../../ForeverBotsPanel/GUIDE-IT.txt) | `it` | [Português (Brasil)](../../ForeverBotsPanel/GUIDE-PT-BR.txt) | `br` |
-| [Русский](../../ForeverBotsPanel/GUIDE-RU.txt) | `ru` | [한국어](../../ForeverBotsPanel/GUIDE-KO.txt) | `ko` |
-| [简体中文](../../ForeverBotsPanel/GUIDE-ZH-CN.txt) | `cn` | [繁體中文](../../ForeverBotsPanel/GUIDE-ZH-TW.txt) | `tw` |
+| [English (US)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-EN.txt) | `en` | [English (UK)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-EN-GB.txt) | `gb` |
+| [Deutsch](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-DE.txt) | `de` | [Français](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-FR.txt) | `fr` |
+| [Español](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ES.txt) | `es` | [Español (México)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ES-MX.txt) | `mx` |
+| [Italiano](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-IT.txt) | `it` | [Português (Brasil)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-PT-BR.txt) | `br` |
+| [Русский](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-RU.txt) | `ru` | [한국어](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-KO.txt) | `ko` |
+| [简体中文](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ZH-CN.txt) | `cn` | [繁體中文](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ZH-TW.txt) | `tw` |
 
 <a name="doc-version-history"></a>
 ## Histórico de versões
 
-Leia o [histórico para jogadores](../../ForeverBotsPanel/CHANGELOG.txt) para os destaques ou [CHANGES.md](../../CHANGES.md) para detalhes técnicos e requisitos de servidor.
+Leia o [histórico para jogadores](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/CHANGELOG.txt) para os destaques ou [CHANGES.md](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/CHANGES.md) para detalhes técnicos e requisitos de servidor.
 
-<details>
-<summary><strong>Branches e versões arquivadas</strong></summary>
-
-O desenvolvimento acontece no módulo do servidor. Novas versões do painel são copiadas para cá.
-
-- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
 - `ForeverBotsPanel-stable` → **Stable 2.12.0**
-- `ForeverBotsPanel-beta/<version>` preserva versões individuais. As versões 2.12.0-beta2, 2.12.0-beta3 e a maioria das anteriores à 2.11.0 não foram arquivadas.
-
-</details>
 
 <a name="doc-copyright-and-license"></a>
 ## Direitos autorais e licença
@@ -218,4 +204,4 @@ Licenciado sob a [Licença Pública Geral GNU, versão 2](../../LICENSE). Você 
 
 Não é permitido apresentar este código como seu nem incorporá-lo a um projeto de código fechado.
 
-<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->
+<!-- translated-from: 4e8da52604dfd0a5b441b953e3399fb3f05213672ad397d0393f8a4e1b77d4ea -->

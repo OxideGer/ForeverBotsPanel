@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12 種語言版本**
 
-[**下載 Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/ZH-TW-Home) · [安裝](#doc-installation) · [探索面板](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [版本歷史](../../CHANGES.md)
+[**下載 Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 Wiki**](https://github.com/OxideGer/ForeverBotsPanel/wiki/ZH-TW-Home) · [安裝](#doc-installation) · [探索面板](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [版本歷史](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/CHANGES.md)
 
 </div>
 
@@ -21,16 +21,13 @@
 
 **ForeverBots Panel** 是一款讓你輕鬆管理整支隊伍的魔獸世界插件。找出漏接的任務，派治療去補給，轉交升級裝備，再讓坦克帶隊拉下一波。戰鬥開始後，把常用指令留在迷你欄，螢幕其餘空間都留給戰場。
 
-<a name="doc-choose-your-version"></a>
-## 選擇版本
+<a name="doc-recommended-download"></a>
+## 建議下載
 
-| 你的遊戲環境 | 推薦版本 |
-| --- | --- |
-| ForeverCore 啟動器軟體包 **0.1.42 至 0.1.45.2** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · 在附帶的 2.11.0 面板基礎上修復了過早判定請求超時的問題。 |
-| 已安裝對應 PlayerbotV2 更新的測試服 | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · 體驗團隊庫存、公會訂單、附魔等功能。 |
+[**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · 體驗團隊庫存、公會訂單、附魔等功能。
 
 > [!IMPORTANT]
-> **0.1.42 – 0.1.45.2 → 2.11.2** · 面板需要相容的 PlayerbotV2 伺服器。僅安裝插件無法啟用服務端功能。
+> 面板需要相容的 PlayerbotV2 伺服器。僅安裝插件無法啟用服務端功能。
 
 <a name="doc-installation"></a>
 ## 安裝
@@ -98,9 +95,7 @@
 
 ### 🔨 把分散的材料做成成品
 
-2.11.2 中開啟**專業**，選擇工匠並按**當前可製作**篩選。選擇配方和數量，點選原料檢視誰持有它。**規劃**列出缺料和潛在供應者。用**交給**轉交材料，再按**製作**開始。
-
-**2.12.0** → **公會訂單 → 配方**
+開啟**公會訂單 → 配方**，選擇工匠並按**當前可製作**篩選。選擇配方和數量，點選原料檢視誰持有它。**規劃**列出缺料和潛在供應者。用**交給**轉交材料，再按**製作**開始。
 
 ### 🏕️ 紮營併為下一次冒險做準備
 
@@ -176,32 +171,23 @@
 <a name="doc-guides-for-all-12-localizations"></a>
 ## 全部 12 種語言版本的指南
 
-在**設定**中選擇語言，或輸入 `/fbp lang` 並加上下方程式碼。連結開啟 Dev 指南。下載包中附有與你的具體版本匹配的指南。
+在**設定**中選擇語言，或輸入 `/fbp lang` 並加上下方程式碼。連結開啟 Stable 指南。下載包中附有與你的具體版本匹配的指南。
 
 | 語言 | 程式碼 | 語言 | 程式碼 |
 | --- | --- | --- | --- |
-| [English (US)](../../ForeverBotsPanel/GUIDE-EN.txt) | `en` | [English (UK)](../../ForeverBotsPanel/GUIDE-EN-GB.txt) | `gb` |
-| [Deutsch](../../ForeverBotsPanel/GUIDE-DE.txt) | `de` | [Français](../../ForeverBotsPanel/GUIDE-FR.txt) | `fr` |
-| [Español](../../ForeverBotsPanel/GUIDE-ES.txt) | `es` | [Español (México)](../../ForeverBotsPanel/GUIDE-ES-MX.txt) | `mx` |
-| [Italiano](../../ForeverBotsPanel/GUIDE-IT.txt) | `it` | [Português (Brasil)](../../ForeverBotsPanel/GUIDE-PT-BR.txt) | `br` |
-| [Русский](../../ForeverBotsPanel/GUIDE-RU.txt) | `ru` | [한국어](../../ForeverBotsPanel/GUIDE-KO.txt) | `ko` |
-| [简体中文](../../ForeverBotsPanel/GUIDE-ZH-CN.txt) | `cn` | [繁體中文](../../ForeverBotsPanel/GUIDE-ZH-TW.txt) | `tw` |
+| [English (US)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-EN.txt) | `en` | [English (UK)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-EN-GB.txt) | `gb` |
+| [Deutsch](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-DE.txt) | `de` | [Français](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-FR.txt) | `fr` |
+| [Español](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ES.txt) | `es` | [Español (México)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ES-MX.txt) | `mx` |
+| [Italiano](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-IT.txt) | `it` | [Português (Brasil)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-PT-BR.txt) | `br` |
+| [Русский](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-RU.txt) | `ru` | [한국어](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-KO.txt) | `ko` |
+| [简体中文](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ZH-CN.txt) | `cn` | [繁體中文](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ZH-TW.txt) | `tw` |
 
 <a name="doc-version-history"></a>
 ## 版本歷史
 
-閱讀[玩家更新日誌](../../ForeverBotsPanel/CHANGELOG.txt)瞭解版本亮點，或檢視 [CHANGES.md](../../CHANGES.md) 瞭解實現細節和伺服器要求。
+閱讀[玩家更新日誌](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/CHANGELOG.txt)瞭解版本亮點，或檢視 [CHANGES.md](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/CHANGES.md) 瞭解實現細節和伺服器要求。
 
-<details>
-<summary><strong>分支和歸檔構建</strong></summary>
-
-開發在伺服器模組中進行。面板新版本會複製到這裡。
-
-- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
 - `ForeverBotsPanel-stable` → **Stable 2.12.0**
-- `ForeverBotsPanel-beta/<version>` 儲存獨立版本快照。2.12.0-beta2、2.12.0-beta3 及大多數早於 2.11.0 的構建未歸檔。
-
-</details>
 
 <a name="doc-copyright-and-license"></a>
 ## 版權與許可
@@ -218,4 +204,4 @@ Copyright (C) 2026 Tempritscher (OxideGer)
 
 不得將此程式碼冒充為自己的作品，也不得將其併入閉源專案。
 
-<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->
+<!-- translated-from: 4e8da52604dfd0a5b441b953e3399fb3f05213672ad397d0393f8a4e1b77d4ea -->

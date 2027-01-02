@@ -13,7 +13,7 @@
 
 **WoW Forever** · **ForeverCore / PlayerbotV2** · **12개 언어 및 지역 지원**
 
-[**Stable 2.12.0 다운로드**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 위키**](https://github.com/OxideGer/ForeverBotsPanel/wiki/KO-Home) · [설치](#doc-installation) · [패널 둘러보기](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [버전 기록](../../CHANGES.md)
+[**Stable 2.12.0 다운로드**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · [**📖 위키**](https://github.com/OxideGer/ForeverBotsPanel/wiki/KO-Home) · [설치](#doc-installation) · [패널 둘러보기](#doc-your-first-dungeon) · [2.12.0](#doc-2120) · [버전 기록](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/CHANGES.md)
 
 </div>
 
@@ -21,16 +21,13 @@
 
 **ForeverBots Panel**은 월드 오브 워크래프트에서 파티 전체를 관리하는 애드온입니다. 빠진 퀘스트를 찾아주고 힐러를 보급에 보내고 장비를 건넨 뒤 다음 전투는 탱커에게 맡기세요. 전투가 시작되면 작은 바에 즐겨 쓰는 명령만 남겨 시야를 확보하세요.
 
-<a name="doc-choose-your-version"></a>
-## 버전 선택
+<a name="doc-recommended-download"></a>
+## 권장 다운로드
 
-| 플레이 환경 | 권장 빌드 |
-| --- | --- |
-| ForeverCore 런처 패키지 **0.1.42부터 0.1.45.2까지** | [**2.11.2**](https://github.com/OxideGer/ForeverBotsPanel/archive/9128d32528db7933ca5ef52ab7f4da3c513dff27.zip) · 동봉된 2.11.0 패널에서 요청 시간이 너무 일찍 만료되는 문제를 수정했습니다. |
-| 해당 PlayerbotV2 업데이트가 적용된 테스트 서버 | [**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · 공격대 인벤토리, 길드 주문, 마법부여 등을 사용해 보세요. |
+[**Stable 2.12.0**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-stable.zip) · 공격대 인벤토리, 길드 주문, 마법부여 등을 사용해 보세요.
 
 > [!IMPORTANT]
-> **0.1.42 – 0.1.45.2 → 2.11.2** · 호환되는 PlayerbotV2 서버가 필요합니다. 애드온만 설치해서는 서버 기능이 활성화되지 않습니다.
+> 호환되는 PlayerbotV2 서버가 필요합니다. 애드온만 설치해서는 서버 기능이 활성화되지 않습니다.
 
 <a name="doc-installation"></a>
 ## 설치
@@ -98,9 +95,7 @@
 
 ### 🔨 흩어진 재료를 완성 장비로
 
-2.11.2에서는 **전문 기술**을 열고 제작자를 골라 **지금 제작 가능**으로 필터링하세요. 제작법과 수량을 선택한 후 재료를 클릭해 보유한 봇을 찾으세요. **계획**은 부족한 수량과 공급 후보를 보여 줍니다. **주기**로 재료를 건네고 **제작**으로 작업을 시작하세요.
-
-**2.12.0** → **길드 의뢰 → 제조법**
+**길드 의뢰 → 제조법**을 열고 제작자를 골라 **지금 제작 가능**으로 필터링하세요. 제작법과 수량을 선택한 후 재료를 클릭해 보유한 봇을 찾으세요. **계획**은 부족한 수량과 공급 후보를 보여 줍니다. **주기**로 재료를 건네고 **제작**으로 작업을 시작하세요.
 
 ### 🏕️ 야영지를 설치하고 다음 모험 준비
 
@@ -176,32 +171,23 @@
 <a name="doc-guides-for-all-12-localizations"></a>
 ## 12개 언어 및 지역별 안내서
 
-**설정**에서 언어를 고르거나 `/fbp lang` 다음에 아래 코드를 입력하세요. 링크는 Dev 안내서를 엽니다. 다운로드에는 해당 빌드의 안내서가 포함됩니다.
+**설정**에서 언어를 고르거나 `/fbp lang` 다음에 아래 코드를 입력하세요. 링크는 Stable 안내서를 엽니다. 다운로드에는 해당 빌드의 안내서가 포함됩니다.
 
 | 언어 | 코드 | 언어 | 코드 |
 | --- | --- | --- | --- |
-| [English (US)](../../ForeverBotsPanel/GUIDE-EN.txt) | `en` | [English (UK)](../../ForeverBotsPanel/GUIDE-EN-GB.txt) | `gb` |
-| [Deutsch](../../ForeverBotsPanel/GUIDE-DE.txt) | `de` | [Français](../../ForeverBotsPanel/GUIDE-FR.txt) | `fr` |
-| [Español](../../ForeverBotsPanel/GUIDE-ES.txt) | `es` | [Español (México)](../../ForeverBotsPanel/GUIDE-ES-MX.txt) | `mx` |
-| [Italiano](../../ForeverBotsPanel/GUIDE-IT.txt) | `it` | [Português (Brasil)](../../ForeverBotsPanel/GUIDE-PT-BR.txt) | `br` |
-| [Русский](../../ForeverBotsPanel/GUIDE-RU.txt) | `ru` | [한국어](../../ForeverBotsPanel/GUIDE-KO.txt) | `ko` |
-| [简体中文](../../ForeverBotsPanel/GUIDE-ZH-CN.txt) | `cn` | [繁體中文](../../ForeverBotsPanel/GUIDE-ZH-TW.txt) | `tw` |
+| [English (US)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-EN.txt) | `en` | [English (UK)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-EN-GB.txt) | `gb` |
+| [Deutsch](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-DE.txt) | `de` | [Français](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-FR.txt) | `fr` |
+| [Español](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ES.txt) | `es` | [Español (México)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ES-MX.txt) | `mx` |
+| [Italiano](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-IT.txt) | `it` | [Português (Brasil)](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-PT-BR.txt) | `br` |
+| [Русский](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-RU.txt) | `ru` | [한국어](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-KO.txt) | `ko` |
+| [简体中文](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ZH-CN.txt) | `cn` | [繁體中文](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/GUIDE-ZH-TW.txt) | `tw` |
 
 <a name="doc-version-history"></a>
 ## 버전 기록
 
-주요 변경 사항은 [플레이어용 변경 기록](../../ForeverBotsPanel/CHANGELOG.txt)에서, 구현 세부 정보와 서버 요구 사항은 [CHANGES.md](../../CHANGES.md)에서 확인하세요.
+주요 변경 사항은 [플레이어용 변경 기록](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/ForeverBotsPanel/CHANGELOG.txt)에서, 구현 세부 정보와 서버 요구 사항은 [CHANGES.md](https://github.com/OxideGer/ForeverBotsPanel/blob/ForeverBotsPanel-stable/CHANGES.md)에서 확인하세요.
 
-<details>
-<summary><strong>브랜치와 보관된 빌드</strong></summary>
-
-개발은 서버 모듈에서 진행하며 새 패널 버전은 이곳에 복사합니다.
-
-- [**Dev 2.12.0-beta17**](https://github.com/OxideGer/ForeverBotsPanel/archive/refs/heads/ForeverBotsPanel-dev.zip)
 - `ForeverBotsPanel-stable` → **Stable 2.12.0**
-- `ForeverBotsPanel-beta/<version>`은 각 시점의 버전을 보존합니다. 2.12.0-beta2, 2.12.0-beta3 및 2.11.0 이전의 대부분 빌드는 보관되지 않았습니다.
-
-</details>
 
 <a name="doc-copyright-and-license"></a>
 ## 저작권 및 라이선스
@@ -218,4 +204,4 @@ Copyright (C) 2026 Tempritscher (OxideGer)
 
 이 코드를 자신의 저작물로 사칭하거나 비공개 소스 프로젝트에 포함할 수 없습니다.
 
-<!-- translated-from: 9dff5afba0cfa03ffd733aeb0c8d624f0a6f3b639041624b13a9115c520f693e -->
+<!-- translated-from: 4e8da52604dfd0a5b441b953e3399fb3f05213672ad397d0393f8a4e1b77d4ea -->
