@@ -77,7 +77,7 @@ def localize(target, lang, page):
                 break
         return url(lang, part)
     if target in (BASE, BASE + '#installation'):
-        return BASE + '/blob/' + NAME + '-dev/docs/readme/' + readme(lang).name + (
+        return BASE + '/blob/' + NAME + '-stable/docs/readme/' + readme(lang).name + (
             '#doc-installation' if target.endswith('#installation') else '')
     if page == 'README':
         if target.startswith('#'):
@@ -186,8 +186,8 @@ def main():
                 current += 1
         print(f'{code:6} {current:2}/{len(PAGES)+1} current')
     sidebar = ['### 🌐 Languages', ''] + [f"- [{d['name']}]({url(c, 'Home')})" for c,d in LANG.items()]
-    sidebar += ['', '### Quick links', '', f'- [Download]({BASE}#installation)',
-                f'- [Changelog]({BASE}/blob/{NAME}-dev/{NAME}/CHANGELOG.txt)',
+    sidebar += ['', '### Quick links', '', f'- [Download Stable 2.12.0]({BASE}/archive/refs/heads/{NAME}-stable.zip)',
+                f'- [Changelog]({BASE}/blob/{NAME}-stable/{NAME}/CHANGELOG.txt)',
                 f'- [Report an issue]({BASE}/issues)', '- [Discord](https://discord.gg/QJBM6tR3E4)']
     check(args.wiki / '_Sidebar.md', '\n'.join(sidebar) + '\n')
     check(args.wiki / '_Footer.md', f'[{NAME.replace("Panel"," Panel")}]({BASE}) · [Issues]({BASE}/issues) · [Discord](https://discord.gg/QJBM6tR3E4)\n')
